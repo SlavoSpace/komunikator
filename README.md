@@ -1,8 +1,11 @@
 # zdzislaw.dysza.app — aplikacja ZDZISŁAW
 
-Aplikacja załogi Pracowni Sushi w dysza.app — wersja próbna („rura”): sprawdza drogę, którą pójdzie komunikator firmy.
+Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na komputer (działa też na tablecie i telefonie).
 
 - **Logowanie** — login z karty i PIN z manager.dysza.app (wspólne okno modułów dysza.app).
+- **Rozmowy** — jeden na jeden i w grupach (grupy ustawia Architekt: wszyscy, zespoły albo wybrane osoby).
+- **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
+  Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
 - **Powiadomienia** — „Włącz powiadomienia”, potem „Wyślij próbne powiadomienie”: urządzenie pokazuje powiadomienie
   i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło. Na iPhonie i iPadzie powiadomienia działają
@@ -10,7 +13,8 @@ Aplikacja załogi Pracowni Sushi w dysza.app — wersja próbna („rura”): sp
 
 Dostęp nadaje kierownik w manager.dysza.app (moduł „ZDZISŁAW”, rola „Załoga”).
 
-Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji bazy `zdzislaw_*`, które same pilnują dostępu.
+Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji bazy `zdzislaw_*` (karta klienta: `klient_*`),
+które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-11-24 18:10 · a095e3a
+Wersja 2026-12-01 22:27 · df11c5b
