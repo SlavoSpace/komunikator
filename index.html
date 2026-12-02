@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-02 08:46 · 5093f45">
+<meta name="zdzislaw-wersja" content="2026-12-02 13:45 · fda5e27">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -299,6 +299,28 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-alarm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;border:1px solid var(--zleRamka);background:var(--zleTlo);color:var(--zle);font-size:14px;line-height:20px;font-weight:600}
 .zd .zd-alarm .zd-btn{width:auto;min-height:44px;border-color:var(--zleRamka);color:var(--zle)}
 
+/* reakcje na wiadomości (wersja 0.4): przycisk przy dymku, znaczki pod dymkiem, pasek reakcji */
+.zd .zd-emoji,.zd .zd-reak-e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;font-weight:400}
+.zd .zd-rb{width:32px;height:32px;flex:0 0 auto;align-self:center;border-radius:50%;color:var(--tekst2);display:none;align-items:center;justify-content:center;opacity:0}
+.zd .zd-rb:focus-visible,.zd .zd-rb[aria-expanded="true"]{opacity:1}
+.zd .zd-rk-w{padding-left:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.zd .zd-moja .zd-rk-w{padding:0 44px 0 0;justify-content:flex-end}
+.zd .zd-rk{position:relative;height:26px;min-width:36px;padding:0 9px;border-radius:13px;border:1px solid var(--ramka);background:var(--tlo);color:var(--tekst);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-family:var(--mono);font-size:12px;line-height:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.zd .zd-rk::after{content:"";position:absolute;inset:-7px -2px}
+.zd .zd-rk .zd-emoji{font-size:15px;line-height:18px}
+.zd .zd-rk.zd-rk-m{border-color:var(--akcentRamka);background:color-mix(in srgb,var(--akcent) 14%,var(--tlo))}
+.zd .zd-rk-b{font-size:12px;line-height:18px;color:var(--bursztyn)}
+.zd .zd-reak-tlo{position:fixed;inset:0;z-index:2100}
+.zd .zd-reak-tlo[hidden]{display:none}
+.zd .zd-reak{position:fixed;z-index:2101;left:0;top:0;width:302px;padding:8px;border-radius:16px;border:1px solid var(--ramka);background:var(--pow);box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px}
+.zd .zd-reak[hidden]{display:none}
+.zd .zd-reak-z{display:flex;justify-content:space-between;gap:4px}
+.zd .zd-reak-e{width:44px;height:44px;flex:0 0 auto;border-radius:12px;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center}
+.zd .zd-reak-e[aria-pressed="true"]{background:color-mix(in srgb,var(--akcent) 16%,transparent);box-shadow:inset 0 0 0 1px var(--akcentRamka)}
+.zd .zd-reak-kto{max-height:132px;overflow:auto;padding:8px 6px 0;border-top:1px solid var(--ramka);display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:18px;color:var(--tekst2)}
+.zd .zd-reak-w{display:flex;align-items:flex-start;gap:8px}
+.zd .zd-reak-w .zd-emoji{flex:0 0 20px;text-align:center;font-size:15px;line-height:18px}
+.zd .zd-reak-kop{height:44px;margin-bottom:-8px;border-top:1px solid var(--ramka);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:20px;color:var(--tekst)}
 @media (hover:hover){
   .zd button.zd-w:hover{background:color-mix(in srgb,var(--pow2) 60%,transparent)}
   .zd button.zd-w[aria-current="true"]:hover{background:var(--pow2)}
@@ -336,6 +358,26 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   .zd .zd-podglad-x{right:9px}
   .zd .zd-dymek.zd-dymek-k{width:auto;max-width:calc(100% - 44px)}
   .zd .zd-robot{height:min(36vh,414px)}
+}
+/* reakcje: przycisk przy dymku tylko tam, gdzie jest wskaźnik (mysz, gładzik); na ekranie dotykowym — przytrzymanie dymka */
+@media (any-hover:hover){
+  .zd .zd-rb{display:flex}
+  .zd .zd-rz:hover .zd-rb{opacity:1}
+  .zd .zd-rb:hover{color:var(--tekst)}
+  .zd .zd-rk:hover{border-color:var(--akcentRamka)}
+  .zd .zd-reak-e:hover{background:var(--pow2)}
+  .zd .zd-reak-kop:hover{color:var(--akcent)}
+}
+@media (max-width:719px) and (any-hover:hover){
+  .zd .zd-dymek{max-width:calc(100% - 88px)}
+}
+/* ekran dotykowy: przytrzymanie dymka otwiera pasek reakcji, więc tekst dymka nie zaznacza się (kopiuje go „Kopiuj tekst”) */
+@media (pointer:coarse){
+  .zd .zd-dymek[data-wid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+}
+@media (max-width:359px){
+  .zd .zd-reak{width:278px}
+  .zd .zd-reak-e{width:40px;height:40px;font-size:24px}
 }
 
 </style>
@@ -972,7 +1014,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 /* zdzislaw.dysza.app — rdzeń strony (bez ekranu i bez sieci; ten sam plik w testach: test/test-rdzen.cjs). S40, 23.11 i 1.12.2026.
    Rozpoznanie urządzenia, stan powiadomień w przeglądarce, opisy powiadomień, komunikaty błędów oraz rozmowy:
    czas i dni, podział wiadomości na grupy, lista rozmów, szukanie; od wersji 0.3 zdjęcia (wymiary, nazwy plików)
-   i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu). */
+   i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu); od wersji 0.4 reakcje na wiadomości. */
 (function (glob) {
   'use strict';
 
@@ -1068,6 +1110,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     if (/BRAK_DOSTEPU/.test(m)) return 'Nie masz jeszcze dostępu do aplikacji ZDZISŁAW — zapytaj kierownika.';
     if (/NIE_MA:rozmowa/.test(m)) return 'Tej rozmowy już nie ma na Twojej liście.';
     if (/NIE_MA:grupa/.test(m)) return 'Tej grupy już nie ma.';
+    if (/NIE_MA:wiadomosc/.test(m)) return 'Tej wiadomości nie ma już w Twoich rozmowach.';
+    if (/ZLA_WARTOSC:znak/.test(m)) return 'Tej reakcji aplikacja jeszcze nie zna — odśwież stronę.';
     if (/BRAK_ODBIORCY/.test(m)) return 'Ta osoba nie ma teraz aplikacji ZDZISŁAW — wiadomość nie wyszła.';
     if (/ZLA_WARTOSC:tresc/.test(m)) return 'Wiadomość jest pusta albo za długa (najwyżej 4000 znaków).';
     if (/ZLA_WARTOSC:zdjecie/.test(m)) return 'To zdjęcie ma nietypowe wymiary — wybierz inne.';
@@ -1316,6 +1360,70 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       kwota: typeof z.suma === 'number' ? zl(z.suma) : '', platnosc: platnosc, pozycje: pozycje };
   }
 
+  /* ───────────── reakcje na wiadomości (wersja 0.4, 2.12.2026) ───────────── */
+  // Zestaw i kolejność jak w bazie (_zdzislaw_reakcje_zestaw): w bazie leży nazwa znaku, emoji rysuje strona.
+  var REAKCJE = [
+    { z: 'serce', znak: '❤️', nazwa: 'serce' },
+    { z: 'usmiech', znak: '😊', nazwa: 'uśmiech' },
+    { z: 'smiech', znak: '😂', nazwa: 'śmiech' },
+    { z: 'kciuk', znak: '👍', nazwa: 'kciuk w górę' },
+    { z: 'dzieki', znak: '🙏', nazwa: 'dziękuję' },
+    { z: 'wow', znak: '😮', nazwa: 'zaskoczenie' }
+  ];
+  function reakcja(z) {
+    for (var i = 0; i < REAKCJE.length; i++) if (REAKCJE[i].z === z) return REAKCJE[i];
+    return null;
+  }
+  /** „Anna”, „Anna i Tomek”, „Anna, Tomek i Ty” */
+  function wylicz(l) {
+    l = l || [];
+    if (l.length < 2) return l[0] || '';
+    return l.slice(0, -1).join(', ') + ' i ' + l[l.length - 1];
+  }
+  /** imiona osób, które dały reakcję (od najwcześniejszej): ja jako „Ty” na końcu; osoby o tym samym imieniu dostają pierwszą
+      literę nazwiska; osoba, której nie ma już na liście aplikacji — „ktoś” */
+  function imionaReakcji(kto, osoby, jaId) {
+    kto = kto || []; osoby = osoby || {};
+    var inni = kto.filter(function (id) { return id !== jaId; }), ile = {};
+    inni.forEach(function (id) { var o = osoby[id]; if (o) ile[o.imie] = (ile[o.imie] || 0) + 1; });
+    var l = inni.map(function (id) {
+      var o = osoby[id];
+      if (!o) return 'ktoś';
+      if (ile[o.imie] < 2) return o.imie;
+      var nazw = String(o.pelne || '').trim().split(/\s+/).slice(1).pop() || '';
+      return o.imie + (nazw ? ' ' + nazw.charAt(0).toUpperCase() + '.' : '');
+    });
+    if (jaId && kto.indexOf(jaId) >= 0) l.push('Ty');
+    return l;
+  }
+  /** reakcje wiadomości do pokazania: tylko znaki z zestawu, w jego kolejności; ile osób, czy jest wśród nich moja, kto */
+  function opisReakcji(reakcje, osoby, jaId) {
+    var poZ = {};
+    (reakcje || []).forEach(function (r) { if (r && r.z && r.kto && r.kto.length) poZ[r.z] = r.kto; });
+    return REAKCJE.filter(function (d) { return poZ[d.z]; }).map(function (d) {
+      var kto = poZ[d.z], im = imionaReakcji(kto, osoby, jaId);
+      return { z: d.z, znak: d.znak, nazwa: d.nazwa, ile: kto.length, moja: !!jaId && kto.indexOf(jaId) >= 0, imiona: im, kto: wylicz(im) };
+    });
+  }
+  function mojaReakcja(reakcje, jaId) {
+    var z = null;
+    (reakcje || []).forEach(function (r) { if (r && r.kto && jaId && r.kto.indexOf(jaId) >= 0) z = r.z; });
+    return z;
+  }
+  /** reakcje po mojej zmianie, zanim baza odpowie: wybranie mojej reakcji zdejmuje ją, inna zastępuje (jedna reakcja osoby na
+      wiadomość); znak = to, co idzie do bazy (null = zdjęcie reakcji) */
+  function poReakcji(reakcje, jaId, z) {
+    var nowy = mojaReakcja(reakcje, jaId) === z ? null : z, poZ = {}, wynik = [];
+    (reakcje || []).forEach(function (r) {
+      var kto = ((r && r.kto) || []).filter(function (id) { return id !== jaId; });
+      if (r && r.z && kto.length) poZ[r.z] = kto;
+    });
+    if (nowy) poZ[nowy] = (poZ[nowy] || []).concat([jaId]);
+    REAKCJE.forEach(function (d) { if (poZ[d.z]) { wynik.push({ z: d.z, kto: poZ[d.z] }); delete poZ[d.z]; } });
+    Object.keys(poZ).sort().forEach(function (k) { wynik.push({ z: k, kto: poZ[k] }); });      // znak spoza zestawu zostaje w danych
+    return { reakcje: wynik, znak: nowy };
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1323,7 +1431,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     podgladListy: podgladListy, licznik: licznik, ileOsob: ileOsob, opisOsoby: opisOsoby, opisGrupy: opisGrupy,
     ulozListe: ulozListe, znakWiadomosci: znakWiadomosci, komunikatKarty: komunikatKarty,
     wymiary: wymiary, wDymku: wDymku, sciezkiZdjecia: sciezkiZdjecia, kodKlucz: kodKlucz, kodyZTekstu: kodyZTekstu, kodCalosc: kodCalosc,
-    zl: zl, dzienZamowienia: dzienZamowienia, nazwaPozycji: nazwaPozycji, opisZamowienia: opisZamowienia };
+    zl: zl, dzienZamowienia: dzienZamowienia, nazwaPozycji: nazwaPozycji, opisZamowienia: opisZamowienia,
+    REAKCJE: REAKCJE, reakcja: reakcja, wylicz: wylicz, imionaReakcji: imionaReakcji, opisReakcji: opisReakcji,
+    mojaReakcja: mojaReakcja, poReakcji: poReakcji };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1460,8 +1570,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.2 (sprawa S40, 1.12.2026): rozmowy jeden na jeden i w grupach,
-   rozmowa „ZDZISŁAW” z kartą klienta po numerze telefonu, powiadomienia na urządzeniu (z wersji 0 — „rury”).
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.4 (sprawa S40, 2.12.2026): rozmowy jeden na jeden i w grupach,
+   zdjęcia, reakcje na wiadomości, rozmowa „ZDZISŁAW” z kartą klienta po numerze telefonu i zamówieniem po kodzie,
+   powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
    dostęp). Karta klienta: funkcje modułu Klient (klient_ja, klient_karta) i wspólny kod zewn/numer.js + zewn/karta.js;
    karta jest tylko na ekranie — nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
@@ -1482,7 +1593,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
-    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true
+    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, reak: null
   };
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -1509,7 +1620,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     panel: ik('<rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M14.5 4v16"></path>'),
     zamknij: ik('<path d="M6 6l12 12M18 6L6 18"></path>'),
     zdjecie: ik('<rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="8.5" cy="10" r="1.6"></circle><path d="M21 15.2l-4.4-4.4a1.5 1.5 0 0 0-2.2 0L6.5 19"></path>', 'zd-i22'),
-    karta: ik('<rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M5.8 16.2c.6-1.7 1.8-2.6 3.2-2.6s2.6.9 3.2 2.6"></path><path d="M15 10h3M15 14h3"></path>', 'zd-i16')
+    karta: ik('<rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M5.8 16.2c.6-1.7 1.8-2.6 3.2-2.6s2.6.9 3.2 2.6"></path><path d="M15 10h3M15 14h3"></path>', 'zd-i16'),
+    reakcja: ik('<path d="M20.4 11.3A8.5 8.5 0 1 1 12.7 3.6"></path><path d="M9 10.2v.1M15 10.2v.1"></path><path d="M8.6 14.3a4.3 4.3 0 0 0 6.8 0"></path><path d="M18.5 2.5v6M15.5 5.5h6"></path>'),
+    kopiuj: ik('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"></rect><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"></path>', 'zd-i18')
   };
   var ZNAKI_GRUP = { osoby: IK.osoby, auto: IK.auto };
 
@@ -1595,7 +1708,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false;
-    zamknijFoto(); zwolnijZdjecia();
+    zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
     S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true;
     szkielet = false;
     document.title = 'ZDZISŁAW';
@@ -1802,6 +1915,16 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       r.moje = c.do;
       if (r.nowe && (!r.ostatnia || r.ostatnia.id <= c.do)) { r.nowe = 0; zmiana = true; }
     });
+    // reakcje zmienione od poprzedniego pytania: wiadomość dostaje pełną listę (moja zmiana „w drodze” ma pierwszeństwo)
+    (odp.reakcje || []).forEach(function (x) {
+      var w = S.wiad[x.rozmowa];
+      if (!w || !w.wczytane || reakWDrodze[x.wiadomosc]) return;
+      for (var i = w.lista.length - 1; i >= 0; i--) {
+        if (w.lista[i].id !== x.wiadomosc) continue;
+        if (JSON.stringify(w.lista[i].reakcje || []) !== JSON.stringify(x.reakcje || [])) { w.lista[i].reakcje = x.reakcje || []; zmiana = true; }
+        break;
+      }
+    });
     S.zn = Math.max(S.zn, odp.znacznik || 0);
     S.czas = odp.teraz || S.czas;
     if (odNowa) { await wczytajStart(); zmiana = true; if (S.etap !== 'app') return; }
@@ -1816,6 +1939,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   /* ───────────── rozmowy: wybór, wysyłka ───────────── */
   function wybierz(co) {
     var pole = $('#zd-pole');
+    zamknijReakcje();
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
       if (S.wybrana === 'z') S.zdz = [];
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
@@ -2067,6 +2191,117 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     var wroc = bylo && fotoWroc != null ? $('#zd-wiad-w ' + selektor('foto', null, fotoWroc)) : null;
     fotoWroc = null;
     if (wroc) wroc.focus({ preventScroll: true });
+  }
+
+  /* ───────────── reakcje na wiadomości ───────────── */
+  // Pasek reakcji: sześć znaków (moja zaznaczona), kto zareagował i „Kopiuj tekst”. Otwiera go przycisk przy dymku (komputer),
+  // przytrzymanie dymka (ekran dotykowy) albo znaczek reakcji pod dymkiem. Jedna reakcja osoby na wiadomość, jak w WhatsAppie:
+  // inna zastępuje poprzednią, ta sama drugi raz ją zdejmuje. Rozmowa ze ZDZISŁAWEM reakcji nie ma.
+  var reakWDrodze = {}, trzymam = null, trzymalem = false, poTrzymaniu = 0;
+  function mozeReakcje(m) { return !!m && typeof m.id === 'number' && typeof S.wybrana === 'number'; }
+  function otworzReakcje(id, fokus) {
+    var m = wiadomoscPoId(id);
+    if (!mozeReakcje(m) || S.foto) return;
+    S.reak = { id: m.id };
+    rysujReakcje(fokus);
+  }
+  function zamknijReakcje(wroc) {
+    var el = $('#zd-reak'), tlo = $('#zd-reak-tlo'), bylo = S.reak;
+    S.reak = null;
+    if (el && !el.hidden) { el.hidden = true; ustaw(el, ''); }
+    if (tlo) tlo.hidden = true;
+    var b = $('#zd-wiad-w .zd-rb[aria-expanded="true"]');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    if (wroc && bylo) { b = $('#zd-wiad-w .zd-rb[data-id="' + bylo.id + '"]'); if (b && b.offsetParent) b.focus({ preventScroll: true }); }
+  }
+  function htmlPasekReakcji(m) {
+    var j = ja(), moja = R.mojaReakcja(m.reakcje, j && j.id), op = R.opisReakcji(m.reakcje, S.osoby, j && j.id);
+    var h = '<div class="zd-reak-z" role="group" aria-label="Wybierz reakcję">';
+    R.REAKCJE.forEach(function (d) {
+      h += '<button type="button" class="zd-reak-e" data-a="reak-daj" data-v="' + d.z + '" data-id="' + m.id + '" aria-label="' + esc(d.nazwa) + (moja === d.z ? ' — Twoja reakcja, zdejmij' : '') +
+        '" aria-pressed="' + (moja === d.z) + '" data-test="reak-' + d.z + '">' + d.znak + '</button>';
+    });
+    h += '</div>';
+    if (op.length) {
+      h += '<div class="zd-reak-kto" data-test="reak-kto">';
+      op.forEach(function (o) {
+        h += '<div class="zd-reak-w" data-z="' + o.z + '"><span class="zd-emoji" aria-hidden="true">' + o.znak + '</span><span><span class="zd-ukryte">' + esc(o.nazwa) + ': </span>' + esc(o.kto) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    if (m.tresc) h += '<button type="button" class="zd-reak-kop" data-a="reak-kopiuj" data-id="' + m.id + '" data-test="reak-kopiuj">' + IK.kopiuj + '<span>' + (S.reak && S.reak.skopiowano ? 'Skopiowano' : 'Kopiuj tekst') + '</span></button>';
+    return h;
+  }
+  // treść i miejsce paska: nad dymkiem (pod nim i pod jego znaczkami, gdy u góry brak miejsca), przy tej samej krawędzi co dymek, w granicach
+  // rozmowy; wiadomość zniknęła z ekranu → pasek znika
+  function rysujReakcje(fokus) {
+    var el = $('#zd-reak'), tlo = $('#zd-reak-tlo');
+    if (!S.reak || !el) return;
+    var m = wiadomoscPoId(S.reak.id), dymek = m ? $('#zd-wiad-w .zd-dymek[data-wid="' + m.id + '"]') : null, zwoj = $('#zd-wiad');
+    var d = dymek ? dymek.getBoundingClientRect() : null, p = zwoj.getBoundingClientRect();
+    if (!mozeReakcje(m) || !d || !widacRozmowe() || d.bottom < p.top + 8 || d.top > p.bottom - 8) { zamknijReakcje(); return; }
+    var akt = document.activeElement, mial = akt && el.contains(akt) ? (akt.getAttribute('data-v') || akt.getAttribute('data-a')) : null;
+    if (ustaw(el, htmlPasekReakcji(m)) && mial && !fokus) {            // pasek narysowany od nowa (ktoś zareagował, „Skopiowano”): fokus zostaje na swoim przycisku
+      var nf = el.querySelector('[data-v="' + mial + '"], [data-a="' + mial + '"]');
+      if (nf) nf.focus({ preventScroll: true });
+    }
+    el.hidden = false; tlo.hidden = false;
+    var w = el.offsetWidth, h = el.offsetHeight, odst = 8, moja = !!dymek.closest('.zd-moja');
+    var lewo = Math.max(p.left + odst, Math.min(moja ? d.right - w : d.left, p.right - w - odst));
+    // nad dymkiem — a przy pierwszej wiadomości osoby nad wierszem z imieniem i godziną (pasek nie przecina napisu)
+    var gr = dymek.closest('.zd-gr'), rz = dymek.closest('.zd-rz'), linia = gr && rz && gr.querySelector('.zd-rz') === rz ? gr.querySelector('.zd-linia') : null;
+    var gora = (linia ? linia.getBoundingClientRect().top : d.top) - h - odst;
+    if (gora < p.top + odst) {                     // pod dymkiem — a gdy wiadomość ma już znaczki reakcji, pod nimi
+      var rk = $('#zd-wiad-w .zd-rk-w[data-wid="' + m.id + '"]'), dol = rk ? rk.getBoundingClientRect().bottom : d.bottom;
+      gora = Math.max(odst, Math.min(dol + odst, window.innerHeight - h - odst));
+    }
+    el.style.left = Math.round(lewo) + 'px'; el.style.top = Math.round(gora) + 'px';
+    el.setAttribute('data-strona', gora + h <= d.top ? 'nad' : 'pod');
+    var b = $('#zd-wiad-w .zd-rb[data-id="' + m.id + '"]');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    if (fokus) { var e = el.querySelector('.zd-reak-e[aria-pressed="true"]') || el.querySelector('.zd-reak-e'); if (e) e.focus({ preventScroll: true }); }
+  }
+  // moja reakcja: ekran zmienia się od razu, baza potwierdza; gdy baza odmówi, wraca poprzedni stan z krótkim napisem
+  async function dajReakcje(id, z) {
+    var m = wiadomoscPoId(id), j = ja();
+    if (!mozeReakcje(m) || !j || !R.reakcja(z)) return;
+    var przed = m.reakcje || [], po = R.poReakcji(przed, j.id, z);
+    m.reakcje = po.reakcje; m.reakBlad = '';
+    reakWDrodze[m.id] = (reakWDrodze[m.id] || 0) + 1;
+    zamknijReakcje(true);
+    render();
+    try {
+      var odp = await baza.rpc('zdzislaw_reakcja', { p_wiadomosc: m.id, p_znak: po.znak });
+      if (reakWDrodze[m.id] === 1 && odp && odp.reakcje) m.reakcje = odp.reakcje;      // kolejna moja zmiana w drodze: ostatnie słowo ma jej odpowiedź
+    } catch (e) {
+      if (koniecSesji(e)) { delete reakWDrodze[m.id]; return; }
+      if (reakWDrodze[m.id] === 1) {
+        m.reakcje = przed;
+        m.reakBlad = /NIE_MA|ZA_CZESTO|BRAK_DOSTEPU|ZLA_WARTOSC/.test(String((e && e.message) || '')) ? R.komunikat(e) : 'Reakcja nie zapisała się — spróbuj jeszcze raz.';
+      }
+    }
+    if (reakWDrodze[m.id] > 1) reakWDrodze[m.id]--; else delete reakWDrodze[m.id];
+    if (S.etap === 'app') render();
+  }
+  // tekst wiadomości do schowka (na ekranie dotykowym dymka nie da się zaznaczyć — przytrzymanie otwiera ten pasek)
+  function kopiujTekst(id) {
+    var m = wiadomoscPoId(id), tekst = m && m.tresc ? String(m.tresc) : '';
+    if (!tekst) return;
+    var gotowe = function () {
+      if (!S.reak || S.reak.id !== m.id) return;
+      S.reak.skopiowano = true;
+      rysujReakcje();
+      setTimeout(function () { if (S.reak && S.reak.skopiowano) zamknijReakcje(true); }, 700);
+    };
+    var zapas = function () {
+      var t = document.createElement('textarea');
+      t.value = tekst; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) { /* nic */ }
+      document.body.removeChild(t);
+      gotowe();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tekst).then(gotowe, zapas); else zapas();
   }
 
   /* ───────────── zamówienia z DYSZY: krótka informacja po kodzie ───────────── */
@@ -2461,9 +2696,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       (url ? '<img src="' + esc(url) + '" alt="" width="' + d.w + '" height="' + d.h + '" draggable="false">' : c && c.stan === 'blad' ? IK.uwaga : '') + '</button>';
   }
   function htmlDymek(m) {
-    var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : '');
-    if (!m.zdjecie) return '<div class="' + kl + '" data-test="dymek">' + tekstDymka(m) + '</div>';
-    return '<div class="' + kl + ' zd-dymek-f' + (m.tresc ? ' zd-dymek-fp' : '') + '" data-test="dymek">' + htmlZdjecie(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
+    var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : ''), wid = mozeReakcje(m) ? ' data-wid="' + m.id + '"' : '';
+    if (!m.zdjecie) return '<div class="' + kl + '"' + wid + ' data-test="dymek">' + tekstDymka(m) + '</div>';
+    return '<div class="' + kl + ' zd-dymek-f' + (m.tresc ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + htmlZdjecie(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
   }
   // krótka informacja o zamówieniu z DYSZY: kod, stan, dzień i godzina, miejsce, kwota i płatność, pozycje
   function htmlZamowienie(z) {
@@ -2479,6 +2714,19 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     kodyWiadomosci(m).forEach(function (kl) { var c = S.zam[kl]; if (c && c.z) h += htmlZamowienie(c.z); });
     return h ? '<div class="zd-zam-w">' + h + '</div>' : '';
   }
+  // reakcje pod dymkiem: znaczek na każdy znak (liczba od dwóch osób), mój wyróżniony; stuknięcie otwiera pasek reakcji
+  function htmlReakcje(m) {
+    if (!mozeReakcje(m)) return '';
+    var j = ja(), op = R.opisReakcji(m.reakcje, S.osoby, j && j.id);
+    if (!op.length && !m.reakBlad) return '';
+    var h = '<div class="zd-rk-w" data-test="reakcje-wiad" data-wid="' + m.id + '">';
+    op.forEach(function (o) {
+      h += '<button type="button" class="zd-rk' + (o.moja ? ' zd-rk-m' : '') + '" data-a="reak" data-id="' + m.id + '" data-z="' + o.z + '" title="' + esc(o.kto) + '" aria-label="' + esc(o.nazwa + ': ' + o.kto) +
+        '" data-test="reak-znak"><span class="zd-emoji" aria-hidden="true">' + o.znak + '</span>' + (o.ile > 1 ? '<span class="zd-rk-n">' + o.ile + '</span>' : '') + '</button>';
+    });
+    if (m.reakBlad) h += '<span class="zd-rk-b" role="status" data-test="reak-blad">' + esc(m.reakBlad) + '</span>';
+    return h + '</div>';
+  }
   function stanWiadomosci(m, r) {
     if (m.stan === 'wysylam') return { opis: 'Wysyłam', ikona: IK.zegar, klasa: '' };
     if (m.stan === 'blad') return { opis: 'Nie wysłano', ikona: IK.uwaga, klasa: ' zd-zle' };
@@ -2492,11 +2740,12 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       '<span class="zd-czas">' + esc(g.czas) + '</span></div>';
     g.wiadomosci.forEach(function (m, i) {
       var ost = i === g.wiadomosci.length - 1, st = moja && (ost || m.stan) ? stanWiadomosci(m, r) : null;
-      h += '<div class="zd-rz">' + (moja ? '' : (i === 0 ? awatar(o, true) : '<span class="zd-puste" aria-hidden="true"></span>')) +
+      var rb = mozeReakcje(m) ? '<button type="button" class="zd-rb" data-a="reak" data-id="' + m.id + '" aria-label="Dodaj reakcję" aria-haspopup="dialog" aria-expanded="false" data-test="reak-przycisk">' + IK.reakcja + '</button>' : '';
+      h += '<div class="zd-rz">' + (moja ? rb : (i === 0 ? awatar(o, true) : '<span class="zd-puste" aria-hidden="true"></span>')) +
         htmlDymek(m) +
-        (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : '') + '</div>';
+        (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
       if (m.stan === 'blad') h += '<div class="zd-blad-w"><span>' + esc(m.blad || 'Nie wysłano.') + '</span><button type="button" class="zd-lacze" data-a="ponow-wiad" data-id="' + esc(m.id) + '" data-test="ponow-wiad">Wyślij ponownie</button></div>';
-      h += htmlZamowienia(m);
+      h += htmlReakcje(m) + htmlZamowienia(m);
     });
     return h + '</div>';
   }
@@ -2782,11 +3031,14 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       '<div class="zd-pas-s" id="zd-ptresc"></div><div class="zd-pas zd-pas-d" id="zd-pdol"></div></aside></main>' +
       '<div class="zd-podglad" id="zd-podglad" role="dialog" aria-modal="true" aria-label="Zdjęcie" data-a="foto-zamknij" data-test="podglad" hidden>' +
       '<img id="zd-podglad-img" alt="Zdjęcie z rozmowy" data-a="foto-pow" data-test="podglad-img">' +
-      '<button type="button" class="zd-okr zd-podglad-x" id="zd-podglad-x" data-a="foto-zamknij" aria-label="Zamknij zdjęcie" data-test="podglad-zamknij">' + IK.zamknij + '</button></div></div>';
+      '<button type="button" class="zd-okr zd-podglad-x" id="zd-podglad-x" data-a="foto-zamknij" aria-label="Zamknij zdjęcie" data-test="podglad-zamknij">' + IK.zamknij + '</button></div>' +
+      '<div class="zd-reak-tlo" id="zd-reak-tlo" data-a="reak-zamknij" hidden></div>' +
+      '<div class="zd-reak" id="zd-reak" role="dialog" aria-modal="true" aria-label="Reakcja na wiadomość" data-test="reakcje" hidden></div></div>';
     szkielet = true;
     // przewinięcie do końca rozmowy chowa przycisk „Nowe wiadomości”
     $('#zd-wiad').addEventListener('scroll', function () {
       if (S.nizej && this.scrollHeight - this.scrollTop - this.clientHeight < 60) { S.nizej = false; $('#zd-nizej').hidden = true; }
+      if (S.reak) rysujReakcje();
     }, { passive: true });
   }
   function ustaw(el, html) {                       // część ekranu zmienia się tylko wtedy, gdy zmieniła się jej treść
@@ -2831,7 +3083,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     ustaw($('#zd-ja'), htmlJa());
     ustaw($('#zd-pas'), htmlPas());
     var zwoj = $('#zd-wiad'), bylo = zwoj.scrollTop, odDolu = zwoj.scrollHeight - bylo - zwoj.clientHeight;
+    var akt = document.activeElement, fokusRb = akt && akt.classList && akt.classList.contains('zd-rb') ? akt.getAttribute('data-id') : null;
     if (ustaw($('#zd-wiad-w'), htmlWiadomosci()) || przewin === 'dol') {
+      if (fokusRb) { var nb = $('#zd-wiad-w .zd-rb[data-id="' + fokusRb + '"]'); if (nb && nb.offsetParent) nb.focus({ preventScroll: true }); }   // przycisk reakcji narysowany od nowa
       if (przewin === 'dol' || (przewin !== 'zostan' && odDolu < 60)) { zwoj.scrollTop = zwoj.scrollHeight; S.nizej = false; }
       else if (przewin === 'zostan') zwoj.scrollTop = Math.max(0, zwoj.scrollHeight - zwoj.clientHeight - odDolu);
       else { zwoj.scrollTop = bylo; if (przewin === 'nowe') S.nizej = true; }
@@ -2851,6 +3105,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     ustaw($('#zd-pdol'), p.dol);
     var n = nieprzeczytane();
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
+    rysujReakcje();
     dociagnijZdjecia();
     dociagnijZamowienia();
   }
@@ -2903,6 +3158,10 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     else if (a === 'foto') otworzFoto(id);
     else if (a === 'foto-zamknij') zamknijFoto();
     else if (a === 'foto-pow') powiekszFoto(e);
+    else if (a === 'reak') { if (S.reak && String(S.reak.id) === String(id)) zamknijReakcje(true); else otworzReakcje(Number(id), true); }
+    else if (a === 'reak-daj') dajReakcje(Number(id), v);
+    else if (a === 'reak-kopiuj') kopiujTekst(Number(id));
+    else if (a === 'reak-zamknij') zamknijReakcje(true);
     else if (a === 'karta') otworzKarte(b.getAttribute('data-nr'));
     else if (a === 'karta-z') kartaZDymka(id);
     else if (a === 'karta-zamknij') zamknijKarte();
@@ -2963,11 +3222,47 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     else if (t.id === 'zd-g-nazwa' && S.grupa) S.grupa.nazwa = t.value;
   });
   document.addEventListener('load', function (e) { if (e.target && e.target.id === 'zd-podglad-img') zmierzFoto(); }, true);
-  window.addEventListener('resize', function () { if (S.foto) zmierzFoto(); });
+  window.addEventListener('resize', function () { if (S.foto) zmierzFoto(); if (S.reak) rysujReakcje(); });
   document.addEventListener('keydown', function (e) {       // powiększone zdjęcie: Esc zamyka, Tab zostaje na przycisku zamknięcia
     if (!S.foto) return;
     if (e.key === 'Escape') { e.preventDefault(); zamknijFoto(); }
     else if (e.key === 'Tab') { e.preventDefault(); var x = $('#zd-podglad-x'); if (x) x.focus(); }
+  });
+  document.addEventListener('keydown', function (e) {       // pasek reakcji: Esc zamyka, strzałki i Tab chodzą po jego przyciskach
+    if (!S.reak || S.foto) return;
+    var el = $('#zd-reak'), l = el ? [].slice.call(el.querySelectorAll('button')) : [], i = l.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); zamknijReakcje(true); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Tab') && l.length) {
+      e.preventDefault();
+      var krok = e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
+      l[i < 0 ? 0 : (i + krok + l.length) % l.length].focus();
+    }
+  });
+  // ekran dotykowy: przytrzymanie dymka (około pół sekundy, bez przesuwania palca) otwiera pasek reakcji
+  function puscTrzymanie() { if (trzymam) { clearTimeout(trzymam.t); trzymam = null; } }
+  document.addEventListener('pointerdown', function (e) {
+    puscTrzymanie();
+    if (e.pointerType === 'mouse' || S.etap !== 'app' || S.reak || S.foto || !e.target || !e.target.closest) return;
+    var d = e.target.closest('#zd-wiad-w .zd-dymek[data-wid]');
+    if (!d) return;
+    var id = Number(d.getAttribute('data-wid'));
+    trzymam = { x: e.clientX, y: e.clientY, t: setTimeout(function () { trzymam = null; trzymalem = true; otworzReakcje(id, false); }, 450) };
+  }, { passive: true });
+  document.addEventListener('pointermove', function (e) {
+    if (trzymam && (Math.abs(e.clientX - trzymam.x) > 10 || Math.abs(e.clientY - trzymam.y) > 10)) puscTrzymanie();
+  }, { passive: true });
+  ['pointerup', 'pointercancel'].forEach(function (n) {
+    document.addEventListener(n, function () { puscTrzymanie(); if (trzymalem) { trzymalem = false; poTrzymaniu = Date.now(); } }, { passive: true });
+  });
+  // palec podniesiony po przytrzymaniu: to „kliknięcie” nie otwiera zdjęcia ani karty i nie zamyka dopiero co otwartego paska
+  document.addEventListener('click', function (e) {
+    if (!trzymalem && Date.now() - poTrzymaniu > 120) return;        // prawdziwe następne stuknięcie przychodzi później
+    poTrzymaniu = 0;
+    if (e.target && e.target.closest && e.target.closest('#zd-reak')) return;
+    e.stopPropagation(); e.preventDefault();
+  }, true);
+  document.addEventListener('contextmenu', function (e) {      // Android: przytrzymanie dymka nie otwiera menu przeglądarki
+    if (dotyk() && e.target && e.target.closest && e.target.closest('#zd-wiad-w .zd-dymek[data-wid]')) e.preventDefault();
   });
   document.addEventListener('keydown', function (e) {       // komputer: Enter wysyła, Shift+Enter łamie wiersz; ekran dotykowy: Enter łamie wiersz
     var t = e.target;

@@ -8,6 +8,8 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   w prywatnym kuble bazy: zdjęcie widzą tylko osoby z tej rozmowy.
 - **Zamówienie z DYSZY** — kod zamówienia (np. Ab12-Cd34) wpisany w wiadomości, w podpisie zdjęcia albo u ZDZISŁAWA
   daje krótką informację o zamówieniu: dzień i godzina, miejsce, kwota, płatność, pozycje. Bez danych klienta.
+- **Reakcje** — serce, uśmiech i cztery inne znaki pod wiadomością albo zdjęciem: na komputerze przycisk przy dymku,
+  na telefonie przytrzymanie dymka. Jedna reakcja osoby na wiadomość; widać, kto dał który znak.
 - **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
   Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
@@ -21,4 +23,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-02 08:46 · 5093f45
+Wersja 2026-12-02 13:45 · fda5e27
