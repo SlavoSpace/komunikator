@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-06 19:36 · eb41f8c">
+<meta name="zdzislaw-wersja" content="2026-12-06 23:56 · 78a95ac">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -1741,6 +1741,20 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return { wolno: !zamkniete, od: zamkniete ? dzienMiesiaca(j.przydomek_od, teraz) : '', poprawka: !zamkniete && !isNaN(pop) && pop > t ? czasKrotki(j.przydomek_poprawka) : '' };
   }
 
+  /* ── wersja 0.8: powiadomienie o nowej wiadomości ── */
+  // liczba na kropce ikony karty: jedna cyfra albo „9+”
+  function znakIkony(n) { n = Math.floor(Number(n) || 0); return n < 1 ? '' : n > 9 ? '9+' : String(n); }
+  // numer rozmowy z adresu, pod którym program w tle otwiera aplikację po stuknięciu powiadomienia („?r=12”)
+  function rozmowaZAdresu(szukaj) {
+    var m = /(?:^|[?&])r=([0-9]{1,15})(?:&|$)/.exec(String(szukaj || ''));
+    return m ? Number(m[1]) : 0;
+  }
+  // czy osoba ma rozmowę przed oczami: strona widoczna, okno aktywne, rozmowa otwarta na ekranie i ruch (klawisz, dotyk, mysz)
+  // w ostatnich 2 minutach — takiej osobie powiadomienie o nowej wiadomości nie wyskakuje od razu
+  function patrzy(s) {
+    return !!s && typeof s.rozmowa === 'number' && !s.ukryta && !!s.aktywne && !!s.widac && (s.teraz - s.ruch) <= 120000;
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1754,7 +1768,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     cytat: cytat, GRUPA_KOLORY: GRUPA_KOLORY, GRUPA_ZNAKI: GRUPA_ZNAKI, grupaKolor: grupaKolor, grupaEmoji: grupaEmoji,
     wzmOsoby: wzmOsoby, wzmFraza: wzmFraza, wzmPodpowiedzi: wzmPodpowiedzi, wzmZTekstu: wzmZTekstu, wzmKawalki: wzmKawalki, wzmDlaMnie: wzmDlaMnie,
     osobBiernik: osobBiernik, WZM_WSZYSCY: WZM_WSZYSCY,
-    przydomekBlad: przydomekBlad, napisRoli: napisRoli, dzienMiesiaca: dzienMiesiaca, przydomekStan: przydomekStan };
+    przydomekBlad: przydomekBlad, napisRoli: napisRoli, dzienMiesiaca: dzienMiesiaca, przydomekStan: przydomekStan,
+    znakIkony: znakIkony, rozmowaZAdresu: rozmowaZAdresu, patrzy: patrzy };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2026,8 +2041,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.7 (sprawa S40, 6.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.8 (sprawa S40, 6.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
+   powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    rozmowa „ZDZISŁAW” z kartą klienta
    po numerze telefonu i zamówieniem po kodzie, powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
@@ -2044,6 +2060,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   var czytaj = SB.czytaj, pisz = SB.pisz;
   var baza = SB.supabase(KONF.url || 'https://srmiealxhcbjornmnboe.supabase.co', KONF.klucz || 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz', KL);
   var CO_ILE = KONF.coIle || 20000, SZYBKO = KONF.szybko || 1200, CO_NOWE = KONF.coNowe || 2500, CO_NOWE_W_TLE = KONF.coNoweWTle || 15000;
+  var CO_OBECNOSC = KONF.coObecnosc || 20000;          // co ile strona odnawia zgłoszenie „mam tę rozmowę przed oczami”
 
   var S = {
     etap: 'logowanie', motyw: czytaj(KL.motyw, 'ciemny') === 'jasny' ? 'jasny' : 'ciemny',
@@ -2176,9 +2193,14 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; Gify.wyczysc();
     szkielet = false;
     document.title = 'ZDZISŁAW';
+    ikonaKarty(0);
   }
   async function wyloguj() {
     zatrzymajCykl();
+    if (jestemPrzy != null) {                           // baza od razu wie, że tej osoby nie ma już przy rozmowie
+      jestemPrzy = null;
+      try { await baza.rpc('zdzislaw_jestem', { p_rozmowa: null, p_jestem: false }); } catch (e) { /* wpis sam wygaśnie po 45 s */ }
+    }
     // powiadomienia tej osoby na tym urządzeniu kończą się razem z sesją
     if (S.sub) {
       try { await baza.rpc('zdzislaw_urzadzenie_wylacz', { p_endpoint: S.sub.endpoint }); } catch (e) { /* baza i tak nie wyśle bez dostępu */ }
@@ -2213,6 +2235,13 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty()]);
     if (S.etap !== 'app') return;
     render();
+    var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia;
+    if (zPowiadomienia) {                               // aplikację otworzyło stuknięte powiadomienie: od razu ta rozmowa
+      doOtwarcia = 0;
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* adres zostaje — bez szkody */ }
+      if (rozmowa(zPowiadomienia)) wybierz(zPowiadomienia);
+    }
+    tykObecnosci();
     await odczytajPush();
     if (S.etap !== 'app') return;
     render();
@@ -2245,7 +2274,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   var cykl = 0, cyklNowe = 0;
   function planuj(ms) { clearTimeout(cykl); cykl = setTimeout(sprawdz, ms); }
   function planujNowe(ms) { clearTimeout(cyklNowe); cyklNowe = setTimeout(coNowego, ms); }
-  function zatrzymajCykl() { clearTimeout(cykl); clearTimeout(cyklNowe); }
+  function zatrzymajCykl() { clearTimeout(cykl); clearTimeout(cyklNowe); clearTimeout(cyklObecnosci); }
   function tempo() { return Date.now() < S.szybkoDo && wDrodze() ? SZYBKO : CO_ILE; }
   async function sprawdz() {
     if (S.etap !== 'app' || !baza.sesja()) return;
@@ -2256,8 +2285,47 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     planuj(tempo());
   }
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && S.etap === 'app') { odczytajPush().then(render); planuj(400); planujNowe(200); }
+    if (!document.hidden && S.etap === 'app') {
+      odczytajPush().then(render); planuj(400); planujNowe(200);
+      if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);     // wiadomości, które przyszły do otwartej rozmowy, gdy karta była w tle
+    }
+    obecnosc();
   });
+
+  /* ───────────── obecność przy rozmowie (wersja 0.8) ─────────────
+     Baza wie, kto ma rozmowę przed oczami: takiej osobie powiadomienie o nowej wiadomości nie wyskakuje od razu — wychodzi
+     dopiero po 30 s i tylko wtedy, gdy wiadomości do tego czasu nie przeczytała. Strona zgłasza obecność przy wejściu
+     do rozmowy i odnawia ją co 20 s; wyjście (inna rozmowa, karta w tle, okno nieaktywne, 2 minuty bez ruchu) zgłasza od razu. */
+  var ruch = Date.now(), jestemPrzy = null, jestemKiedy = 0, cyklObecnosci = 0;
+  function patrzeNa() {
+    if (S.etap !== 'app' || !baza.sesja() || S.baza010 === false) return null;
+    return R.patrzy({ rozmowa: S.wybrana, ukryta: document.hidden, aktywne: document.hasFocus(), widac: widacRozmowe(), ruch: ruch, teraz: Date.now() }) ? S.wybrana : null;
+  }
+  function obecnosc() {
+    var id = patrzeNa(), teraz = Date.now(), dawna = jestemPrzy;
+    if (dawna != null && dawna !== id) {
+      jestemPrzy = null;
+      if (baza.sesja()) baza.rpc('zdzislaw_jestem', { p_rozmowa: dawna, p_jestem: false }).catch(function () { /* wpis sam wygaśnie po 45 s */ });
+    }
+    if (id == null || (jestemPrzy === id && teraz - jestemKiedy < CO_OBECNOSC - 500)) return;
+    jestemPrzy = id; jestemKiedy = teraz;
+    baza.rpc('zdzislaw_jestem', { p_rozmowa: id, p_jestem: true }).then(function () { S.baza010 = true; }, function (e) {
+      if (jestemPrzy === id) jestemPrzy = null;
+      if (e && (e.status === 404 || e.kod === 'PGRST202' || e.kod === '42883')) S.baza010 = false;      // baza bez migracji 010: bez zgłoszeń
+      else koniecSesji(e);
+    });
+  }
+  function tykObecnosci() {
+    clearTimeout(cyklObecnosci);
+    if (S.etap !== 'app') return;
+    obecnosc();
+    if (S.baza010 !== false) cyklObecnosci = setTimeout(tykObecnosci, CO_OBECNOSC);
+  }
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (z) {
+    window.addEventListener(z, function () { var poPrzerwie = Date.now() - ruch > 120000; ruch = Date.now(); if (poPrzerwie) obecnosc(); }, { passive: true, capture: true });
+  });
+  window.addEventListener('focus', obecnosc);
+  window.addEventListener('blur', obecnosc);
 
   /* ───────────── rozmowy: dane ───────────── */
   function rozmowa(id) {
@@ -2359,6 +2427,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     try {
       await baza.rpc('zdzislaw_przeczytane', { p_rozmowa: id, p_do: ost });
       r.moje = Math.max(r.moje || 0, ost); r.nowe = 0; r.wzmianki = 0;
+      zamknijPowiadomienia(id);
     } catch (e) { koniecSesji(e); }
     delete czytam[id];
     if (S.etap === 'app') render();
@@ -2488,6 +2557,12 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     else if (z) { m.plik = z; m.zdjecie = { url: z.url, szer: z.szer, wys: z.wys, mszer: z.mszer, mwys: z.mwys }; }
     return m;
   }
+  // wysyłka powiadomień po wiadomości: od razu, a w dużej grupie jeszcze dwa razy (funkcja wysyła najwyżej 40 naraz)
+  function szturchnijPoWiadomosci(id) {
+    var r = rozmowa(id);
+    baza.szturchnij({});
+    if (r && r.osoby && r.osoby.length > 25) [2000, 4000].forEach(function (ms) { setTimeout(function () { baza.szturchnij({}); }, ms); });
+  }
   async function nadaj(m) {
     var w = S.wiad[m.rozmowa];
     try {
@@ -2501,7 +2576,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
         dane.p_zdjecie = { szer: m.plik.szer, wys: m.plik.wys, mszer: m.plik.mszer, mwys: m.plik.mwys, rozmiar: m.plik.pelne.size };
       }
       var z = await baza.rpc('zdzislaw_wyslij', dane);
-      if (dane.p_wzmianki) baza.szturchnij({});                       // powiadomienia o oznaczeniu wychodzą od razu (zapas: co minutę)
+      szturchnijPoWiadomosci(m.rozmowa);                              // powiadomienia odbiorców wychodzą od razu (zapas: co minutę)
       if (m.plik && z.zdjecie) ZDJ[z.zdjecie.miniatura] = { stan: 'jest', url: m.plik.url };    // własnej miniatury nie pobieram drugi raz
       if (w) w.lista = scal(w.lista, [z]);
       var r = rozmowa(m.rozmowa);
@@ -3472,10 +3547,31 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     render();
     planuj(SZYBKO);
   }
+  // stuknięte powiadomienie: aplikacja przechodzi do rozmowy, z której przyszło (lista rozmów może jej jeszcze nie znać)
+  var doOtwarcia = 0;
+  function otworzZPowiadomienia(id) {
+    id = Number(id) || 0;
+    if (!id) return;
+    if (S.etap !== 'app' || !S.start) { doOtwarcia = id; return; }          // przed logowaniem albo przed listą: otworzy start()
+    if (rozmowa(id)) { wybierz(id); planujNowe(0); return; }
+    wczytajStart().then(function () { if (S.etap !== 'app') return; if (rozmowa(id)) wybierz(id); else render(); }, function () { /* lista wczyta się w swoim czasie */ });
+  }
+  // osoba przeczytała rozmowę na tym urządzeniu: jej powiadomienia (o wiadomościach i o oznaczeniu) znikają z ekranu
+  function zamknijPowiadomienia(id) {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      rejestracja().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (lista) {
+        lista.forEach(function (p) { if (p.tag === 'zdz-r' + id || p.tag === 'zdz-w' + id) p.close(); });
+      }).catch(function () { /* powiadomienie zostanie do stuknięcia */ });
+    } catch (e) { /* jw. */ }
+  }
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', function (e) {
       var t = e.data && e.data.typ;
+      if (t === 'rozmowa' && S.etap !== 'app') { doOtwarcia = Number(e.data.rozmowa) || 0; return; }
       if (S.etap !== 'app') return;
+      if (t === 'rozmowa') { otworzZPowiadomienia(e.data.rozmowa); return; }
+      if (t === 'powiadomienie') planujNowe(0);          // karta w tle nie czeka na swój zegar: licznik, tytuł i ikona od razu
       if (t === 'powiadomienie' || t === 'otwarto') wczytaj().then(function () { if (S.etap === 'app') render(); });
       else if (t === 'subskrypcja') odczytajPush().then(function () { if (S.sub) return zapiszUrzadzenie(S.sub); }).then(wczytaj).then(function () { render(); }, function () {});
     });
@@ -3738,7 +3834,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       h += '<p class="zd-stan zd-ok" data-test="push-stan">' + IK.ok + 'Włączone</p><div class="zd-rzad">' +
         przycisk('proba', S.praca === 'proba' ? 'Wysyłam…' : 'Wyślij próbne powiadomienie', true, 'proba') + przycisk('wylacz', S.praca === 'wylacz' ? 'Wyłączam…' : 'Wyłącz powiadomienia', false, 'wylacz') + '</div>';
     } else if (S.push === 'zapytaj' || S.push === 'gotowe') {
-      h += '<p class="zd-tekst">Włącz powiadomienia i wyślij próbne — sprawdzisz, czy dochodzą na to urządzenie. Powiadomienia o nowych wiadomościach dojdą w kolejnej wersji.</p><div class="zd-rzad">' +
+      h += '<p class="zd-tekst">Włącz powiadomienia — o nowej wiadomości dowiesz się także wtedy, gdy ZDZISŁAW jest w tle albo zamknięty. Potem wyślij próbne i sprawdź, czy dochodzą na to urządzenie.</p><div class="zd-rzad">' +
         przycisk('wlacz', S.praca === 'wlacz' ? 'Włączam…' : 'Włącz powiadomienia', true, 'wlacz') + '</div>';
     } else if (S.push === 'odmowa') {
       h += '<p class="zd-stan zd-zle" data-test="push-stan">Zablokowane w ustawieniach</p><p class="zd-tekst">' +
@@ -4053,10 +4149,44 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     ustaw($('#zd-pdol'), p.dol);
     var n = nieprzeczytane();
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
+    ikonaKarty(n);
+    obecnosc();
     rysujReakcje();
     dociagnijZdjecia();
     dociagnijGify();
     dociagnijZamowienia();
+  }
+  /* ───────────── ikona karty z kropką (wersja 0.8) ─────────────
+     Nieprzeczytane wiadomości widać na ikonie karty przeglądarki: czerwona kropka z liczbą (1–9, potem „9+”) w prawym górnym
+     rogu. Rysowana na ikonie strony (64 × 64); gdy przeglądarka nie pozwoli, zostaje zwykła ikona i licznik w tytule. */
+  var ikona0 = null, ikonaObraz = null, ikonaZnak = '';
+  function ikonaKarty(n) {
+    var link = document.querySelector('link[rel="icon"]'), znak = R.znakIkony(n);
+    if (!link) return;
+    if (ikona0 === null) ikona0 = link.getAttribute('href');
+    if (znak === ikonaZnak) return;
+    ikonaZnak = znak;
+    if (!znak) { link.setAttribute('href', ikona0); link.removeAttribute('data-kropka'); return; }
+    var rysuj = function () {
+      if (ikonaZnak !== znak) return;                   // w międzyczasie liczba się zmieniła
+      try {
+        var c = document.createElement('canvas'), x = c.getContext('2d');
+        c.width = 64; c.height = 64;
+        x.drawImage(ikonaObraz, 0, 0, 64, 64);
+        x.beginPath(); x.arc(43, 21, 21, 0, 2 * Math.PI); x.fillStyle = '#FFFFFF'; x.fill();          // biała obwódka oddziela kropkę od ikony
+        x.beginPath(); x.arc(43, 21, 18, 0, 2 * Math.PI); x.fillStyle = '#D92D20'; x.fill();
+        x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.font = '700 ' + (znak.length > 1 ? 21 : 27) + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+        x.fillText(znak, 43, 22.5);
+        link.setAttribute('href', c.toDataURL('image/png'));
+        link.setAttribute('data-kropka', znak);
+      } catch (e) { /* zwykła ikona zostaje */ }
+    };
+    if (ikonaObraz) { rysuj(); return; }
+    var im = new Image();
+    im.onload = function () { ikonaObraz = im; rysuj(); };
+    im.onerror = function () { /* bez obrazu ikony kropki nie będzie — licznik w tytule zostaje */ };
+    im.src = ikona0;
   }
   async function ponow() {
     S.blad = '';

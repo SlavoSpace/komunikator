@@ -1,7 +1,8 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-06 19:36 · eb41f8c. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-06 23:56 · 78a95ac. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
-   Stuknięcie w powiadomienie otwiera aplikację. Niczego nie przechowuje — strona zawsze idzie z sieci. */
+   Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
+   Niczego nie przechowuje — strona zawsze idzie z sieci. */
 var BAZA = 'https://srmiealxhcbjornmnboe.supabase.co';
 var KLUCZ = 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz';
 // obrazek i znaczek powiadomienia: adresy z wersją pliku wstawia zbuduj.py
@@ -22,25 +23,40 @@ function powiedzOknom(wiadomosc) {
   return okna().then(function (lista) { lista.forEach(function (o) { o.postMessage(wiadomosc); }); }, function () {});
 }
 
+// pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”); próbne: „proba”
+function zRozmowy(d) {
+  var r = String((d && d.r) || ''), m = /^([a-z]+):([0-9]{1,15})$/.exec(r);
+  return m ? { rodzaj: m[1], rozmowa: Number(m[2]) } : { rodzaj: r, rozmowa: 0 };
+}
 // powiadomienie przyszło: pokaż je, potem potwierdź w bazie i daj znać otwartej aplikacji
 function naPush(e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { b: e.data ? e.data.text() : '' }; }
-  var opcje = { body: d.b || '', icon: 'ikona-192.png?v=6aeb8c05', badge: 'znaczek-96.png?v=b1e8c794', lang: 'pl', data: { id: d.id, z: d.z, u: d.u || './' } };
-  if (d.id) opcje.tag = 'zdz-' + d.id;                      // ponowiona wysyłka zastępuje to samo powiadomienie
+  var z = zRozmowy(d);
+  var opcje = { body: d.b || '', icon: 'ikona-192.png?v=6aeb8c05', badge: 'znaczek-96.png?v=b1e8c794', lang: 'pl', data: { id: d.id, z: d.z, u: d.u || './', r: z.rozmowa } };
+  // z jednej rozmowy na ekranie zostaje jedno powiadomienie o wiadomościach i jedno o oznaczeniu: nowe zastępuje stare
+  // i znów daje znać; pozostałe (próbne): ponowiona wysyłka zastępuje to samo powiadomienie
+  if (z.rozmowa) { opcje.tag = (z.rodzaj === 'wzmianka' ? 'zdz-w' : 'zdz-r') + z.rozmowa; opcje.renotify = true; }
+  else if (d.id) opcje.tag = 'zdz-' + d.id;
   e.waitUntil(self.registration.showNotification(d.t || 'ZDZISŁAW', opcje)
     .then(function () { return potwierdz(d.id, d.z, 'pokazano'); })
-    .then(function () { return powiedzOknom({ typ: 'powiadomienie', id: d.id }); }));
+    .then(function () { return powiedzOknom({ typ: 'powiadomienie', id: d.id, rozmowa: z.rozmowa }); }));
 }
-// stuknięcie w powiadomienie: zapisz „otwarto” i pokaż aplikację (otwarte okno na wierzch albo nowe)
+// stuknięcie w powiadomienie: zapisz „otwarto” i pokaż aplikację (otwarte okno na wierzch albo nowe); powiadomienie
+// z rozmowy prowadzi prosto do niej — otwarte okno dostaje jej numer, nowe otwiera się z adresem „?r=numer”
 function naKlik(e) {
-  var d = e.notification.data || {};
+  var d = e.notification.data || {}, r = Number(d.r) || 0;
   e.notification.close();
   e.waitUntil(Promise.all([
     potwierdz(d.id, d.z, 'otwarto').then(function () { return powiedzOknom({ typ: 'otwarto', id: d.id }); }),
     okna().then(function (lista) {
-      for (var i = 0; i < lista.length; i++) { if ('focus' in lista[i]) return lista[i].focus(); }
-      return self.clients.openWindow(d.u || './');
+      var okno = null;
+      for (var i = 0; i < lista.length; i++) {
+        if ('focus' in lista[i] && (!okno || (lista[i].visibilityState === 'visible' && okno.visibilityState !== 'visible'))) okno = lista[i];
+      }
+      if (!okno) return self.clients.openWindow(r ? './?r=' + r : (d.u || './'));
+      if (r) okno.postMessage({ typ: 'rozmowa', rozmowa: r });
+      return okno.focus();
     }).then(function () {}, function () { /* system nie pozwolił przenieść okna na wierzch */ })
   ]));
 }

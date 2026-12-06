@@ -20,12 +20,17 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   powiadomienie na telefon (kto i w jakiej grupie — bez treści wiadomości), a przy rozmowie na liście staje znak @.
 - **Przydomki** — każdy może wybrać jedno słowo, pod którym widać go w rozmowach zamiast imienia (karta „Przydomek”
   w kąciku ZDZISŁAWA). Login, imię i nazwisko zostają; osoby o tym samym imieniu bez przydomka dostają literę nazwiska.
+- **Nowa wiadomość daje znać** — każda wiadomość (także w grupie) wysyła na urządzenia odbiorców powiadomienie systemowe:
+  kto pisze i w jakiej rozmowie, bez treści. Działa, gdy karta jest w tle albo zamknięta; stuknięcie otwiera tę rozmowę.
+  Kto ma rozmowę przed oczami, powiadomienia nie dostaje. Na karcie przeglądarki ikona dostaje czerwoną kropkę z liczbą
+  nieprzeczytanych, a tytuł — liczbę w nawiasie.
 - **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
   Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
-- **Powiadomienia** — „Włącz powiadomienia”, potem „Wyślij próbne powiadomienie”: urządzenie pokazuje powiadomienie
-  i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło. Na iPhonie i iPadzie powiadomienia działają
-  po otwarciu aplikacji z ikony na ekranie (iOS i iPadOS 16.4 lub nowszy).
+- **Powiadomienia** — każdy włącza je raz na swoim urządzeniu: „Włącz powiadomienia”, potem „Wyślij próbne
+  powiadomienie” (urządzenie pokazuje je i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło).
+  Na iPhonie i iPadzie powiadomienia działają po otwarciu aplikacji z ikony na ekranie (iOS i iPadOS 16.4 lub nowszy) —
+  karty Safari w tle system nie budzi.
 
 Dostęp nadaje kierownik w manager.dysza.app (moduł „ZDZISŁAW”, rola „Załoga”).
 
@@ -33,4 +38,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-06 19:36 · eb41f8c
+Wersja 2026-12-06 23:56 · 78a95ac
