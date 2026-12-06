@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-06 16:43 · 992b8ef">
+<meta name="zdzislaw-wersja" content="2026-12-06 19:36 · eb41f8c">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -494,6 +494,37 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 @media (hover:hover){
   .zd .zd-barwa:hover,.zd .zd-znak-e:hover{background:var(--pow2)}
 }
+
+/* ───────── oznaczanie osób: @Imię, @wszyscy (wersja 0.6) ───────── */
+/* oznaczenie w dymku: barwa akcentu; oznaczenie dla mnie — na podkładzie */
+.zd .zd-wzm{color:var(--akcent);font-weight:600}
+.zd .zd-wzm-ja{padding:1px 5px;margin:0 -1px;border-radius:7px;background:color-mix(in srgb,var(--akcent) 22%,transparent)}
+.zd .zd-moja .zd-wzm{color:var(--naMoim)}
+.zd .zd-moja .zd-wzm-ja{background:rgba(255,255,255,.2)}
+/* lista rozmów: znak @ przed licznikiem, gdy nieprzeczytana wiadomość mnie oznacza */
+.zd .zd-wzm-znak{flex:0 0 auto;min-width:20px;height:20px;border-radius:10px;border:1px solid var(--akcent);color:var(--akcent);font-family:var(--mono);font-size:12px;line-height:18px;font-weight:500;text-align:center}
+/* podpowiedzi nad polem pisania: wiersze po 44 px, najwyżej pięć widocznych */
+.zd .zd-wzm-l{position:absolute;left:17px;right:17px;bottom:calc(100% - 7px);z-index:21;max-height:234px;overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:16px;border:1px solid var(--ramka);background:var(--pow);box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:0}
+.zd .zd-wzm-l[hidden]{display:none}
+.zd .zd-wzm-w{flex:0 0 auto;display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 8px;border-radius:10px;text-align:left;color:var(--tekst)}
+.zd .zd-wzm-w[aria-selected="true"]{background:var(--pow2)}
+.zd .zd-wzm-a{width:32px;height:32px;border-radius:9px;font-size:12px}
+.zd .zd-wzm-a svg{width:18px;height:18px}
+.zd .zd-wzm-n{min-width:0;display:flex;flex-direction:column}
+.zd .zd-wzm-n b{font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-wzm-n span{font-size:12px;line-height:16px;color:var(--tekst2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){
+  .zd .zd-wzm-w:hover{background:var(--pow2)}
+}
+@media (max-width:719px){
+  .zd .zd-wzm-l{left:9px;right:9px;max-height:190px}
+}
+
+/* ───────── przydomki (wersja 0.7) ───────── */
+/* karta „Przydomek” w kąciku ZDZISŁAWA i część Architekta w wizytówce: ten sam układ co formularz ustawień GIF-ów */
+.zd .zd-przyd-form{display:flex;flex-direction:column;gap:8px}
+.zd .zd-przyd-form .zd-rzad{margin-top:4px}
+.zd .zd-tekst b{color:var(--tekst);font-weight:600}
 
 </style>
 </head>
@@ -1129,7 +1160,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 /* zdzislaw.dysza.app — rdzeń strony (bez ekranu i bez sieci; ten sam plik w testach: test/test-rdzen.cjs). S40, 23.11 i 1.12.2026.
    Rozpoznanie urządzenia, stan powiadomień w przeglądarce, opisy powiadomień, komunikaty błędów oraz rozmowy:
    czas i dni, podział wiadomości na grupy, lista rozmów, szukanie; od wersji 0.3 zdjęcia (wymiary, nazwy plików)
-   i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu); od wersji 0.4 reakcje na wiadomości. */
+   i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu); od wersji 0.4 reakcje na wiadomości;
+   od wersji 0.7 przydomki (zasady zapisu, opis osoby z przydomkiem). */
 (function (glob) {
   'use strict';
 
@@ -1233,6 +1265,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (/BRAK_PLIKU/.test(m)) return 'Zdjęcie nie doszło w całości — wyślij je jeszcze raz.';
     if (/GIFY_WYLACZONE/.test(m)) return 'GIF-y są teraz wyłączone — ten GIF nie wyszedł.';
     if (/ZLA_WARTOSC:odp/.test(m)) return 'Wiadomości, na którą odpowiadasz, nie ma w tej rozmowie — wyślij bez odpowiedzi.';
+    if (/ZLA_WARTOSC:wzmianki/.test(m)) return 'Nie udało się oznaczyć osoby — odśwież stronę i wyślij wiadomość jeszcze raz.';
     if (/ZLA_WARTOSC:(kolor|emoji)/.test(m)) return 'Tego wyglądu grupy nie umiem zapisać — odśwież stronę.';
     if (/ZLA_WARTOSC:gif/.test(m)) return 'Tego GIF-a nie da się wysłać — wybierz inny.';
     if (/BRAK_KLUCZA/.test(m)) return 'Najpierw wpisz klucz GIPHY — bez klucza GIF-ów nie da się włączyć.';
@@ -1244,6 +1277,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (/ZLA_WARTOSC:nazwa/.test(m)) return 'Nazwa grupy ma mieć od 2 do 40 znaków.';
     if (/ZLA_WARTOSC:zespoly/.test(m)) return 'Wybierz co najmniej jeden zespół.';
     if (/ZAJETE:nazwa/.test(m)) return 'Jest już grupa o tej nazwie.';
+    if (/ZLA_WARTOSC:przydomek/.test(m)) return 'Przydomek to jedno słowo, od 2 do 16 znaków: litery i cyfry, pierwsza jest litera.';
+    if (/ZAJETE:przydomek/.test(m)) return 'Ten przydomek jest zajęty albo jest imieniem, nazwiskiem lub loginem innej osoby.';
+    if (/ZASTRZEZONE:przydomek/.test(m)) return 'To słowo jest zastrzeżone — nadać je może tylko Architekt.';
+    if (/ZA_CZESTO:przydomek/.test(m)) return 'Przydomek zmienia się najwyżej raz na 30 dni.';
+    if (/NIE_MA:osoba/.test(m)) return 'Tej osoby nie ma już w kartotece.';
     if (/ZA_CZESTO/.test(m)) return 'Za dużo prób naraz. Spróbuj za kilka minut.';
     if (/BRAK_URZADZEN/.test(m)) return 'Najpierw włącz powiadomienia na tym urządzeniu.';
     if (/ZLA_WARTOSC/.test(m)) return 'Przeglądarka podała nietypowe dane powiadomień. Wyłącz i włącz powiadomienia jeszcze raz.';
@@ -1335,12 +1373,13 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return n + ' ' + (n === 1 ? 'osoba' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'osoby' : 'osób');
   }
   /** opis osoby: nazwa stanowiska, a gdy nie ma w niej nazwy zespołu — zespół przed nią:
-      „Pakowanie Fabryka”, „Dyspozytor Transportu”, „Biuro · Zarządca”, „Transport · Kierowca”; bez stanowiska sam zespół */
+      „Pakowanie Fabryka”, „Dyspozytor Transportu”, „Biuro · Zarządca”, „Transport · Kierowca”; bez stanowiska sam zespół.
+      Osoba z przydomkiem (wersja 0.7): przydomek w cudzysłowie na początku — „Rakieta” · Pakowanie Fabryka */
   function opisOsoby(o) {
     if (!o) return '';
-    var z = ZESPOLY[o.zespol] || '', st = o.stanowisko || '';
-    if (!st) return z;
-    return !z || bezOgonkow(st).indexOf(bezOgonkow(z)) >= 0 ? st : z + ' · ' + st;
+    var z = ZESPOLY[o.zespol] || '', st = o.stanowisko || '', p = o.przydomek ? '„' + o.przydomek + '”' : '';
+    var opis = !st ? z : (!z || bezOgonkow(st).indexOf(bezOgonkow(z)) >= 0 ? st : z + ' · ' + st);
+    return p && opis ? p + ' · ' + opis : p || opis;
   }
   /** kto należy do grupy — krótko: „Wszyscy”, „Fabryka, Transport”, „Wybrane osoby” */
   function opisGrupy(r) {
@@ -1577,6 +1616,131 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function grupaKolor(k) { for (var i = 0; i < GRUPA_KOLORY.length; i++) if (GRUPA_KOLORY[i].k === k) return k; return GRUPA_KOLORY[0].k; }
   function grupaEmoji(e) { for (var i = 0; i < GRUPA_ZNAKI.length; i++) if (GRUPA_ZNAKI[i].z === e) return e; return ''; }
 
+  /* ───────────── oznaczanie osób: @Imię, @wszyscy (wersja 0.6, 6.12.2026) ───────────── */
+  // Treść wiadomości zostaje zwykłym tekstem („@Tomek, weź trasę”); obok idzie lista oznaczeń: kto i gdzie w treści
+  // (od którego znaku, ile znaków — w znakach Unicode, tak liczy baza). Oznaczeniem jest każde „@napis” zgodne z napisem
+  // osoby z tej grupy albo „@wszyscy”, stojące osobno (przed @ nie ma litery, po napisie nie ma litery).
+  var WZM_WSZYSCY = 'wszyscy';
+  function litera(z) { return !!z && /[\p{L}\p{N}_]/u.test(z); }
+  function znakOd(t, i) { return i < t.length ? String.fromCodePoint(t.codePointAt(i)) : ''; }
+  /** osoby, które można oznaczyć w rozmowie (bez mnie): [{ id, et, imie, pelne, zespol, stanowisko }]; et = napis po znaku @ —
+   *  imię z aplikacji, a gdy dwie osoby mają takie samo: imię z pierwszą literą nazwiska (i dopiero wtedy pełne imię i nazwisko) */
+  function wzmOsoby(idOsob, osoby, jaId) {
+    var l = [], ile = {};
+    (idOsob || []).forEach(function (id) {
+      var o = osoby && osoby[id];
+      if (o && id !== jaId && String(o.imie || '').trim()) l.push({ id: id, imie: String(o.imie).trim(), pelne: String(o.pelne || '').trim(), zespol: o.zespol || '', stanowisko: o.stanowisko || '', p: !!o.przydomek });
+    });
+    function licz(pole) { ile = {}; l.forEach(function (o) { var k = o[pole].toLowerCase(); ile[k] = (ile[k] || 0) + 1; }); }
+    l.forEach(function (o) { o.et = o.imie; });
+    licz('et');
+    l.forEach(function (o) {
+      var naz = o.pelne.split(/\s+/).slice(-1)[0] || '';
+      if (ile[o.et.toLowerCase()] > 1 && naz && !o.p) o.et2 = o.imie + ' ' + Array.from(naz)[0].toUpperCase() + '.';      // przydomek zostaje, jaki jest
+    });
+    l.forEach(function (o) { if (o.et2) { o.et = o.et2; delete o.et2; } });
+    licz('et');
+    l.forEach(function (o) { if (ile[o.et.toLowerCase()] > 1 && o.pelne && !o.p) o.et = o.pelne; });
+    return l.filter(function (o) { return o.et.toLowerCase() !== WZM_WSZYSCY; }).sort(function (a, b) { return a.et.localeCompare(b.et, 'pl'); });
+  }
+  /** fraza po znaku @ tuż przed kursorem: { od, q } albo null. Znak @ nie stoi po literze; fraza bez odstępów, najwyżej 24 znaki */
+  function wzmFraza(tekst, kursor) {
+    var t = String(tekst || ''), k = Math.max(0, Math.min(kursor == null ? t.length : kursor, t.length)), i = k - 1;
+    while (i >= 0 && k - i <= 25 && t[i] !== '@' && !/\s/.test(t[i])) i--;
+    if (i < 0 || t[i] !== '@' || (i > 0 && (litera(t[i - 1]) || t[i - 1] === '@'))) return null;
+    return { od: i, q: t.slice(i + 1, k) };
+  }
+  /** podpowiedzi dla frazy: „wszyscy” (gdy pasuje) i osoby, których imię, nazwisko albo napis zaczyna się od frazy (bez ogonków, bez wielkości liter) */
+  function wzmPodpowiedzi(q, osobyWzm) {
+    var f = bezOgonkow(q), l = [];
+    if (!osobyWzm || !osobyWzm.length) return l;
+    if (!f || WZM_WSZYSCY.indexOf(f) === 0) l.push({ w: true, et: WZM_WSZYSCY, ile: osobyWzm.length });
+    osobyWzm.forEach(function (o) {
+      var slowa = [o.et, o.imie].concat(o.pelne.split(/\s+/)).map(bezOgonkow);
+      if (!f || slowa.some(function (x) { return x.indexOf(f) === 0; })) l.push(o);
+    });
+    return l;
+  }
+  /** oznaczenia w gotowej treści, w postaci dla bazy: [{ o, od, ile } | { w: true, od, ile }] (najwyżej 20) */
+  function wzmZTekstu(tekst, osobyWzm) {
+    var t = String(tekst || ''), male = t.toLowerCase(), w = [];
+    if (!osobyWzm || !osobyWzm.length || male.length !== t.length) return w;
+    var kand = [{ w: true, et: WZM_WSZYSCY }].concat(osobyWzm).filter(function (k) { return k.et && k.et.toLowerCase().length === k.et.length; })
+      .sort(function (a, b) { return b.et.length - a.et.length; });
+    var i = t.indexOf('@');
+    while (i >= 0 && w.length < 20) {
+      var skok = 1;
+      if (i === 0 || (!litera(t[i - 1]) && t[i - 1] !== '@')) {
+        for (var j = 0; j < kand.length; j++) {
+          var et = kand[j].et, kon = i + 1 + et.length;
+          if (male.substr(i + 1, et.length) !== et.toLowerCase() || litera(znakOd(t, kon))) continue;
+          var od = Array.from(t.slice(0, i)).length, ile = Array.from(et).length + 1;
+          w.push(kand[j].w ? { w: true, od: od, ile: ile } : { o: kand[j].id, od: od, ile: ile });
+          skok = 1 + et.length;
+          break;
+        }
+      }
+      i = t.indexOf('@', i + skok);
+    }
+    return w;
+  }
+  /** treść pocięta do narysowania: [{ t }] zwykły tekst · [{ t, o }] oznaczenie osoby · [{ t, w: true }] oznaczenie grupy */
+  function wzmKawalki(tresc, wzmianki) {
+    var zn = Array.from(String(tresc || '')), k = [], poz = 0;
+    (wzmianki || []).slice().sort(function (a, b) { return a.od - b.od; }).forEach(function (x) {
+      var od = Number(x.od), ile = Number(x.ile);
+      if (!(od >= poz) || !(ile >= 2) || od + ile > zn.length || zn[od] !== '@') return;
+      if (od > poz) k.push({ t: zn.slice(poz, od).join('') });
+      k.push(x.w ? { t: zn.slice(od, od + ile).join(''), w: true } : { t: zn.slice(od, od + ile).join(''), o: x.o });
+      poz = od + ile;
+    });
+    if (poz < zn.length || !k.length) k.push({ t: zn.slice(poz).join('') });
+    return k;
+  }
+  /** czy wiadomość oznacza mnie (wprost albo przez @wszyscy; własna nie) */
+  function wzmDlaMnie(m, jaId) {
+    return !!(m && m.wzmianki && m.wzmianki.length && m.autor !== jaId && m.wzmianki.some(function (x) { return x.w || x.o === jaId; }));
+  }
+  /** „powiadomi 1 osobę · 2 osoby · 5 osób” */
+  function osobBiernik(n) {
+    var d = n % 10, s = n % 100;
+    return n + ' ' + (n === 1 ? 'osobę' : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'osoby' : 'osób'));
+  }
+
+  /* ───────────── przydomki (wersja 0.7, 6.12.2026) ───────────── */
+  // Przydomek: jedno słowo, 2–16 znaków, litery (także polskie) i cyfry, pierwsza jest litera — te same zasady pilnuje baza
+  // (zdzislaw_przydomek_ustaw). Niepowtarzalność, słowa zastrzeżone i limit zmian sprawdza tylko baza.
+  var PRZYDOMEK_WZOR = /^[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż][A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż0-9]{1,15}$/;
+  /** co jest nie tak z wpisanym przydomkiem — krótkie zdanie dla osoby; '' = zapis jest dobry */
+  function przydomekBlad(tekst) {
+    var t = String(tekst == null ? '' : tekst).trim();
+    if (!t) return 'Wpisz przydomek.';
+    if (/\s/.test(t)) return 'Przydomek to jedno słowo — bez odstępów.';
+    if (Array.from(t).length < 2 || Array.from(t).length > 16) return 'Przydomek ma mieć od 2 do 16 znaków.';
+    if (/^[0-9]/.test(t)) return 'Przydomek zaczyna się od litery.';
+    if (!PRZYDOMEK_WZOR.test(t)) return 'Przydomek to same litery i cyfry — bez znaków i emoji.';
+    if (bezOgonkow(t).replace(/[0-9]+$/, '') === WZM_WSZYSCY) return '„wszyscy” oznacza całą grupę — wybierz inne słowo.';
+    return '';
+  }
+  /** napis obok imienia w rozmowie grupowej: „Architekt” albo nazwa zespołu */
+  function napisRoli(o) { return !o ? '' : o.architekt ? 'Architekt' : ZESPOLY[o.zespol] || ''; }
+  /** dzień słownie: „5 stycznia”, w innym roku niż bieżący „5 stycznia 2027” */
+  function dzienMiesiaca(iso, teraz) {
+    var d = new Date(iso), t = teraz ? new Date(teraz) : new Date();
+    if (isNaN(d)) return '';
+    return d.getDate() + ' ' + MIESIACE[d.getMonth()] + (d.getFullYear() !== t.getFullYear() ? ' ' + d.getFullYear() : '');
+  }
+  /**
+   * Karta przydomka osoby (pola z bazy: przydomek, przydomek_od, przydomek_poprawka; Architekt nie ma limitu):
+   *  { wolno: czy można teraz wybrać albo zmienić, od: 'kiedy znów wolno — „5 stycznia”' | '', poprawka: 'do której godziny trwa poprawka — „14:35”' | '' }
+   */
+  function przydomekStan(j, teraz) {
+    var t = teraz ? new Date(teraz).getTime() : Date.now(), od = j && j.przydomek_od ? new Date(j.przydomek_od).getTime() : NaN,
+      pop = j && j.przydomek_poprawka ? new Date(j.przydomek_poprawka).getTime() : NaN;
+    var zamkniete = !isNaN(od) && od > t;
+    return { wolno: !zamkniete, od: zamkniete ? dzienMiesiaca(j.przydomek_od, teraz) : '', poprawka: !zamkniete && !isNaN(pop) && pop > t ? czasKrotki(j.przydomek_poprawka) : '' };
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1587,7 +1751,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     zl: zl, dzienZamowienia: dzienZamowienia, nazwaPozycji: nazwaPozycji, opisZamowienia: opisZamowienia,
     REAKCJE: REAKCJE, reakcja: reakcja, wylicz: wylicz, imionaReakcji: imionaReakcji, opisReakcji: opisReakcji,
     mojaReakcja: mojaReakcja, poReakcji: poReakcji,
-    cytat: cytat, GRUPA_KOLORY: GRUPA_KOLORY, GRUPA_ZNAKI: GRUPA_ZNAKI, grupaKolor: grupaKolor, grupaEmoji: grupaEmoji };
+    cytat: cytat, GRUPA_KOLORY: GRUPA_KOLORY, GRUPA_ZNAKI: GRUPA_ZNAKI, grupaKolor: grupaKolor, grupaEmoji: grupaEmoji,
+    wzmOsoby: wzmOsoby, wzmFraza: wzmFraza, wzmPodpowiedzi: wzmPodpowiedzi, wzmZTekstu: wzmZTekstu, wzmKawalki: wzmKawalki, wzmDlaMnie: wzmDlaMnie,
+    osobBiernik: osobBiernik, WZM_WSZYSCY: WZM_WSZYSCY,
+    przydomekBlad: przydomekBlad, napisRoli: napisRoli, dzienMiesiaca: dzienMiesiaca, przydomekStan: przydomekStan };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1859,8 +2026,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.5 (sprawa S40, 2.12.2026): rozmowy jeden na jeden i w grupach,
-   zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, rozmowa „ZDZISŁAW” z kartą klienta
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.7 (sprawa S40, 6.12.2026): rozmowy jeden na jeden i w grupach,
+   zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
+   rozmowa „ZDZISŁAW” z kartą klienta
    po numerze telefonu i zamówieniem po kodzie, powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
    dostęp). Karta klienta: funkcje modułu Klient (klient_ja, klient_karta) i wspólny kod zewn/numer.js + zewn/karta.js;
@@ -1884,7 +2052,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
-    odp: null                                            // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
+    odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
+    przyd: null                                          // karta przydomka w użyciu: { kto: 'ja' | id osoby, formularz, tekst, praca, blad, pewny }
   };
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -2001,10 +2170,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function wyczysc() {
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
-    S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false;
+    S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
     S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true;
-    S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; Gify.wyczysc();
+    S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; Gify.wyczysc();
     szkielet = false;
     document.title = 'ZDZISŁAW';
   }
@@ -2108,6 +2277,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       var s = await baza.rpc('zdzislaw_start', {});
       S.start = s; S.osoby = {};
       (s.osoby || []).forEach(function (o) { S.osoby[o.id] = o; });
+      // baza z migracją 008 podaje przy rozmowach pole „wzmianki”; sprawdzam to raz, na danych prosto z bazy — strona sama
+      // zeruje potem to pole przy czytaniu rozmowy, więc późniejsze „czy pole jest” mówiłoby „tak” także na bazie bez 008
+      S.baza008 = (s.rozmowy || []).some(function (r) { return 'wzmianki' in r; });
       // liczniki nowych na liście są policzone do s.znacznik; „co nowego” pyta dalej od własnego miejsca (S.zn),
       // żeby otwarte rozmowy dostały każdą wiadomość — ale tych do s.znacznik nie liczy drugi raz
       S.startZn = s.znacznik || 0; S.startKiedy = Date.now();
@@ -2182,11 +2354,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (!r || !w || document.hidden || S.wybrana !== id || !widacRozmowe()) return;
     var ost = 0;
     w.lista.forEach(function (m) { if (typeof m.id === 'number' && m.id > ost) ost = m.id; });
-    if (!ost || ost <= (r.moje || 0) || czytam[id] === ost) { if (r.nowe) { r.nowe = 0; render(); } return; }
+    if (!ost || ost <= (r.moje || 0) || czytam[id] === ost) { if (r.nowe || r.wzmianki) { r.nowe = 0; r.wzmianki = 0; render(); } return; }
     czytam[id] = ost;
     try {
       await baza.rpc('zdzislaw_przeczytane', { p_rozmowa: id, p_do: ost });
-      r.moje = Math.max(r.moje || 0, ost); r.nowe = 0;
+      r.moje = Math.max(r.moje || 0, ost); r.nowe = 0; r.wzmianki = 0;
     } catch (e) { koniecSesji(e); }
     delete czytam[id];
     if (S.etap === 'app') render();
@@ -2198,8 +2370,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     try { odp = await baza.rpc('zdzislaw_nowe', { p_od: S.zn, p_czas: S.czas }); }
     catch (e) { if (koniecSesji(e)) return; planujNowe(document.hidden ? CO_NOWE_W_TLE : CO_NOWE * 2); return; }
     if (S.etap !== 'app') return;
-    // lista od nowa: zmieniła się liczba moich rozmów albo minęły 3 minuty (nowe osoby, zmiany w grupach)
-    var zmiana = false, odNowa = odp.rozmow !== ((S.start.rozmowy || []).length) || Date.now() - S.startKiedy > 180000, mojeId = ja() && ja().id;
+    // lista od nowa: zmieniła się liczba moich rozmów, ktoś zmienił przydomek albo minęły 3 minuty (nowe osoby, zmiany w grupach)
+    var przydomki = odp.przydomki != null && S.start.przydomki != null && odp.przydomki !== S.start.przydomki;
+    var zmiana = false, odNowa = odp.rozmow !== ((S.start.rozmowy || []).length) || przydomki || Date.now() - S.startKiedy > 180000, mojeId = ja() && ja().id;
     var patrze = !document.hidden && widacRozmowe(), wOtwartej = false;
     (odp.wiadomosci || []).forEach(function (m) {
       var r = rozmowa(m.rozmowa);
@@ -2210,7 +2383,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       var w = S.wiad[m.rozmowa];
       if (w && w.wczytane) w.lista = scal(w.lista, [m]);
       // licznik: cudza wiadomość nowsza niż policzone na liście i niż moje „przeczytane”; otwarta rozmowa nie miga licznikiem
-      if (m.autor !== mojeId && m.id > S.startZn && m.id > (r.moje || 0) && !(patrze && S.wybrana === m.rozmowa)) r.nowe = (r.nowe || 0) + 1;
+      if (m.autor !== mojeId && m.id > S.startZn && m.id > (r.moje || 0) && !(patrze && S.wybrana === m.rozmowa)) {
+        r.nowe = (r.nowe || 0) + 1;
+        if (R.wzmDlaMnie(m, mojeId)) r.wzmianki = (r.wzmianki || 0) + 1;      // nieprzeczytane oznaczenie: znak @ na liście
+      }
     });
     (odp.czytanie || []).forEach(function (c) {
       var r = rozmowa(c.rozmowa);
@@ -2221,7 +2397,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       var r = rozmowa(c.rozmowa);
       if (!r || (r.moje || 0) >= c.do) return;
       r.moje = c.do;
-      if (r.nowe && (!r.ostatnia || r.ostatnia.id <= c.do)) { r.nowe = 0; zmiana = true; }
+      if ((r.nowe || r.wzmianki) && (!r.ostatnia || r.ostatnia.id <= c.do)) { r.nowe = 0; r.wzmianki = 0; zmiana = true; }
     });
     // reakcje zmienione od poprzedniego pytania: wiadomość dostaje pełną listę (moja zmiana „w drodze” ma pierwszeństwo)
     (odp.reakcje || []).forEach(function (x) {
@@ -2235,7 +2411,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     });
     S.zn = Math.max(S.zn, odp.znacznik || 0);
     S.czas = odp.teraz || S.czas;
-    if (odNowa) { await wczytajStart(); zmiana = true; if (S.etap !== 'app') return; }
+    if (odNowa) { await Promise.all(przydomki ? [wczytajStart(), wczytaj()] : [wczytajStart()]); zmiana = true; if (S.etap !== 'app') return; }
     if (zmiana) {
       render(wOtwartej ? 'nowe' : 'auto');
       if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);
@@ -2247,11 +2423,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   /* ───────────── rozmowy: wybór, wysyłka ───────────── */
   function wybierz(co) {
     var pole = $('#zd-pole');
-    zamknijReakcje();
+    zamknijReakcje(); zamknijWzmianki();
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
       if (S.wybrana === 'z') S.zdz = [];
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
-      S.karta = null; S.grupa = null;
+      S.karta = null; S.grupa = null; S.przyd = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
       if (S.zal.length) S.zalInne[S.wybrana] = S.zal;
       S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = ''; S.gify = null; S.odp = null;
@@ -2269,6 +2445,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   }
   async function wyslij() {
     var pole = $('#zd-pole'), tekst = pole ? pole.value.trim() : '', zal = S.wybrana === 'z' ? [] : S.zal;
+    zamknijWzmianki();
     if (zal.some(function (x) { return x.stan === 'robie'; })) return;   // zdjęcie jeszcze się przygotowuje
     zal = zal.filter(function (x) { return x.stan === 'gotowe'; });
     if (!tekst && !zal.length) return;
@@ -2298,6 +2475,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var nowe = zal.length ? zal.map(function (z, i) { return wiadomoscLokalna(id, i === 0 ? tekst : '', z); }) : [wiadomoscLokalna(id, tekst, null)];
     if (S.odp && S.wybrana === id) nowe[0].odp = S.odp;                // odpowiedź: cytat idzie z pierwszą wiadomością
     S.odp = null;
+    var wz = tekst ? R.wzmZTekstu(tekst, osobyDoOznaczenia(id)) : [];   // oznaczenia osób idą z wiadomością, która niesie tekst
+    if (wz.length) nowe[0].wzmianki = wz;
     nowe.forEach(function (m) { w.lista.push(m); });
     render('dol');
     for (var i = 0; i < nowe.length; i++) await nadaj(nowe[i]);       // po kolei: w rozmowie zostaje kolejność wyboru
@@ -2315,12 +2494,14 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       var dane = { p_rozmowa: m.rozmowa, p_tresc: m.tresc, p_znak: m.znak };
       if (m.gif) dane.p_gif = m.gif;                                  // GIF: do bazy idzie tylko dostawca, identyfikator i wymiary
       if (m.odp) dane.p_odp = m.odp.id;                               // odpowiedź: numer wiadomości z tej samej rozmowy
+      if (m.wzmianki && m.wzmianki.length) dane.p_wzmianki = m.wzmianki;   // oznaczenia: kto i gdzie w treści
       if (m.plik) {                                                   // najpierw pliki do kubła (pełne zdjęcie i miniatura), potem wiadomość
         var sc = R.sciezkiZdjecia(m.rozmowa, ja().id, m.znak);
         if (!m.wgrane) { await baza.wgraj(sc.pelne, m.plik.pelne); await baza.wgraj(sc.mini, m.plik.mini); m.wgrane = true; }
         dane.p_zdjecie = { szer: m.plik.szer, wys: m.plik.wys, mszer: m.plik.mszer, mwys: m.plik.mwys, rozmiar: m.plik.pelne.size };
       }
       var z = await baza.rpc('zdzislaw_wyslij', dane);
+      if (dane.p_wzmianki) baza.szturchnij({});                       // powiadomienia o oznaczeniu wychodzą od razu (zapas: co minutę)
       if (m.plik && z.zdjecie) ZDJ[z.zdjecie.miniatura] = { stan: 'jest', url: m.plik.url };    // własnej miniatury nie pobieram drugi raz
       if (w) w.lista = scal(w.lista, [z]);
       var r = rozmowa(m.rozmowa);
@@ -2670,6 +2851,153 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     k.uwaga = w === 'ok' ? 'Klucz działa.' : w === 'klucz' ? 'GIPHY odrzucił ten klucz.' : w === 'limit' ? 'Klucz jest przyjęty, ale limit zapytań na tę godzinę jest wyczerpany.' :
       w === 'siec' ? 'Brak połączenia z GIPHY.' : 'GIPHY nie odpowiada. Spróbuj za chwilę.';
     render();
+  }
+
+  /* ───────────── oznaczanie osób: @Imię, @wszyscy (wersja 0.6) ───────────── */
+  // W grupie: po wpisaniu @ nad polem pisania staje lista osób tej grupy (i „wszyscy”); wybór wstawia „@Imię ”. Oznaczeniem jest
+  // każde „@Imię” osoby z grupy w wysyłanej treści — także wpisane ręcznie. Baza dostaje listę: kto i gdzie w treści; oznaczona osoba
+  // dostaje powiadomienie bez treści wiadomości, a rozmowa — znak @ na liście. Bez migracji 008 strona niczego nie podpowiada.
+  function baza008() { return !!S.baza008; }
+  function osobyDoOznaczenia(id) {
+    var r = typeof id === 'number' ? rozmowa(id) : null, j = ja();
+    if (!r || r.rodzaj !== 'grupa' || !j || !baza008()) return [];
+    return R.wzmOsoby(r.osoby, S.osoby, j.id);
+  }
+  function sprawdzWzmianke() {              // po zmianie tekstu albo miejsca kursora: czy tuż przed kursorem stoi „@fraza”
+    var pole = $('#zd-pole'), l = pole && document.activeElement === pole && !S.gify && !S.reak && !S.foto ? osobyDoOznaczenia(S.wybrana) : [];
+    var f = l.length && pole.selectionStart === pole.selectionEnd ? R.wzmFraza(pole.value, pole.selectionStart) : null;
+    var pod = f ? R.wzmPodpowiedzi(f.q, l) : [];
+    if (!pod.length) { zamknijWzmianki(); return; }
+    var bylo = S.wzm;
+    S.wzm = { od: f.od, q: f.q, lista: pod, i: bylo && bylo.q === f.q ? Math.min(bylo.i, pod.length - 1) : 0 };
+    rysujWzmianki();
+  }
+  function zamknijWzmianki() { if (S.wzm) { S.wzm = null; rysujWzmianki(); } }
+  function rysujWzmianki() {
+    var el = $('#zd-wzm'), pole = $('#zd-pole'), w = S.wzm;
+    if (!el) return;
+    if (!w) {
+      if (!el.hidden) { el.hidden = true; ustaw(el, ''); }
+      if (pole) { pole.removeAttribute('aria-activedescendant'); pole.setAttribute('aria-expanded', 'false'); }
+      return;
+    }
+    ustaw(el, w.lista.map(function (o, i) {
+      return '<button type="button" class="zd-wzm-w" role="option" id="zd-wzm-' + i + '" aria-selected="' + (i === w.i) + '" data-a="wzm-wybierz" data-i="' + i + '" data-test="wzm-wiersz">' +
+        (o.w ? kafelek(IK.osoby, 'zd-wzm-a') + '<span class="zd-wzm-n"><b>wszyscy</b><span>powiadomi ' + esc(R.osobBiernik(o.ile)) + '</span></span>'
+             : '<span class="zd-kf zd-wzm-a" aria-hidden="true">' + esc(R.inicjaly(o.pelne || o.imie)) + '</span><span class="zd-wzm-n"><b>' + esc(o.et) + '</b><span>' + esc(o.pelne + (R.opisOsoby(o) ? ' · ' + R.opisOsoby(o) : '')) + '</span></span>') +
+        '</button>';
+    }).join(''));
+    el.hidden = false;
+    if (pole) { pole.setAttribute('aria-activedescendant', 'zd-wzm-' + w.i); pole.setAttribute('aria-expanded', 'true'); }
+    var akt = el.querySelector('[aria-selected="true"]');
+    if (akt) { var g = akt.offsetTop, d = g + akt.offsetHeight; if (g < el.scrollTop) el.scrollTop = g - 6; else if (d > el.scrollTop + el.clientHeight) el.scrollTop = d - el.clientHeight + 6; }
+  }
+  function wybierzWzmianke(i) {             // „@fraza” przed kursorem zamienia się w „@Imię ” (z odstępem), kursor staje za nim
+    var pole = $('#zd-pole'), w = S.wzm, o = w && w.lista[i];
+    if (!pole || !o) return;
+    var t = pole.value, kon = Math.max(w.od + 1, pole.selectionStart), wstaw = '@' + o.et + ' ', k = w.od + wstaw.length;
+    pole.value = t.slice(0, w.od) + wstaw + t.slice(kon).replace(/^ /, '');
+    pole.setSelectionRange(k, k);
+    S.wzm = null;
+    rysujWzmianki();
+    dopasujPole();
+    if (document.activeElement !== pole) pole.focus({ preventScroll: true });
+  }
+
+  /* ───────────── przydomki (wersja 0.7) ───────────── */
+  // Przydomek zastępuje imię tam, gdzie dotąd stało samo imię: podpis w grupie, oznaczenie @, powiadomienie. Każdy wybiera swój
+  // w kąciku ZDZISŁAWA (karta „Przydomek”); Architekt nadaje, zmienia i zdejmuje przydomki innych osób w ich wizytówce.
+  // Zasady zapisu, niepowtarzalność, słowa zastrzeżone i limit zmian (raz na 30 dni, godzina na poprawkę) pilnuje baza
+  // (migracja 009). Baza bez migracji 009: kart przydomka nie ma, reszta aplikacji działa jak dotąd.
+  function baza009() { var j = ja(); return !!j && 'przydomek' in j; }
+  function przydKarta(kto) { return S.przyd && S.przyd.kto === kto ? S.przyd : null; }
+  function htmlPrzydFormularz(k, podpowiedz) {
+    return '<form class="zd-przyd-form" id="zd-przyd-form" autocomplete="off" data-test="przydomek-form">' +      // nazwę polu daje nagłówek karty („Przydomek”)
+      '<input class="zd-pole-t" id="zd-przyd" type="text" maxlength="16" aria-label="Przydomek" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" value="' + esc(k.tekst || '') + '" data-test="przydomek-pole">' +
+      '<p class="zd-tekst">' + podpowiedz + '</p>' +
+      (k.blad ? '<p class="zd-stan zd-zle" role="alert" data-test="przydomek-blad">' + esc(k.blad) + '</p>' : '') +
+      '<div class="zd-rzad"><button type="submit" class="zd-btn zd-glowny" data-test="przydomek-zapisz"' + (k.praca ? ' disabled' : '') + '>' + (k.praca === 'zapis' ? 'Zapisuję…' : 'Zapisz') + '</button>' +
+      '<button type="button" class="zd-btn" data-a="przyd-anuluj" data-test="przydomek-anuluj"' + (k.praca ? ' disabled' : '') + '>Anuluj</button></div></form>';
+  }
+  function htmlPrzydUsun(kto, k, napis) {            // zdjęcie przydomka: dwa stuknięcia (drugie potwierdza)
+    return '<button type="button" class="zd-btn zd-btn-m zd-btn-zle" data-a="przyd-usun" data-id="' + esc(kto) + '" data-test="przydomek-usun"' + (k && k.praca ? ' disabled' : '') + '>' +
+      (k && k.praca === 'usun' ? 'Usuwam…' : k && k.pewny ? 'Na pewno? Stuknij jeszcze raz' : napis) + '</button>';
+  }
+  function htmlPrzydBlad(k) { return k && k.blad && !k.formularz ? '<p class="zd-stan zd-zle" role="alert" data-test="przydomek-blad">' + esc(k.blad) + '</p>' : ''; }
+  // Karta „Przydomek” w kąciku ZDZISŁAWA: jak widać mnie w rozmowach; wybór, zmiana i usunięcie własnego przydomka
+  function htmlPrzydomek() {
+    var j = ja();
+    if (!j || !baza009()) return '';
+    var k = przydKarta('ja'), st = R.przydomekStan(j), h = '<section class="zd-karta" data-test="karta-przydomek"><h2>Przydomek</h2>' +
+      '<p class="zd-tekst" data-test="przydomek-stan">W rozmowach widać Cię jako <b>' + esc(j.imie) + '</b>' + (/\.$/.test(j.imie) ? '' : '.') +      // „Piotr K.” ma już kropkę
+      (j.przydomek || (k && k.formularz) ? '' : ' Możesz wybrać przydomek — jedno słowo zamiast imienia.') + '</p>';
+    if (k && k.formularz) return h + htmlPrzydFormularz(k, 'Jedno słowo, 2–16 znaków: litery i cyfry.' + (j.architekt ? '' : ' Zmiana raz na 30 dni; w pierwszej godzinie możesz go poprawić.')) + '</section>';
+    if (st.poprawka && j.przydomek) h += '<p class="zd-tekst" data-test="przydomek-poprawka">Do ' + esc(st.poprawka) + ' możesz go jeszcze poprawić. Potem zmiana po 30 dniach.</p>';
+    if (!st.wolno) h += '<p class="zd-tekst" data-test="przydomek-od">' + (j.przydomek ? 'Zmienisz go od ' : 'Nowy wybierzesz od ') + esc(st.od) + '.</p>';
+    var b = (st.wolno ? '<button type="button" class="zd-btn" data-a="przyd-otworz" data-id="ja" data-test="przydomek-zmien"' + (k && k.praca ? ' disabled' : '') + '>' + (j.przydomek ? 'Zmień przydomek' : 'Wybierz przydomek') + '</button>' : '') +
+      (j.przydomek ? htmlPrzydUsun('ja', k, 'Usuń przydomek') : '');
+    return h + htmlPrzydBlad(k) + (b ? '<div class="zd-rzad">' + b + '</div>' : '') + '</section>';
+  }
+  // Wizytówka osoby — część Architekta: nadanie, zmiana i zdjęcie przydomka tej osoby (bez limitu zmian)
+  function htmlPrzydomekOsoby(o) {
+    var j = ja();
+    if (!o || !j || !j.architekt || !baza009()) return '';
+    var k = przydKarta(o.id), h = '<section class="zd-karta" data-test="przydomek-osoby"><h2>Przydomek</h2>';
+    if (k && k.formularz) return h + htmlPrzydFormularz(k, 'Jedno słowo, 2–16 znaków: litery i cyfry.') + '</section>';
+    return h + htmlPrzydBlad(k) +
+      '<div class="zd-rzad"><button type="button" class="zd-btn" data-a="przyd-otworz" data-id="' + esc(o.id) + '" data-test="przydomek-nadaj"' + (k && k.praca ? ' disabled' : '') + '>' + (o.przydomek ? 'Zmień przydomek' : 'Nadaj przydomek') + '</button>' +
+      (o.przydomek ? htmlPrzydUsun(o.id, k, 'Zdejmij przydomek') : '') + '</div></section>';
+  }
+  function otworzPrzydomek(kto) {
+    var j = ja(), o = kto === 'ja' ? null : osoba(kto);
+    if (!j || !baza009() || (kto !== 'ja' && (!j.architekt || !o))) return;
+    S.przyd = { kto: kto, formularz: true, tekst: (kto === 'ja' ? j.przydomek : o.przydomek) || '', praca: '', blad: '' };
+    render();
+    var pole = $('#zd-przyd');
+    if (pole) { pole.focus(); try { pole.setSelectionRange(pole.value.length, pole.value.length); } catch (e) { /* stara przeglądarka */ } }
+  }
+  function zapamietajNapis() {            // kafelek logowania na tym urządzeniu pokazuje aktualny napis osoby
+    var j = ja();
+    if (!j || !j.login) return;
+    var dawna = osobyUrz().filter(function (x) { return x.login.toLowerCase() === String(j.login).toLowerCase(); })[0];
+    zapamietajOsobe({ login: j.login, imie: j.imie, podpis: dawna && dawna.podpis, dl: (dawna && dawna.dl) || 6 });
+  }
+  // zapis w bazie: przydomek własny (kto = 'ja') albo — Architekt — innej osoby; pusty = zdjęcie przydomka
+  async function wyslijPrzydomek(k, przydomek) {
+    try {
+      await baza.rpc('zdzislaw_przydomek_ustaw', k.kto === 'ja' ? { p_przydomek: przydomek } : { p_przydomek: przydomek, p_osoba: k.kto });
+      await Promise.all([wczytaj(), wczytajStart()]);
+      if (S.etap !== 'app') return;
+      if (S.przyd === k) S.przyd = null;
+      if (k.kto === 'ja') zapamietajNapis();
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      k.praca = ''; k.pewny = false; k.blad = R.komunikat(e);
+    }
+    if (S.etap === 'app') render();
+  }
+  function zapiszPrzydomek() {
+    var k = S.przyd, pole = $('#zd-przyd');
+    if (!k || !k.formularz || k.praca) return;
+    if (pole) k.tekst = pole.value;
+    var t = String(k.tekst || '').trim(), zle = R.przydomekBlad(t);
+    if (zle) { k.blad = zle; render(); return; }
+    k.praca = 'zapis'; k.blad = '';
+    render();
+    wyslijPrzydomek(k, t);
+  }
+  function usunPrzydomek(kto) {
+    var k = przydKarta(kto);
+    if (k && k.praca) return;
+    if (!k || !k.pewny || k.formularz) {                              // pierwsze stuknięcie: pytanie; bez drugiego gaśnie po 6 sekundach
+      var pyt = S.przyd = { kto: kto, pewny: true, praca: '', blad: '' };
+      render();
+      setTimeout(function () { if (S.przyd === pyt && !pyt.praca) { S.przyd = null; if (S.etap === 'app') render(); } }, 6000);
+      return;
+    }
+    k.praca = 'usun'; k.blad = '';
+    render();
+    wyslijPrzydomek(k, null);
   }
 
   /* ───────────── odpowiedź na wiadomość ───────────── */
@@ -3182,10 +3510,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   }
 
   /* ───────────── ekran: lista (lewy kafel) ───────────── */
-  function wierszListy(co, wybrany, znak, nazwa, pod, czas, nowe, test) {
+  function wierszListy(co, wybrany, znak, nazwa, pod, czas, nowe, test, wzm) {
     return '<button type="button" class="zd-w" data-a="wybierz" data-co="' + esc(co) + '"' + (wybrany ? ' aria-current="true"' : '') + ' data-test="' + test + '">' + znak +
       '<span class="zd-w-t"><span class="zd-w-1"><span class="zd-w-n">' + esc(nazwa) + '</span>' + (czas ? '<span class="zd-czas">' + esc(czas) + '</span>' : '') + '</span>' +
-      '<span class="zd-w-2"><span class="zd-w-p">' + esc(pod) + '</span>' + (nowe ? '<span class="zd-licznik" aria-label="Nieprzeczytane: ' + nowe + '" data-test="licznik">' + R.licznik(nowe) + '</span>' : '') + '</span></span></button>';
+      '<span class="zd-w-2"><span class="zd-w-p">' + esc(pod) + '</span>' + (wzm && nowe ? '<span class="zd-wzm-znak" role="img" aria-label="Ktoś Cię oznaczył" title="Ktoś Cię oznaczył" data-test="wzm-znak">@</span>' : '') +
+      (nowe ? '<span class="zd-licznik" aria-label="Nieprzeczytane: ' + nowe + '" data-test="licznik">' + R.licznik(nowe) + '</span>' : '') + '</span></span></button>';
   }
   function podZdzislawa() {
     if (S.karty) return S.zamOk ? 'Karta klienta i zamówienie po kodzie' : 'Karta klienta po numerze telefonu';
@@ -3199,7 +3528,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (u.grupy.length || j.architekt) h += '<div class="zd-et" role="presentation">Grupy</div>';
     u.grupy.forEach(function (r) {
       h += wierszListy(String(r.id), S.wybrana === r.id, znakGrupy(r), r.nazwa, R.podgladListy(r, j.id, S.osoby) || R.ileOsob((r.osoby || []).length),
-        r.ostatnia ? R.czasListy(r.ostatnia.utworzono) : '', r.nowe, 'w-grupa');
+        r.ostatnia ? R.czasListy(r.ostatnia.utworzono) : '', r.nowe, 'w-grupa', r.wzmianki);
     });
     if (j.architekt && !S.szukaj) {
       h += '<button type="button" class="zd-w zd-w-nowa" data-a="grupa-nowa" data-test="grupa-nowa">' + kafelek(IK.plus, 'zd-kf-p') +
@@ -3218,7 +3547,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var j = ja(), o = j && osoba(j.id);
     if (!j) return '';
     return '<div class="zd-ja" data-test="ja">' + awatar(o || { pelne: j.pelne || j.imie }) +
-      '<span class="zd-w-t"><span class="zd-w-n">' + esc(j.pelne || j.imie) + '</span><span class="zd-w-p">' + esc(j.architekt ? 'Architekt' : (o && R.opisOsoby(o)) || 'Załoga') + '</span></span></div>';
+      '<span class="zd-w-t"><span class="zd-w-n">' + esc(j.pelne || j.imie) + '</span><span class="zd-w-p">' +
+      esc(j.architekt ? (j.przydomek ? '„' + j.przydomek + '” · ' : '') + 'Architekt' : (o && R.opisOsoby(o)) || 'Załoga') + '</span></span></div>';
   }
 
   /* ───────────── ekran: rozmowa (środkowy kafel) ───────────── */
@@ -3245,6 +3575,14 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function tekstDymka(m) {
     var nr = S.karty && S.wybrana !== 'z' ? N.zWiadomosci(m.tresc) : null;
     if (nr) return '<button type="button" class="zd-nr" data-a="karta" data-nr="' + esc(nr) + '" title="Karta klienta" aria-label="Karta klienta ' + esc(N.nrTxt(nr)) + '" data-test="numer">' + esc(m.tresc) + IK.karta + '</button>';
+    if (m.wzmianki && m.wzmianki.length) {                            // oznaczenia osób: wyróżnione dokładnie te miejsca, które zapisała baza
+      var j = ja(), jid = j && j.id;
+      return R.wzmKawalki(m.tresc, m.wzmianki).map(function (k) {
+        if (!k.o && !k.w) return esc(k.t);
+        var dlaMnie = k.w ? m.autor !== jid : k.o === jid;
+        return '<span class="zd-wzm' + (dlaMnie ? ' zd-wzm-ja' : '') + '" data-test="wzmianka"' + (dlaMnie ? ' data-ja="1"' : '') + '>' + esc(k.t) + '</span>';
+      }).join('');
+    }
     return esc(m.tresc);
   }
   // zdjęcie w dymku: miejsce ma od razu właściwe wymiary (rozmowa nie skacze, gdy miniatura dojdzie)
@@ -3309,7 +3647,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function htmlGrupaWiad(g, r, mojeId) {
     var moja = g.autor === mojeId, o = osoba(g.autor), h = '<div class="zd-gr' + (moja ? ' zd-moja' : '') + '" data-test="' + (moja ? 'moje' : 'cudze') + '">';
     if (moja) h += '<div class="zd-linia"><span class="zd-czas">' + esc(g.czas) + '</span></div>';
-    else h += '<div class="zd-linia">' + (r && r.rodzaj === 'grupa' ? '<span class="zd-kto">' + esc(o ? o.imie : 'Ktoś') + '</span>' + (o && R.ZESPOLY[o.zespol] ? '<span class="zd-skad">' + esc(R.ZESPOLY[o.zespol]) + '</span>' : '') : '') +
+    else h += '<div class="zd-linia">' + (r && r.rodzaj === 'grupa' ? '<span class="zd-kto">' + esc(o ? o.imie : 'Ktoś') + '</span>' + (R.napisRoli(o) ? '<span class="zd-skad">' + esc(R.napisRoli(o)) + '</span>' : '') : '') +
       '<span class="zd-czas">' + esc(g.czas) + '</span></div>';
     g.wiadomosci.forEach(function (m, i) {
       var ost = i === g.wiadomosci.length - 1, st = moja && (ost || m.stan) ? stanWiadomosci(m, r) : null;
@@ -3586,7 +3924,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     }
     if (w === 'z') {
       return { tytul: 'ZDZISŁAW', prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),
-        tresc: (S.d ? htmlPowitanie() + htmlPush() + htmlProby() + htmlUrzadzenia() + htmlIkona() + htmlGifUstawienia() : '<p class="zd-pusto">Wczytuję…</p>') };
+        tresc: (S.d ? htmlPowitanie() + htmlPush() + htmlProby() + htmlUrzadzenia() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() : '<p class="zd-pusto">Wczytuję…</p>') };
     }
     if (typeof w === 'number' && (r = rozmowa(w)) && r.rodzaj === 'grupa') {
       return { tytul: 'Osoby', prawa: '<span class="zd-czas" data-test="ile-osob">' + (r.osoby || []).length + '</span>' + zamknij, tresc: htmlOsobyGrupy(r), test: 'grupa',
@@ -3595,7 +3933,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     o = typeof w === 'string' ? osoba(w.slice(2)) : (r = rozmowa(w)) ? osoba(r.z) : null;
     var fakt = function (n, v) { return v ? '<div class="zd-fakt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; };
     return { tytul: 'Wizytówka', prawa: zamknij, test: 'osoba', dol: wersjaStopka(),
-      tresc: o ? '<div class="zd-wiz" data-test="wizytowka">' + fakt('Imię i nazwisko', o.pelne) + fakt('Zespół', R.ZESPOLY[o.zespol]) + fakt('Stanowisko', o.stanowisko) + '</div>' : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
+      tresc: o ? '<div class="zd-wiz" data-test="wizytowka">' + fakt('Imię i nazwisko', o.pelne) + fakt('Przydomek', o.przydomek) + fakt('Zespół', R.ZESPOLY[o.zespol]) + fakt('Stanowisko', o.stanowisko) + '</div>' +
+        htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
 
   /* ───────────── ekran: składanie ───────────── */
@@ -3609,13 +3948,14 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       '<div class="zd-pas-s zd-wiad" id="zd-wiad" role="log" aria-label="Wiadomości"><div class="zd-wiad-w" id="zd-wiad-w"></div>' +
       '<button type="button" class="zd-nizej" id="zd-nizej" data-a="na-dol" data-test="nizej" hidden>Nowe wiadomości</button></div>' +
       '<div class="zd-pas zd-pas-d zd-pas-pisz"><div class="zd-gify" id="zd-gify" role="dialog" aria-label="Wybór GIF-a" data-test="gify" hidden></div>' +
+      '<div class="zd-wzm-l" id="zd-wzm" role="listbox" aria-label="Oznacz osobę" data-test="wzm-lista" hidden></div>' +
       '<div class="zd-odp" id="zd-odp" hidden></div>' +
       '<div class="zd-zal" id="zd-zal" role="group" aria-label="Zdjęcia i GIF-y do wysłania" hidden></div><form class="zd-pisz" id="zd-pisz">' +
       '<button type="button" class="zd-zdj zd-gifb" id="zd-gifb" data-a="gif-otworz" aria-label="Dodaj GIF" aria-haspopup="dialog" aria-expanded="false" data-test="gif" hidden>' + IK.gif + '</button>' +
       '<button type="button" class="zd-zdj" data-a="zdjecie" aria-label="Dodaj zdjęcie" data-test="zdjecie">' + IK.zdjecie + '</button>' +
       '<input type="file" id="zd-plik" accept="image/*" multiple hidden tabindex="-1" data-test="plik">' +
       '<label class="zd-pisz-l"><span class="zd-ukryte" id="zd-pole-et">Napisz wiadomość</span>' +
-      '<textarea id="zd-pole" rows="1" maxlength="4000" placeholder="Napisz wiadomość" autocomplete="off" data-test="pole"></textarea></label>' +
+      '<textarea id="zd-pole" rows="1" maxlength="4000" placeholder="Napisz wiadomość" autocomplete="off" aria-autocomplete="list" aria-controls="zd-wzm" data-test="pole"></textarea></label>' +
       '<button type="submit" class="zd-wyslij" aria-label="Wyślij" data-test="wyslij">' + IK.wyslij + '</button></form></div></section>' +
       '<aside class="zd-kafel zd-prawy" id="zd-prawy" aria-label="Kącik ZDZISŁAWA"><div class="zd-pas zd-pas-g" id="zd-ppas"></div>' +
       '<div class="zd-pas-s" id="zd-ptresc"></div><div class="zd-pas zd-pas-d" id="zd-pdol"></div></aside></main>' +
@@ -3703,7 +4043,12 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var p = htmlPanel(), tresc = $('#zd-ptresc'), gora = tresc.scrollTop;
     $('#zd-prawy').setAttribute('data-test', 'panel-' + p.test);
     ustaw($('#zd-ppas'), '<h2 data-test="tytul-panelu">' + esc(p.tytul) + '</h2><span class="zd-ppas-p">' + p.prawa + '</span>');
-    if (ustaw(tresc, p.tresc)) tresc.scrollTop = tresc.__test === p.test ? gora : 0;
+    var pp = document.activeElement && document.activeElement.id === 'zd-przyd' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+    if (ustaw(tresc, p.tresc)) {
+      tresc.scrollTop = tresc.__test === p.test ? gora : 0;
+      var np = pp && $('#zd-przyd');                                   // pole przydomka narysowane od nowa: fokus i kursor zostają
+      if (np) { np.focus({ preventScroll: true }); try { np.setSelectionRange(pp[0], pp[1]); } catch (e) { /* stara przeglądarka */ } }
+    }
     tresc.__test = p.test;
     ustaw($('#zd-pdol'), p.dol);
     var n = nieprzeczytane();
@@ -3769,6 +4114,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     else if (a === 'gif-ust-sprawdz') sprawdzGifKlucz();
     else if (a === 'odp' || a === 'reak-odp') odpowiedzNa(Number(id));
     else if (a === 'odp-anuluj') anulujOdp(true);
+    else if (a === 'wzm-wybierz') wybierzWzmianke(Number(b.getAttribute('data-i')));
     else if (a === 'odp-idz') idzDoWiadomosci(id);
     else if (a === 'foto-zamknij') zamknijFoto();
     else if (a === 'foto-pow') powiekszFoto(e);
@@ -3781,6 +4127,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     else if (a === 'karta-zamknij') zamknijKarte();
     else if (a === 'zam') { if (S.karta) { S.karta.otwarte[id] = !S.karta.otwarte[id]; render(); } }
     else if (a === 'historia') { if (S.karta) { S.karta.limit = S.karta.limit > 3 ? S.karta.limit + 10 : 10; render(); } }
+    else if (a === 'przyd-otworz') otworzPrzydomek(id);
+    else if (a === 'przyd-anuluj') { S.przyd = null; render(); }
+    else if (a === 'przyd-usun') usunPrzydomek(id);
     else if (a === 'grupa-nowa') otworzGrupe(null);
     else if (a === 'grupa-ustaw') otworzGrupe(rozmowa(S.wybrana));
     else if (a === 'g-anuluj') { S.grupa = null; if (!szeroko()) S.widok = 'rozmowa'; render(); }
@@ -3791,16 +4140,16 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     else if (g && a === 'g-emoji') { g.emoji = R.grupaEmoji(v) || null; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-osoba') wyborWGrupie(b, g.osoby, id);
     // przycisk zniknął przy rysowaniu (ta sama część ekranu narysowana od nowa): fokus wraca na jego następcę
-    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-wylacz' || a === 'motyw')) {
+    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-wylacz' || a === 'motyw' || a === 'przyd-usun')) {
       var n = root.querySelector(selektor(a, a === 'motyw' ? null : v, id));
       if (n) n.focus({ preventScroll: true });
     }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || (f.id !== 'zd-pisz' && f.id !== 'zd-g-form' && f.id !== 'zd-gif-form')) return;
+    if (!f || (f.id !== 'zd-pisz' && f.id !== 'zd-g-form' && f.id !== 'zd-gif-form' && f.id !== 'zd-przyd-form')) return;
     e.preventDefault();
-    if (f.id === 'zd-pisz') { zamknijGify(); wyslij(); } else if (f.id === 'zd-gif-form') zapiszGifUst(); else zapiszGrupe();
+    if (f.id === 'zd-pisz') { zamknijGify(); wyslij(); } else if (f.id === 'zd-gif-form') zapiszGifUst(); else if (f.id === 'zd-przyd-form') zapiszPrzydomek(); else zapiszGrupe();
   });
   // zdjęcia: wybór plików, wklejenie ze schowka (komputer) i upuszczenie na rozmowę
   document.addEventListener('change', function (e) {
@@ -3833,7 +4182,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t) return;
-    if (t.id === 'zd-pole') dopasujPole();
+    if (t.id === 'zd-pole') { dopasujPole(); sprawdzWzmianke(); }
     else if (t.id === 'zd-szukaj') { S.szukaj = t.value; render(); }
     else if (t.id === 'zd-g-nazwa' && S.grupa) S.grupa.nazwa = t.value;
     else if (t.id === 'zd-gify-q' && S.gify) {                        // wybierak GIF-ów: zapytanie pół sekundy po ostatniej literze
@@ -3843,9 +4192,35 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       else gifPisze = setTimeout(function () { szukajGify(gq); }, 500);
     }
     else if (t.id === 'zd-gif-klucz' || t.id === 'zd-gif-ocena' || t.id === 'zd-gif-wl') { poleGifUst(); zapamietajPanel(); }
+    else if (t.id === 'zd-przyd' && S.przyd) { S.przyd.tekst = t.value; zapamietajPanel(); }      // wpisany przydomek zostaje przy kolejnym rysowaniu
+  });
+  // podpowiedzi oznaczeń: strzałki wybierają, Enter i Tab wstawiają, Esc zamyka — przed wszystkimi innymi klawiszami pola pisania
+  document.addEventListener('keydown', function (e) {
+    var w = S.wzm;
+    if (!w || !e.target || e.target.id !== 'zd-pole' || e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { w.i = (w.i + (e.key === 'ArrowDown' ? 1 : w.lista.length - 1)) % w.lista.length; rysujWzmianki(); }
+    else if (e.key === 'Enter' || e.key === 'Tab') wybierzWzmianke(w.i);
+    else if (e.key === 'Escape') zamknijWzmianki();
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  ['keyup', 'click'].forEach(function (n) {                 // kursor przestawiony strzałką albo stuknięciem: lista podpowiedzi idzie za nim
+    document.addEventListener(n, function (e) {
+      if (!e.target || e.target.id !== 'zd-pole') return;
+      if (n === 'click' || /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) sprawdzWzmianke();
+    });
+  });
+  document.addEventListener('focusout', function (e) {       // pole pisania straciło fokus (nie przez stuknięcie w podpowiedź): lista znika
+    if (e.target && e.target.id === 'zd-pole') setTimeout(function () { if (document.activeElement !== $('#zd-pole')) zamknijWzmianki(); }, 200);
+  });
+  document.addEventListener('mousedown', function (e) {      // stuknięcie w podpowiedź nie zabiera fokusu polu pisania (klawiatura telefonu zostaje)
+    if (e.target && e.target.closest && e.target.closest('#zd-wzm')) e.preventDefault();
   });
   document.addEventListener('keydown', function (e) {       // odpowiedź: Esc w polu pisania ją zdejmuje
     if (e.key === 'Escape' && S.odp && !S.gify && !S.foto && !S.reak && e.target && e.target.id === 'zd-pole') { e.preventDefault(); anulujOdp(true); }
+  });
+  document.addEventListener('keydown', function (e) {       // formularz przydomka: Esc zamyka go bez zapisu
+    if (e.key === 'Escape' && S.przyd && S.przyd.formularz && !S.przyd.praca && e.target && e.target.id === 'zd-przyd') { e.preventDefault(); S.przyd = null; render(); }
   });
   document.addEventListener('keydown', function (e) {       // wybierak GIF-ów: Esc zamyka, Enter w polu szuka od razu
     if (!S.gify || S.foto || S.reak) return;

@@ -16,6 +16,10 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
 - **Odpowiedź na wiadomość** — na komputerze przycisk przy dymku (obok reakcji), na telefonie przytrzymanie dymka
   i „Odpowiedz”. Nad odpowiedzią stoi cytat; stuknięcie w cytat pokazuje wiadomość, na którą odpowiedziano.
 - **Ikona grupy** — Architekt wybiera w ustawieniach grupy kolor ikony i emoji (znaki Unicode obecne na każdym systemie).
+- **Oznaczanie osób** — w grupie po wpisaniu @ pojawia się lista osób tej grupy i „wszyscy”. Oznaczona osoba dostaje
+  powiadomienie na telefon (kto i w jakiej grupie — bez treści wiadomości), a przy rozmowie na liście staje znak @.
+- **Przydomki** — każdy może wybrać jedno słowo, pod którym widać go w rozmowach zamiast imienia (karta „Przydomek”
+  w kąciku ZDZISŁAWA). Login, imię i nazwisko zostają; osoby o tym samym imieniu bez przydomka dostają literę nazwiska.
 - **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
   Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
@@ -29,4 +33,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-06 16:43 · 992b8ef
+Wersja 2026-12-06 19:36 · eb41f8c
