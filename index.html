@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-02 13:45 · fda5e27">
+<meta name="zdzislaw-wersja" content="2026-12-06 11:53 · dfceeec">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -378,6 +378,111 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 @media (max-width:359px){
   .zd .zd-reak{width:278px}
   .zd .zd-reak-e{width:40px;height:40px;font-size:24px}
+}
+
+/* ───────── GIF-y (wersja 0.5): ikona przy polu pisania, wybierak, GIF w dymku ───────── */
+.zd .zd-zdj[hidden]{display:none}
+.zd .zd-pas-pisz{position:relative}
+.zd .zd-gify{position:absolute;left:17px;right:17px;bottom:calc(100% - 7px);z-index:20;max-height:min(452px,62vh);padding:12px;border-radius:16px;border:1px solid var(--ramka);background:var(--pow);box-shadow:0 12px 32px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:10px}
+.zd .zd-gify[hidden]{display:none}
+.zd .zd-gify-g{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+.zd .zd-gify-p{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+.zd .zd-gify-p::-webkit-scrollbar{display:none}
+.zd .zd-gify-c{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid var(--ramka);border-radius:16px;background:var(--tlo);color:var(--tekst2);font-size:13px;line-height:18px;white-space:nowrap}
+.zd .zd-gify-c[aria-pressed="true"]{border-color:var(--akcent);color:var(--tekst)}
+.zd .zd-gify-s{flex:1 1 auto;min-height:132px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:10px}
+.zd .zd-gify-k{column-count:3;column-gap:6px}
+.zd .zd-gify-e{display:block;width:100%;margin:0 0 6px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--tekst) 10%,transparent);break-inside:avoid}
+.zd .zd-gify-e:focus-visible{outline-offset:-3px}
+.zd .zd-gify-e img{display:block;width:100%;height:100%;object-fit:cover}
+.zd .zd-gify-i{padding:42px 12px;text-align:center;font-size:14px;line-height:20px;color:var(--tekst2);text-wrap:pretty}
+.zd .zd-gify-zle{color:var(--bursztyn)}
+.zd .zd-gify-w{margin-top:2px}
+.zd .zd-gify-d{flex:0 0 auto;display:flex;justify-content:flex-end;align-items:center;min-height:14px}
+.zd .zd-gify-znak{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tekst2)}
+.zd .zd-gifik{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 4px;border:1.6px solid currentColor;border-radius:5px;font-size:10px;line-height:1;font-weight:700;letter-spacing:.04em}
+.zd .zd-gif{position:relative}
+.zd .zd-gif[aria-disabled="true"]{cursor:default}
+.zd .zd-gif-t{font-family:var(--mono);font-size:13px;line-height:18px;font-weight:500;letter-spacing:.1em;color:var(--tekst2)}
+.zd .zd-gif-z{position:absolute;left:6px;bottom:6px;padding:1px 5px;border-radius:5px;background:rgba(11,15,13,.62);color:#fff;font-size:9px;line-height:13px;font-weight:600;letter-spacing:.08em}
+.zd .zd-gif-form{display:flex;flex-direction:column;gap:8px}
+.zd .zd-gif-form .zd-pole-et:first-child{margin-top:0}
+.zd .zd-gif-form select.zd-pole-t{appearance:auto}
+.zd .zd-gif-wl{min-height:44px;display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;color:var(--tekst)}
+.zd .zd-gif-wl input{width:20px;height:20px;flex:0 0 auto;accent-color:var(--akcent)}
+.zd .zd-gif-form .zd-rzad{margin-top:4px}
+@media (max-width:719px){
+  .zd .zd-gify{left:9px;right:9px;max-height:min(420px,58vh)}
+  .zd .zd-gify-k{column-count:2}
+}
+@media (hover:hover){
+  .zd .zd-gify-c:hover{color:var(--tekst)}
+  .zd .zd-gify-e:hover{filter:brightness(1.08)}
+}
+
+/* ───────── odpowiedź na wiadomość (wersja 0.5): przycisk przy dymku, cytat w dymku, pasek nad polem pisania ───────── */
+.zd .zd-ro{width:32px;height:32px;flex:0 0 auto;align-self:center;margin-left:-8px;border-radius:50%;color:var(--tekst2);display:none;align-items:center;justify-content:center;opacity:0}
+.zd .zd-moja .zd-ro{margin-left:0;margin-right:-8px}
+.zd .zd-ro:focus-visible{opacity:1}
+.zd .zd-dymek-c{display:flex;flex-direction:column;align-items:stretch}
+.zd .zd-cyt{display:flex;flex-direction:column;min-width:0;margin:-2px -6px 6px;padding:4px 8px;border-left:3px solid var(--akcent);border-radius:6px;background:color-mix(in srgb,var(--tekst) 8%,transparent);text-align:left;white-space:normal;font-size:13px;line-height:18px}
+.zd .zd-cyt-k{font-weight:600;color:var(--akcent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-cyt-t{color:var(--tekst2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.zd .zd-moja .zd-cyt{border-left-color:var(--naMoim);background:rgba(255,255,255,.16)}
+.zd .zd-moja .zd-cyt-k{color:var(--naMoim)}
+.zd .zd-moja .zd-cyt-t{color:rgba(255,255,255,.88)}
+.zd .zd-dymek-f>.zd-cyt{align-self:stretch;margin:0 0 4px;border-radius:10px 10px 6px 6px}
+.zd .zd-dymek.zd-blysk{animation:zd-blysk 1.5s ease-out}
+@keyframes zd-blysk{0%,45%{box-shadow:0 0 0 3px var(--akcent)}100%{box-shadow:0 0 0 3px transparent}}
+.zd .zd-odp{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:6px 6px 6px 10px;border-left:3px solid var(--akcent);border-radius:8px 12px 12px 8px;background:var(--tlo)}
+.zd .zd-odp[hidden]{display:none}
+.zd .zd-odp-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:18px}
+.zd .zd-odp-k{font-weight:600;color:var(--akcent)}
+.zd .zd-odp-c{color:var(--tekst2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-odp .zd-okr{width:36px;height:36px;background:transparent}
+@media (any-hover:hover){
+  .zd .zd-ro{display:flex}
+  .zd .zd-rz:hover .zd-ro{opacity:1}
+  .zd .zd-ro:hover{color:var(--tekst)}
+  .zd .zd-cyt:hover{filter:brightness(1.12)}
+}
+@media (max-width:719px) and (any-hover:hover){
+  .zd .zd-dymek{max-width:calc(100% - 124px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .zd .zd-dymek.zd-blysk{animation:none;box-shadow:0 0 0 3px var(--akcent)}
+}
+
+/* ───────── kolor i emoji grupy (wersja 0.5) ───────── */
+/* barwy: w motywie ciemnym jasne (kontrast z tłem kafla co najmniej 7), w jasnym ciemne (kontrast z bielą co najmniej 5,5) */
+.zd [data-kolor="mieta"]{--gk:var(--akcent)}
+.zd [data-kolor="bursztyn"]{--gk:var(--bursztyn)}
+html.zd [data-kolor="morski"]{--gk:#6FD3D0}
+html.zd [data-kolor="niebieski"]{--gk:#8FB8F5}
+html.zd [data-kolor="fiolet"]{--gk:#B9A4F2}
+html.zd [data-kolor="roz"]{--gk:#F0A3C6}
+html.zd [data-kolor="czerwien"]{--gk:#F29C8F}
+html.zd [data-kolor="grafit"]{--gk:#B8C4BD}
+html.zd.zd-jasny [data-kolor="morski"]{--gk:#1F6F6C}
+html.zd.zd-jasny [data-kolor="niebieski"]{--gk:#2B5FA8}
+html.zd.zd-jasny [data-kolor="fiolet"]{--gk:#5B45A8}
+html.zd.zd-jasny [data-kolor="roz"]{--gk:#A23468}
+html.zd.zd-jasny [data-kolor="czerwien"]{--gk:#A83A2B}
+html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
+.zd .zd-kf.zd-kf-g{color:var(--gk);background:color-mix(in srgb,var(--gk) 14%,var(--tlo));border-color:color-mix(in srgb,var(--gk) 36%,var(--ramka))}
+.zd .zd-kf-g .zd-emoji{font-size:22px;line-height:1}
+.zd .zd-g-podglad{display:flex;align-items:center;gap:12px;font-size:15px;line-height:20px;font-weight:600;color:var(--tekst);min-width:0}
+.zd .zd-g-podglad>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zd .zd-barwy{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.zd .zd-barwa{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.zd .zd-barwa::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--gk)}
+.zd .zd-barwa[aria-pressed="true"]{background:color-mix(in srgb,var(--gk) 16%,transparent);box-shadow:inset 0 0 0 2px var(--gk)}
+.zd .zd-barwa:focus-visible,.zd .zd-znak-e:focus-visible{outline-offset:-3px}
+.zd .zd-znaki{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.zd .zd-znak-e{height:44px;border-radius:12px;font-size:24px;line-height:1;color:var(--tekst2);display:flex;align-items:center;justify-content:center}
+.zd .zd-znak-e[aria-pressed="true"]{background:color-mix(in srgb,var(--akcent) 16%,transparent);box-shadow:inset 0 0 0 1px var(--akcentRamka)}
+@media (hover:hover){
+  .zd .zd-barwa:hover,.zd .zd-znak-e:hover{background:var(--pow2)}
 }
 
 </style>
@@ -1116,6 +1221,13 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     if (/ZLA_WARTOSC:tresc/.test(m)) return 'Wiadomość jest pusta albo za długa (najwyżej 4000 znaków).';
     if (/ZLA_WARTOSC:zdjecie/.test(m)) return 'To zdjęcie ma nietypowe wymiary — wybierz inne.';
     if (/BRAK_PLIKU/.test(m)) return 'Zdjęcie nie doszło w całości — wyślij je jeszcze raz.';
+    if (/GIFY_WYLACZONE/.test(m)) return 'GIF-y są teraz wyłączone — ten GIF nie wyszedł.';
+    if (/ZLA_WARTOSC:odp/.test(m)) return 'Wiadomości, na którą odpowiadasz, nie ma w tej rozmowie — wyślij bez odpowiedzi.';
+    if (/ZLA_WARTOSC:(kolor|emoji)/.test(m)) return 'Tego wyglądu grupy nie umiem zapisać — odśwież stronę.';
+    if (/ZLA_WARTOSC:gif/.test(m)) return 'Tego GIF-a nie da się wysłać — wybierz inny.';
+    if (/BRAK_KLUCZA/.test(m)) return 'Najpierw wpisz klucz GIPHY — bez klucza GIF-ów nie da się włączyć.';
+    if (/ZLA_WARTOSC:klucz/.test(m)) return 'Ten klucz ma niewłaściwy zapis — skopiuj go jeszcze raz ze strony GIPHY.';
+    if (/ZLA_WARTOSC:(ocena|wlaczone|ustawienia)/.test(m)) return 'Tych ustawień GIF-ów nie umiem zapisać — odśwież stronę.';
     if (/PLIK_ODMOWA/.test(m)) return 'W tej rozmowie nie możesz teraz wysłać zdjęcia (albo wysłano ich za dużo w ciągu godziny).';
     if (/PLIK_ZA_DUZY/.test(m)) return 'To zdjęcie jest za duże.';
     if (/PLIK_TYP/.test(m)) return 'Tego pliku nie umiem wysłać jako zdjęcia.';
@@ -1200,6 +1312,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     if (!o) return '';
     var t = String(o.tresc || '').replace(/\s+/g, ' ').trim();
     if (o.zdjecie) t = t ? 'Zdjęcie: ' + t : 'Zdjęcie';
+    if (o.gif) t = t ? 'GIF: ' + t : 'GIF';
     if (o.autor === jaId) return 'Ty: ' + t;
     if (r.rodzaj === 'grupa') { var a = osoby && osoby[o.autor]; return (a ? a.imie + ': ' : '') + t; }
     return t;
@@ -1424,6 +1537,36 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     return { reakcje: wynik, znak: nowy };
   }
 
+  /* ───────── odpowiedź na wiadomość, kolor i emoji grupy (wersja 0.5) ───────── */
+  /** cytat w odpowiedzi: { kto, tekst } — kto: imię autora albo „Ty”; tekst: początek treści albo „Zdjęcie”, „GIF” (z podpisem) */
+  function cytat(o, osoby, jaId) {
+    o = o || {};
+    var os = osoby && osoby[o.autor], t = String(o.tresc || '').replace(/\s+/g, ' ').trim();
+    if (o.zdjecie) t = t ? 'Zdjęcie: ' + t : 'Zdjęcie';
+    if (o.gif) t = t ? 'GIF: ' + t : 'GIF';
+    return { kto: o.autor === jaId ? 'Ty' : (os && os.imie) || 'Ktoś', tekst: t.length > 120 ? t.slice(0, 119) + '…' : t };
+  }
+  // barwy ikon grup — te same nazwy co w bazie (_zdzislaw_grupa_kolory); same barwy są w modul.css, osobno dla motywu ciemnego i jasnego
+  var GRUPA_KOLORY = [{ k: 'mieta', n: 'miętowy' }, { k: 'morski', n: 'morski' }, { k: 'niebieski', n: 'niebieski' }, { k: 'fiolet', n: 'fioletowy' },
+    { k: 'roz', n: 'różowy' }, { k: 'czerwien', n: 'czerwony' }, { k: 'bursztyn', n: 'bursztynowy' }, { k: 'grafit', n: 'grafitowy' }];
+  // emoji grup — ten sam zestaw co w bazie (_zdzislaw_grupa_znaki): 47 pojedynczych znaków Unicode z wydań 6.0–10.0 (2010–2017)
+  // o domyślnym wyglądzie emoji; bez flag, odcieni skóry, sekwencji łączonych i selektorów wariantu — rysuje je każdy dzisiejszy
+  // iPhone, Android, Windows i macOS. W źródle zapisane numerami znaków (w pliku nie ma znaków emoji).
+  var GRUPA_ZNAKI = [[0x1F363, 'sushi'], [0x1F371, 'pudełko bento'], [0x1F359, 'onigiri'], [0x1F35C, 'miska ramenu'],
+    [0x1F364, 'krewetka w tempurze'], [0x1F962, 'pałeczki'], [0x1F961, 'pudełko na wynos'], [0x1F41F, 'ryba'],
+    [0x1F990, 'krewetka'], [0x1F375, 'herbata'], [0x2615, 'kawa'], [0x1F374, 'sztućce'],
+    [0x1F3ED, 'fabryka'], [0x1F52A, 'nóż'], [0x1F373, 'patelnia'], [0x1F4E6, 'paczka'],
+    [0x1F525, 'ogień'], [0x26A1, 'błyskawica'], [0x1F69A, 'ciężarówka'], [0x1F697, 'samochód'],
+    [0x1F6F5, 'skuter'], [0x1F6B2, 'rower'], [0x1F4CD, 'pinezka na mapie'], [0x1F6A6, 'światła drogowe'],
+    [0x1F6D2, 'koszyk'], [0x1F4B3, 'karta płatnicza'], [0x1F4B0, 'pieniądze'], [0x1F4DE, 'słuchawka telefonu'],
+    [0x1F4F1, 'telefon'], [0x1F4BB, 'komputer'], [0x1F4AC, 'dymek rozmowy'], [0x1F4CB, 'lista'],
+    [0x1F4CA, 'wykres'], [0x1F4C5, 'kalendarz'], [0x1F4E3, 'megafon'], [0x1F511, 'klucz'],
+    [0x1F465, 'ludzie'], [0x1F91D, 'uścisk dłoni'], [0x1F44D, 'kciuk w górę'], [0x1F4AA, 'siła'],
+    [0x1F64C, 'ręce w górze'], [0x1F389, 'świętowanie'], [0x2B50, 'gwiazda'], [0x1F3C6, 'puchar'],
+    [0x1F3AF, 'tarcza'], [0x1F4A1, 'żarówka'], [0x1F916, 'robot']].map(function (x) { return { z: String.fromCodePoint(x[0]), n: x[1] }; });
+  function grupaKolor(k) { for (var i = 0; i < GRUPA_KOLORY.length; i++) if (GRUPA_KOLORY[i].k === k) return k; return GRUPA_KOLORY[0].k; }
+  function grupaEmoji(e) { for (var i = 0; i < GRUPA_ZNAKI.length; i++) if (GRUPA_ZNAKI[i].z === e) return e; return ''; }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1433,7 +1576,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     wymiary: wymiary, wDymku: wDymku, sciezkiZdjecia: sciezkiZdjecia, kodKlucz: kodKlucz, kodyZTekstu: kodyZTekstu, kodCalosc: kodCalosc,
     zl: zl, dzienZamowienia: dzienZamowienia, nazwaPozycji: nazwaPozycji, opisZamowienia: opisZamowienia,
     REAKCJE: REAKCJE, reakcja: reakcja, wylicz: wylicz, imionaReakcji: imionaReakcji, opisReakcji: opisReakcji,
-    mojaReakcja: mojaReakcja, poReakcji: poReakcji };
+    mojaReakcja: mojaReakcja, poReakcji: poReakcji,
+    cytat: cytat, GRUPA_KOLORY: GRUPA_KOLORY, GRUPA_ZNAKI: GRUPA_ZNAKI, grupaKolor: grupaKolor, grupaEmoji: grupaEmoji };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -1570,16 +1714,151 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.4 (sprawa S40, 2.12.2026): rozmowy jeden na jeden i w grupach,
-   zdjęcia, reakcje na wiadomości, rozmowa „ZDZISŁAW” z kartą klienta po numerze telefonu i zamówieniem po kodzie,
-   powiadomienia na urządzeniu (z wersji 0 — „rury”).
+/* zdzislaw.dysza.app — GIF-y od dostawcy (dziś: GIPHY). Wersja 0.5, sprawa S40, 2.12.2026.
+   GIF-y są dodatkiem: bez klucza albo przy wyłączonych GIF-ach ten plik nie łączy się z nikim, a reszta aplikacji działa.
+   Zasady GIPHY (developers.giphy.com/docs/api/best-practices), których pilnuje ten plik:
+   • zapytania API i pliki idą prosto z urządzenia (bez pośrednika); adresów z API nie przerabiamy;
+   • odpowiedzi API, adresów plików ani samych plików nie zapisujemy — to, co strona wie o GIF-ach, żyje w pamięci strony
+     do wylogowania; w bazie leży tylko identyfikator GIF-a i jego wymiary;
+   • wyników nie przestawiamy i nie przesiewamy (odpada tylko pozycja bez pliku do pokazania);
+   • przy wynikach stoi znak „Powered by GIPHY” (rysuje go app.js).
+   Klucz API przychodzi z bazy po zalogowaniu (zdzislaw_gif_ustawienia) — nie ma go w kodzie strony.
+   Do GIPHY nie idzie identyfikator osoby ani zgłoszenia zdarzeń (random_id, pingback); bez ciasteczek i bez adresu strony. */
+(function (root, factory) {
+  var m = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = m; else root.ZdzGify = m;
+})(typeof self !== 'undefined' ? self : this, function (root) {
+  'use strict';
+  var API = 'https://api.giphy.com/v1', MEDIA = /^https:\/\/[a-z0-9-]+\.giphy\.com\//i, ID = /^[A-Za-z0-9]{6,40}$/;
+  var NA_STRONE = 12, NARAZ = 25;
+  var U = null;                // ustawienia: { klucz, ocena } albo null (GIF-y wyłączone)
+  var G = {};                  // GIF-y znane stronie w tej sesji: id → { stan: 'jest' | 'laduje' | 'blad' | 'brak', … }
+  // podpowiedzi w wybieraku: jedno stuknięcie = jedno zapytanie (puste q = „na czasie”)
+  var SLOWA = [{ n: 'Na czasie', q: '' }, { n: 'śmiech', q: 'śmiech' }, { n: 'brawo', q: 'brawo' }, { n: 'dziękuję', q: 'dziękuję' },
+    { n: 'tak!', q: 'tak' }, { n: 'o nie', q: 'o nie' }, { n: 'kawa', q: 'kawa' }, { n: 'weekend', q: 'weekend' }, { n: 'sushi', q: 'sushi' }];
+
+  function konf(n, d) { return root && root[n] != null ? root[n] : d; }       // testy podmieniają adresy: ZDZ_GIF_API, ZDZ_GIF_MEDIA
+  function dozwolony(u) {                                                      // pliki tylko z serwerów dostawcy
+    var p = konf('ZDZ_GIF_MEDIA', null);
+    return typeof u === 'string' && (p ? u.indexOf(p) === 0 : MEDIA.test(u));
+  }
+  function wRamach(n) { return Math.max(16, Math.min(4096, Math.round(n))); }
+  function obraz(w) {
+    if (!w) return null;
+    var u = w.webp || w.url, sz = parseInt(w.width, 10), wy = parseInt(w.height, 10);
+    if (!dozwolony(u) || !(sz > 0) || !(wy > 0)) return null;
+    return { url: u, w: sz, h: wy };
+  }
+  /** pozycja z odpowiedzi GIPHY → { id, szer, wys, maly, duzy, alt } albo null (bez pliku do pokazania) */
+  function zOdpowiedzi(o) {
+    if (!o || typeof o.id !== 'string' || !ID.test(o.id) || !o.images) return null;
+    var im = o.images, cale = obraz(im.original);
+    var maly = obraz(im.fixed_width) || obraz(im.fixed_width_downsampled) || obraz(im.downsized) || cale;   // siatka i dymek
+    if (!maly) return null;
+    var duzy = cale || obraz(im.downsized_medium) || obraz(im.downsized) || maly;                           // powiększenie
+    return { id: o.id, szer: wRamach((cale || maly).w), wys: wRamach((cale || maly).h), maly: maly, duzy: duzy,
+      alt: String(o.alt_text || o.title || '').replace(/\s+/g, ' ').trim().slice(0, 200) };
+  }
+  function zapamietaj(g) { G[g.id] = { stan: 'jest', maly: g.maly, duzy: g.duzy, alt: g.alt, szer: g.szer, wys: g.wys }; }
+
+  /** ustawienia z bazy; wyłączone, bez klucza albo inny dostawca → GIF-y nieczynne */
+  function ustaw(u) {
+    var n = u && u.wlaczone === true && u.dostawca === 'giphy' && typeof u.klucz === 'string' && u.klucz
+      ? { klucz: u.klucz, ocena: /^(g|pg|pg-13)$/.test(u.ocena || '') ? u.ocena : 'pg-13' } : null;
+    var zmiana = JSON.stringify(n) !== JSON.stringify(U);
+    if (zmiana && n && U) Object.keys(G).forEach(function (id) { if (G[id].stan !== 'jest') delete G[id]; });   // nowy klucz albo filtr: spróbuj jeszcze raz
+    U = n;
+    return zmiana;
+  }
+  function czynne() { return !!U; }
+  function wyczysc() { U = null; G = {}; }
+
+  function pytaj(sciezka, par, klucz) {
+    var k = klucz || (U && U.klucz);
+    if (!k) return Promise.reject({ gif: 'wylaczone' });
+    var q = 'api_key=' + encodeURIComponent(k);
+    Object.keys(par).forEach(function (n) { if (par[n] !== '' && par[n] != null) q += '&' + n + '=' + encodeURIComponent(par[n]); });
+    return fetch(konf('ZDZ_GIF_API', API) + sciezka + '?' + q, { method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) {
+        if (r.status === 429) throw { gif: 'limit', status: 429 };
+        if (r.status === 401 || r.status === 403) throw { gif: 'klucz', status: r.status };
+        if (!r.ok) throw { gif: 'blad', status: r.status };
+        return r.json();
+      }, function () { throw { gif: 'siec' }; })
+      .then(function (j) { if (!j || !Array.isArray(j.data)) throw { gif: 'blad' }; return j; })
+      .catch(function (e) { throw e && e.gif ? e : { gif: 'blad' }; });
+  }
+
+  /** wyszukiwanie (puste słowo = „na czasie”): { lista, dalej, nastepne }; błąd: { gif: 'limit' | 'klucz' | 'siec' | 'blad' | 'wylaczone' } */
+  function szukaj(q, od) {
+    var tekst = String(q || '').replace(/\s+/g, ' ').trim().slice(0, 50), o = od > 0 ? Math.floor(od) : 0;
+    var par = { limit: NA_STRONE, offset: o, rating: U ? U.ocena : 'pg-13' };
+    if (tekst) { par.q = tekst; par.lang = 'pl'; }
+    return pytaj(tekst ? '/gifs/search' : '/gifs/trending', par).then(function (j) {
+      var lista = [];
+      j.data.forEach(function (x) { var g = zOdpowiedzi(x); if (g) { zapamietaj(g); lista.push(g); } });
+      var p = j.pagination || {}, ile = Number(p.count) > 0 ? Number(p.count) : j.data.length;
+      return { lista: lista, dalej: ile > 0 && Number(p.total_count) > o + ile, nastepne: o + ile };
+    });
+  }
+
+  /** GIF-y z rozmowy, których strona jeszcze nie zna: jedno zapytanie na paczkę identyfikatorów. Wynik: czy coś poszło. */
+  function rozwiaz(ids) {
+    var teraz = Date.now(), chce = [];
+    (ids || []).forEach(function (id) {
+      if (!ID.test(id) || chce.indexOf(id) >= 0) return;
+      var g = G[id];
+      if (!g || (g.stan === 'blad' && teraz >= g.ponow && g.proby < 6)) chce.push(id);
+    });
+    if (!U || !chce.length) return Promise.resolve(false);
+    var proby = {}, ocena = U.ocena;
+    chce.forEach(function (id) { proby[id] = (G[id] && G[id].proby) || 0; G[id] = { stan: 'laduje', proby: proby[id] }; });
+    var paczki = [];
+    for (var i = 0; i < chce.length; i += NARAZ) paczki.push(chce.slice(i, i + NARAZ));
+    return Promise.all(paczki.map(function (p) {
+      return pytaj('/gifs', { ids: p.join(','), rating: ocena }).then(function (j) {
+        j.data.forEach(function (x) { var g = zOdpowiedzi(x); if (g && p.indexOf(g.id) >= 0) zapamietaj(g); });
+        p.forEach(function (id) { if (G[id] && G[id].stan === 'laduje') G[id] = { stan: 'brak' }; });        // usunięty albo poza filtrem
+      }, function (e) {
+        var dlugo = e && (e.gif === 'limit' || e.gif === 'klucz');
+        p.forEach(function (id) {
+          var n = proby[id] + 1;
+          G[id] = { stan: 'blad', proby: n, powod: e && e.gif, ponow: Date.now() + (dlugo ? 600000 : Math.min(120000, 8000 * Math.pow(2, n - 1))) };
+        });
+      });
+    })).then(function () { return true; });
+  }
+  function znany(id) { var g = U ? G[id] : null; return g && g.stan === 'jest' ? g : null; }      // wyłącznik gasi także GIF-y już znane stronie
+  function stan(id) { return !U ? 'wylaczone' : G[id] ? G[id].stan : 'nowy'; }
+  /** za ile ms warto narysować rozmowę jeszcze raz (najbliższe ponowienie nieudanego GIF-a); 0 = nie trzeba */
+  function zaIle() {
+    var t = 0, teraz = Date.now();
+    Object.keys(G).forEach(function (id) { var g = G[id]; if (g.stan === 'blad' && g.proby < 6 && (!t || g.ponow < t)) t = g.ponow; });
+    return t ? Math.max(1000, t - teraz + 200) : 0;
+  }
+  /** próba klucza jednym zapytaniem: 'ok' | 'klucz' | 'limit' | 'siec' | 'blad' */
+  function sprawdzKlucz(klucz) {
+    var k = String(klucz || '');
+    if (!k) return Promise.resolve('wylaczone');
+    return pytaj('/gifs/trending', { limit: 1, rating: 'g' }, k).then(function () { return 'ok'; }, function (e) { return (e && e.gif) || 'blad'; });
+  }
+
+  return { SLOWA: SLOWA, NA_STRONE: NA_STRONE, ustaw: ustaw, czynne: czynne, wyczysc: wyczysc, szukaj: szukaj, rozwiaz: rozwiaz,
+    znany: znany, stan: stan, zaIle: zaIle, sprawdzKlucz: sprawdzKlucz, zOdpowiedzi: zOdpowiedzi };
+});
+
+</script>
+<script>
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.5 (sprawa S40, 2.12.2026): rozmowy jeden na jeden i w grupach,
+   zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, rozmowa „ZDZISŁAW” z kartą klienta
+   po numerze telefonu i zamówieniem po kodzie, powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
    dostęp). Karta klienta: funkcje modułu Klient (klient_ja, klient_karta) i wspólny kod zewn/numer.js + zewn/karta.js;
    karta jest tylko na ekranie — nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
    Układ: nagłówek (motyw · znak · wylogowanie) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
-  var R = window.ZdzRdzen, SB = window.ZdzBaza, N = window.KlientNumer, K = window.KlientKarta;
+  var R = window.ZdzRdzen, SB = window.ZdzBaza, N = window.KlientNumer, K = window.KlientKarta, Gify = window.ZdzGify;
   var WERSJA = (document.querySelector('meta[name="zdzislaw-wersja"]') || {}).content || 'dev';
   var IKONA = (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : 'apple-touch-icon.png';
   var KONF = window.__ZDZ_KONFIG__ || {};
@@ -1593,7 +1872,9 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
-    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, reak: null
+    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, reak: null,
+    gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
+    odp: null                                            // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
   };
 
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -1620,8 +1901,11 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     panel: ik('<rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M14.5 4v16"></path>'),
     zamknij: ik('<path d="M6 6l12 12M18 6L6 18"></path>'),
     zdjecie: ik('<rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="8.5" cy="10" r="1.6"></circle><path d="M21 15.2l-4.4-4.4a1.5 1.5 0 0 0-2.2 0L6.5 19"></path>', 'zd-i22'),
+    gif: '<span class="zd-gifik" aria-hidden="true">GIF</span>',          // napis w ramce czyta się lepiej niż litery rysowane w ikonie 22 px
     karta: ik('<rect x="3" y="5" width="18" height="14" rx="3"></rect><circle cx="9" cy="11" r="2.2"></circle><path d="M5.8 16.2c.6-1.7 1.8-2.6 3.2-2.6s2.6.9 3.2 2.6"></path><path d="M15 10h3M15 14h3"></path>', 'zd-i16'),
     reakcja: ik('<path d="M20.4 11.3A8.5 8.5 0 1 1 12.7 3.6"></path><path d="M9 10.2v.1M15 10.2v.1"></path><path d="M8.6 14.3a4.3 4.3 0 0 0 6.8 0"></path><path d="M18.5 2.5v6M15.5 5.5h6"></path>'),
+    odp: ik('<path d="M9.5 7.5 4.5 12l5 4.5"></path><path d="M4.5 12h9a6 6 0 0 1 6 6v.5"></path>'),
+    odpM: ik('<path d="M9.5 7.5 4.5 12l5 4.5"></path><path d="M4.5 12h9a6 6 0 0 1 6 6v.5"></path>', 'zd-i18'),
     kopiuj: ik('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"></rect><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"></path>', 'zd-i18')
   };
   var ZNAKI_GRUP = { osoby: IK.osoby, auto: IK.auto };
@@ -1710,6 +1994,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false;
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
     S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true;
+    S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; Gify.wyczysc();
     szkielet = false;
     document.title = 'ZDZISŁAW';
   }
@@ -1820,8 +2105,21 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       if (!S.czas) S.czas = s.teraz;
       // wybrana rozmowa mogła zniknąć (grupa wyłączona, zmiana zespołu)
       if (typeof S.wybrana === 'number' && !rozmowa(S.wybrana)) { S.wybrana = 'z'; S.grupa = null; }
+      wczytajGify();
       return true;
     } catch (e) { if (koniecSesji(e)) return false; S.blad = R.komunikat(e); return false; }
+  }
+  // GIF-y (dodatek): wyłącznik, klucz dostawcy i filtr przychodzą z bazy razem z listą rozmów (na start i co 3 minuty).
+  // Baza bez migracji 005 albo błąd odczytu = GIF-y nieczynne; reszta aplikacji działa jak dotąd.
+  async function wczytajGify() {
+    var u = null;
+    try { u = await baza.rpc('zdzislaw_gif_ustawienia', {}); } catch (e) { if (e && e.sesja) return; }
+    if (!S.start) return;                                             // w międzyczasie wylogowano
+    var bylo = JSON.stringify(S.gifUst);
+    S.gifUst = u;
+    var zmiana = Gify.ustaw(u);
+    if (zmiana && !Gify.czynne()) S.gify = null;
+    if ((zmiana || bylo !== JSON.stringify(u)) && S.etap === 'app') render('auto');
   }
   // karty klientów: dostęp sprawdza moduł Klient (klient_ja); bez dostępu albo bez modułu numer jest zwykłym tekstem
   async function sprawdzKarty() {
@@ -1946,7 +2244,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       S.karta = null; S.grupa = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
       if (S.zal.length) S.zalInne[S.wybrana] = S.zal;
-      S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = '';
+      S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = ''; S.gify = null; S.odp = null;
     }
     S.wybrana = co;
     S.widok = 'rozmowa';
@@ -1988,6 +2286,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     var w = S.wiad[id] || (S.wiad[id] = { lista: [], wiecej: false, stan: 'ok', wczytane: true });
     // zdjęcie = osobna wiadomość; podpis idzie z pierwszym
     var nowe = zal.length ? zal.map(function (z, i) { return wiadomoscLokalna(id, i === 0 ? tekst : '', z); }) : [wiadomoscLokalna(id, tekst, null)];
+    if (S.odp && S.wybrana === id) nowe[0].odp = S.odp;                // odpowiedź: cytat idzie z pierwszą wiadomością
+    S.odp = null;
     nowe.forEach(function (m) { w.lista.push(m); });
     render('dol');
     for (var i = 0; i < nowe.length; i++) await nadaj(nowe[i]);       // po kolei: w rozmowie zostaje kolejność wyboru
@@ -1995,13 +2295,16 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   function wiadomoscLokalna(id, tekst, z) {
     var m = { id: 'w-' + Date.now() + '-' + Math.random().toString(16).slice(2), znak: R.znakWiadomosci(), rozmowa: id, autor: ja().id,
       tresc: tekst, utworzono: new Date().toISOString(), stan: 'wysylam' };
-    if (z) { m.plik = z; m.zdjecie = { url: z.url, szer: z.szer, wys: z.wys, mszer: z.mszer, mwys: z.mwys }; }
+    if (z && z.gif) m.gif = z.gif;
+    else if (z) { m.plik = z; m.zdjecie = { url: z.url, szer: z.szer, wys: z.wys, mszer: z.mszer, mwys: z.mwys }; }
     return m;
   }
   async function nadaj(m) {
     var w = S.wiad[m.rozmowa];
     try {
       var dane = { p_rozmowa: m.rozmowa, p_tresc: m.tresc, p_znak: m.znak };
+      if (m.gif) dane.p_gif = m.gif;                                  // GIF: do bazy idzie tylko dostawca, identyfikator i wymiary
+      if (m.odp) dane.p_odp = m.odp.id;                               // odpowiedź: numer wiadomości z tej samej rozmowy
       if (m.plik) {                                                   // najpierw pliki do kubła (pełne zdjęcie i miniatura), potem wiadomość
         var sc = R.sciezkiZdjecia(m.rozmowa, ja().id, m.znak);
         if (!m.wgrane) { await baza.wgraj(sc.pelne, m.plik.pelne); await baza.wgraj(sc.mini, m.plik.mini); m.wgrane = true; }
@@ -2012,7 +2315,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       if (w) w.lista = scal(w.lista, [z]);
       var r = rozmowa(m.rozmowa);
       if (r) {
-        if (!r.ostatnia || r.ostatnia.id < z.id) r.ostatnia = { id: z.id, autor: z.autor, tresc: String(z.tresc).slice(0, 160), utworzono: z.utworzono, zdjecie: !!z.zdjecie };
+        if (!r.ostatnia || r.ostatnia.id < z.id) r.ostatnia = { id: z.id, autor: z.autor, tresc: String(z.tresc).slice(0, 160), utworzono: z.utworzono, zdjecie: !!z.zdjecie, gif: !!z.gif };
         r.moje = Math.max(r.moje || 0, z.id);
       }
     } catch (e) {
@@ -2031,7 +2334,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 
   /* ───────────── zdjęcia: wybór, zmniejszenie przed wysłaniem ───────────── */
   var MAKS_ZAL = 10, MAKS_PLIK = 40 * 1024 * 1024, nrZal = 0;
-  function zwolnijZal(z) { if (z && z.url) { try { URL.revokeObjectURL(z.url); } catch (e) { /* nic */ } } }
+  function zwolnijZal(z) { if (z && z.url && !z.gif) { try { URL.revokeObjectURL(z.url); } catch (e) { /* nic */ } } }
   function obrazZPliku(plik) {
     var zImg = function () {
       return new Promise(function (ok, zle) {
@@ -2187,10 +2490,217 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     if (!el || el.hidden) return;
     el.hidden = true;
     el.removeAttribute('data-pow'); el.removeAttribute('data-wieksze');
-    if (img) img.removeAttribute('src');
-    var wroc = bylo && fotoWroc != null ? $('#zd-wiad-w ' + selektor('foto', null, fotoWroc)) : null;
+    if (img) { img.removeAttribute('src'); img.removeAttribute('referrerpolicy'); img.alt = 'Zdjęcie z rozmowy'; }
+    var wroc = bylo && fotoWroc != null ? $('#zd-wiad-w ' + selektor(bylo.gif ? 'gif' : 'foto', null, fotoWroc)) : null;
     fotoWroc = null;
     if (wroc) wroc.focus({ preventScroll: true });
+  }
+
+  /* ───────────── GIF-y: w rozmowie, wybierak nad polem pisania, ustawienia Architekta ───────────── */
+  // po narysowaniu rozmowy: GIF-y, których strona jeszcze nie zna, idą do dostawcy jednym zapytaniem (prosto z urządzenia)
+  var gifCzeka = null, gifPisze = null, gifNr = 0;
+  function dociagnijGify() {
+    if (!Gify.czynne()) return;
+    var lista = document.querySelectorAll('#zd-wiad-w [data-gif]'), ids = [];
+    for (var i = 0; i < lista.length; i++) ids.push(lista[i].getAttribute('data-gif'));
+    if (ids.length) Gify.rozwiaz(ids).then(function (poszlo) { if (poszlo) zaplanujRysowanie(); });
+    var za = Gify.zaIle();
+    if (za && !gifCzeka) gifCzeka = setTimeout(function () { gifCzeka = null; zaplanujRysowanie(); }, za);
+  }
+  function otworzGif(id) {
+    var m = wiadomoscPoId(id), el = $('#zd-podglad'), img = $('#zd-podglad-img'), z = m && m.gif ? Gify.znany(m.gif.id) : null;
+    if (!z || !el) return;
+    fotoWroc = m.id;
+    S.foto = { id: m.id, gif: true };
+    img.setAttribute('width', z.duzy.w); img.setAttribute('height', z.duzy.h);
+    img.setAttribute('referrerpolicy', 'no-referrer');
+    img.alt = z.alt ? 'GIF: ' + z.alt : 'GIF z rozmowy';
+    img.src = z.duzy.url;
+    el.setAttribute('data-stan', 'jest');
+    el.removeAttribute('data-pow'); el.removeAttribute('data-wieksze');
+    el.hidden = false;
+    $('#zd-podglad-x').focus();
+  }
+  // Wybierak: otwarcie nie pyta dostawcy; zapytanie idzie po wpisaniu słowa (po pół sekundy) albo po stuknięciu podpowiedzi.
+  // Stuknięcie w GIF odkłada go nad pole pisania (jak zdjęcie) — wysyła dopiero „Wyślij”, bo wiadomości nie da się cofnąć.
+  function otworzGify() {
+    if (!Gify.czynne() || S.wybrana === 'z') return;
+    zamknijReakcje();
+    S.gify = { q: '', stan: 'pusto', lista: [], dalej: false, nastepne: 0, blad: '' };
+    rysujGify(true);
+    var q = $('#zd-gify-q');
+    if (q) q.focus({ preventScroll: true });
+  }
+  function zamknijGify(wroc) {
+    if (!S.gify) return;
+    S.gify = null;
+    clearTimeout(gifPisze);
+    rysujGify();
+    var n = wroc ? $('#zd-gifb') : null;
+    if (n && !n.hidden) n.focus({ preventScroll: true });
+  }
+  function szukajGify(q, dalej) {
+    var g = S.gify;
+    if (!g) return;
+    clearTimeout(gifPisze);
+    var nr = ++gifNr;
+    if (!dalej) { g.q = q; g.lista = []; g.nastepne = 0; g.dalej = false; }
+    g.stan = dalej ? 'wiecej' : 'szukam'; g.blad = '';
+    rysujGify();
+    Gify.szukaj(g.q, dalej ? g.nastepne : 0).then(function (w) {
+      if (S.gify !== g || nr !== gifNr) return;
+      g.lista = g.lista.concat(w.lista); g.dalej = w.dalej; g.nastepne = w.nastepne; g.stan = 'jest';
+      rysujGify();
+    }, function (e) {
+      if (S.gify !== g || nr !== gifNr) return;
+      g.stan = 'blad';
+      g.blad = e.gif === 'limit' ? 'GIPHY: limit zapytań na tę godzinę jest wyczerpany. Spróbuj później.' :
+        e.gif === 'klucz' ? 'GIPHY odrzucił klucz — sprawę ma Architekt.' : e.gif === 'siec' ? 'Brak połączenia z GIPHY.' : 'GIPHY nie odpowiada. Spróbuj za chwilę.';
+      rysujGify();
+    });
+  }
+  function wybierzGif(id) {
+    var z = Gify.znany(id);
+    if (!z || !S.gify) return;
+    if (S.zal.length >= MAKS_ZAL) S.zalUwaga = 'Najwyżej ' + MAKS_ZAL + ' zdjęć i GIF-ów naraz.';
+    else { S.zal.push({ id: ++nrZal, stan: 'gotowe', url: z.maly.url, alt: z.alt, gif: { d: 'giphy', id: id, szer: z.szer, wys: z.wys } }); S.zalUwaga = ''; }
+    S.gify = null;
+    render();
+    var cel = dotyk() ? $('#zd-gifb') : $('#zd-pole');
+    if (cel) cel.focus({ preventScroll: true });
+  }
+  function htmlGifySiatka(g) {
+    if (g.stan === 'pusto') return '<p class="zd-gify-i">Wpisz słowo albo wybierz podpowiedź.</p>';
+    if (g.stan === 'szukam') return '<p class="zd-gify-i" role="status">Szukam…</p>';
+    if (g.stan === 'blad' && !g.lista.length) return '<p class="zd-gify-i zd-gify-zle" role="alert" data-test="gify-blad">' + esc(g.blad) + '</p>';
+    if (!g.lista.length) return '<p class="zd-gify-i" role="status" data-test="gify-nic">Nic nie znalazłem. Spróbuj innego słowa.</p>';
+    var h = '<div class="zd-gify-k">';
+    g.lista.forEach(function (x) {
+      h += '<button type="button" class="zd-gify-e" data-a="gif-wybierz" data-id="' + esc(x.id) + '" style="aspect-ratio:' + x.maly.w + '/' + x.maly.h + '" aria-label="' + esc(x.alt ? 'GIF: ' + x.alt : 'GIF') + '" data-test="gify-gif">' +
+        '<img src="' + esc(x.maly.url) + '" alt="" loading="lazy" draggable="false" referrerpolicy="no-referrer"></button>';
+    });
+    h += '</div>';
+    if (g.stan === 'blad') h += '<p class="zd-gify-i zd-gify-zle" role="alert" data-test="gify-blad">' + esc(g.blad) + '</p>';
+    if (g.dalej) h += '<button type="button" class="zd-btn zd-btn-m zd-gify-w" data-a="gif-wiecej" data-test="gify-wiecej"' + (g.stan === 'wiecej' ? ' disabled' : '') + '>' + (g.stan === 'wiecej' ? 'Wczytuję…' : 'Pokaż więcej') + '</button>';
+    return h;
+  }
+  function rysujGify(odNowa) {
+    var el = $('#zd-gify'), gb = $('#zd-gifb'), g = S.gify;
+    if (!el) return;
+    if (gb) gb.setAttribute('aria-expanded', g ? 'true' : 'false');
+    if (!g) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } return; }
+    if (odNowa || el.hidden || !$('#zd-gify-q')) {
+      el.innerHTML = '<div class="zd-gify-g"><label class="zd-szukaj">' + IK.szukaj + '<span class="zd-ukryte">Szukaj w GIPHY</span>' +
+        '<input id="zd-gify-q" type="text" placeholder="Szukaj w GIPHY" autocomplete="off" maxlength="50" enterkeyhint="search" data-test="gify-q"></label>' +
+        okr('gif-zamknij', 'Zamknij wybór GIF-a', IK.zamknij, '', ' data-test="gify-zamknij"') + '</div>' +
+        '<div class="zd-gify-p" id="zd-gify-p" role="group" aria-label="Podpowiedzi"></div>' +
+        '<div class="zd-gify-s" id="zd-gify-s" data-test="gify-siatka" aria-live="polite"></div>' +
+        '<div class="zd-gify-d"><span class="zd-gify-znak" data-test="gify-znak">Powered by GIPHY</span></div>';
+      el.hidden = false;
+    }
+    ustaw($('#zd-gify-p'), Gify.SLOWA.map(function (s) {
+      return '<button type="button" class="zd-gify-c" data-a="gif-slowo" data-v="' + esc(s.q) + '" aria-pressed="' + (g.stan !== 'pusto' && g.q === s.q ? 'true' : 'false') + '" data-test="gify-slowo">' + esc(s.n) + '</button>';
+    }).join(''));
+    var s = $('#zd-gify-s');
+    s.setAttribute('data-stan', g.stan);
+    ustaw(s, htmlGifySiatka(g));
+  }
+  // Karta „GIF-y” w kąciku ZDZISŁAWA — tylko Architekt: wyłącznik, klucz dostawcy (wpisywany tutaj, nigdy w rozmowie), filtr treści.
+  function htmlGifUstawienia() {
+    var j = ja(), u = S.gifUst, k = S.gifKarta || {};
+    if (!j || !j.architekt || !u) return '';
+    var ocena = k.ocena != null ? k.ocena : u.ocena, wl = k.wl != null ? k.wl : !!u.wlaczone;
+    return '<section class="zd-karta" data-test="gif-ust"><h2>GIF-y (GIPHY)</h2>' +
+      '<p class="zd-tekst" data-test="gif-ust-stan">' + (u.wlaczone ? 'Włączone' : 'Wyłączone') + ' · klucz ' + (u.ma_klucz ? 'zapisany' : 'nie wpisany') + '</p>' +
+      '<form class="zd-gif-form" id="zd-gif-form" autocomplete="off"><label class="zd-pole-et" for="zd-gif-klucz">Klucz API GIPHY</label>' +
+      '<input class="zd-pole-t" id="zd-gif-klucz" type="password" autocomplete="off" spellcheck="false" maxlength="64" value="' + esc(k.klucz || '') + '" placeholder="' + (u.ma_klucz ? 'zapisany — wklej nowy' : 'wklej klucz') + '" data-test="gif-klucz">' +
+      '<label class="zd-pole-et" for="zd-gif-ocena">Filtr treści</label><select class="zd-pole-t" id="zd-gif-ocena" data-test="gif-ocena">' +
+      [['g', 'G — najłagodniejsze'], ['pg', 'PG — łagodny humor'], ['pg-13', 'PG-13 — ostrzejszy humor']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (ocena === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select>' +
+      '<label class="zd-gif-wl"><input type="checkbox" id="zd-gif-wl" data-test="gif-wl"' + (wl ? ' checked' : '') + '><span>GIF-y włączone</span></label>' +
+      (k.uwaga ? '<p class="zd-tekst' + (k.zle ? ' zd-gify-zle' : '') + '" role="status" data-test="gif-ust-uwaga">' + esc(k.uwaga) + '</p>' : '') +
+      '<div class="zd-rzad"><button type="submit" class="zd-btn zd-glowny" data-test="gif-ust-zapisz"' + (k.praca ? ' disabled' : '') + '>' + (k.praca === 'zapis' ? 'Zapisuję…' : 'Zapisz') + '</button>' +
+      '<button type="button" class="zd-btn" data-a="gif-ust-sprawdz" data-test="gif-ust-sprawdz"' + (k.praca ? ' disabled' : '') + '>' + (k.praca === 'proba' ? 'Sprawdzam…' : 'Sprawdź klucz') + '</button></div></form>' +
+      '<p class="zd-tekst">Klucz wpisuje się tutaj — nie w rozmowie. Dostają go urządzenia zalogowanych osób, bo GIPHY przyjmuje zapytania tylko prosto z urządzenia. Darmowy klucz: 100 zapytań na godzinę na całą firmę.</p></section>';
+  }
+  function poleGifUst() {                                               // to, co Architekt wpisał w karcie, zostaje przy kolejnym rysowaniu
+    var kl = $('#zd-gif-klucz'), oc = $('#zd-gif-ocena'), wl = $('#zd-gif-wl'), k = S.gifKarta || (S.gifKarta = {});
+    if (!kl || !oc || !wl) return k;
+    k.klucz = kl.value; k.ocena = oc.value; k.wl = wl.checked;
+    return k;
+  }
+  async function zapiszGifUst() {
+    var k = poleGifUst(), p = { ocena: k.ocena, wlaczone: !!k.wl }, nowy = String(k.klucz || '').trim();
+    if (k.praca) return;
+    if (nowy) p.klucz = nowy;
+    k.praca = 'zapis'; k.uwaga = ''; k.zle = false;
+    render();
+    try {
+      var u = await baza.rpc('zdzislaw_gif_ustaw', { p: p });
+      S.gifUst = u;
+      if (Gify.ustaw(u) && !Gify.czynne()) S.gify = null;
+      S.gifKarta = { uwaga: 'Zapisane.' };
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      k.praca = ''; k.uwaga = R.komunikat(e); k.zle = true;
+    }
+    render();
+  }
+  async function sprawdzGifKlucz() {
+    var k = poleGifUst(), u = S.gifUst || {}, klucz = String(k.klucz || '').trim() || (u.wlaczone ? u.klucz : '');
+    if (k.praca) return;
+    if (!klucz) { k.uwaga = u.ma_klucz ? 'Zapisany klucz sprawdzę, gdy GIF-y są włączone — albo wklej go jeszcze raz.' : 'Najpierw wklej klucz.'; k.zle = true; render(); return; }
+    k.praca = 'proba'; k.uwaga = ''; k.zle = false;
+    render();
+    var w = await Gify.sprawdzKlucz(klucz);
+    if (S.gifKarta !== k) return;
+    k.praca = '';
+    k.zle = w !== 'ok';
+    k.uwaga = w === 'ok' ? 'Klucz działa.' : w === 'klucz' ? 'GIPHY odrzucił ten klucz.' : w === 'limit' ? 'Klucz jest przyjęty, ale limit zapytań na tę godzinę jest wyczerpany.' :
+      w === 'siec' ? 'Brak połączenia z GIPHY.' : 'GIPHY nie odpowiada. Spróbuj za chwilę.';
+    render();
+  }
+
+  /* ───────────── odpowiedź na wiadomość ───────────── */
+  // Komputer: przycisk przy dymku (obok przycisku reakcji). Ekran dotykowy: przytrzymanie dymka → pasek → „Odpowiedz”.
+  // Nad polem pisania staje pasek z cytatem; wysłana wiadomość niesie numer wiadomości, na którą odpowiada (baza z migracją 006).
+  function baza006() { return ((S.start && S.start.rozmowy) || []).some(function (r) { return 'kolor' in r; }); }      // po migracji 006 rozmowy mają pole „kolor”
+  function mozeOdp(m) { return mozeReakcje(m) && baza006(); }
+  function odpowiedzNa(id) {
+    var m = wiadomoscPoId(id);
+    if (!mozeOdp(m)) return;
+    zamknijReakcje(); zamknijGify();
+    S.odp = { id: m.id, autor: m.autor, tresc: String(m.tresc || '').slice(0, 160), zdjecie: !!m.zdjecie, gif: !!m.gif };
+    render();
+    var pole = $('#zd-pole');
+    if (pole) pole.focus({ preventScroll: true });
+  }
+  function anulujOdp(fokus) {
+    if (!S.odp) return;
+    S.odp = null;
+    render();
+    var pole = fokus ? $('#zd-pole') : null;
+    if (pole) pole.focus({ preventScroll: true });
+  }
+  function htmlOdpPasek() {
+    var c = R.cytat(S.odp, S.osoby, (ja() || {}).id);
+    return '<div class="zd-odp-t" data-test="odp-pasek"><span class="zd-odp-k"><span class="zd-ukryte">Odpowiedź na wiadomość — </span>' + esc(c.kto) + '</span>' +
+      '<span class="zd-odp-c">' + esc(c.tekst) + '</span></div>' + okr('odp-anuluj', 'Anuluj odpowiedź', IK.zamknij, 'zd-okr-m', ' data-test="odp-anuluj"');
+  }
+  // cytat w dymku: imię autora i początek wiadomości; stuknięcie przewija do niej (jeśli jest wczytana) i na chwilę ją podświetla
+  function htmlCytat(o) {
+    var c = R.cytat(o, S.osoby, (ja() || {}).id);
+    return '<button type="button" class="zd-cyt" data-a="odp-idz" data-id="' + esc(o.id) + '" aria-label="' + esc('Odpowiedź na wiadomość — ' + c.kto + ': ' + c.tekst) + '" data-test="cytat">' +
+      '<span class="zd-cyt-k">' + esc(c.kto) + '</span><span class="zd-cyt-t">' + esc(c.tekst) + '</span></button>';
+  }
+  function idzDoWiadomosci(id) {
+    var d = $('#zd-wiad-w .zd-dymek[data-wid="' + Number(id) + '"]');
+    if (!d) return;                                                   // starsza niż wczytane wiadomości: zostaje sam cytat
+    var spokojnie = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    d.scrollIntoView({ block: 'center', behavior: spokojnie ? 'auto' : 'smooth' });
+    d.classList.remove('zd-blysk'); void d.offsetWidth; d.classList.add('zd-blysk');
+    setTimeout(function () { d.classList.remove('zd-blysk'); }, 1600);
   }
 
   /* ───────────── reakcje na wiadomości ───────────── */
@@ -2230,6 +2740,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       h += '</div>';
     }
     if (m.tresc) h += '<button type="button" class="zd-reak-kop" data-a="reak-kopiuj" data-id="' + m.id + '" data-test="reak-kopiuj">' + IK.kopiuj + '<span>' + (S.reak && S.reak.skopiowano ? 'Skopiowano' : 'Kopiuj tekst') + '</span></button>';
+    if (mozeOdp(m)) h += '<button type="button" class="zd-reak-kop" data-a="reak-odp" data-id="' + m.id + '" data-test="reak-odpowiedz">' + IK.odpM + '<span>Odpowiedz</span></button>';
     return h;
   }
   // treść i miejsce paska: nad dymkiem (pod nim i pod jego znaczkami, gdy u góry brak miejsca), przy tej samej krawędzi co dymek, w granicach
@@ -2447,8 +2958,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   /* ───────────── grupy: ustawienia (Architekt) ───────────── */
   function otworzGrupe(r) {
     S.karta = null;
-    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, blad: '', praca: false, pewny: false }
-      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', blad: '', praca: false, pewny: false };
+    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, blad: '', praca: false, pewny: false }
+      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, blad: '', praca: false, pewny: false };
     S.widok = 'panel';
     render();
     var p = $('#zd-g-nazwa');
@@ -2461,6 +2972,11 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     try {
       var r = await baza.rpc('zdzislaw_grupa_zapisz', { p_id: g.id, p_nazwa: g.nazwa, p_kto: g.kto, p_zespoly: g.kto === 'zespoly' ? g.zespoly : [],
         p_osoby: g.kto === 'wszyscy' ? [] : g.osoby, p_znak: g.znak || 'osoby', p_kolejnosc: null });
+      var kolor = R.grupaKolor(g.kolor) === 'mieta' ? null : g.kolor;         // barwa domyślna = brak wpisu
+      if (baza006() && ((r.kolor || null) !== kolor || (r.emoji || null) !== (g.emoji || null))) {
+        g.id = r.id;                                                          // grupa już jest: przy błędzie wyglądu drugi zapis jej nie zdubluje
+        await baza.rpc('zdzislaw_grupa_wyglad', { p_id: r.id, p_kolor: kolor, p_emoji: g.emoji || null });
+      }
       S.grupa = null;
       await wczytajStart();
       if (S.etap !== 'app') return;
@@ -2610,7 +3126,11 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   function awatar(o, maly) { return '<span class="zd-aw' + (maly ? ' zd-m' : '') + '" aria-hidden="true">' + esc(R.inicjaly(o ? o.pelne : '')) + '</span>'; }
   function kafelek(wnetrze, klasa) { return '<span class="zd-kf' + (klasa ? ' ' + klasa : '') + '" aria-hidden="true">' + wnetrze + '</span>'; }
   function znakZdz(maly) { var px = maly ? 32 : 44; return '<img class="zd-zz' + (maly ? ' zd-m' : '') + '" src="' + esc(IKONA) + '" alt="" width="' + px + '" height="' + px + '">'; }
-  function znakGrupy(r) { return kafelek(ZNAKI_GRUP[r.znak] || IK.osoby); }
+  // ikona grupy: kafelek w barwie grupy, a w nim emoji grupy albo — gdy go nie ma — znak grupy
+  function znakGrupy(r) {
+    var e = R.grupaEmoji(r.emoji);
+    return '<span class="zd-kf zd-kf-g" data-kolor="' + R.grupaKolor(r.kolor) + '" aria-hidden="true">' + (e ? '<span class="zd-emoji">' + e + '</span>' : (ZNAKI_GRUP[r.znak] || IK.osoby)) + '</span>';
+  }
   function okr(a, opis, ikona, klasa, dod) {
     return '<button type="button" class="zd-okr' + (klasa ? ' ' + klasa : '') + '" data-a="' + a + '" aria-label="' + esc(opis) + '"' + (dod || '') + '>' + ikona + '</button>';
   }
@@ -2695,10 +3215,23 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       ' aria-label="Zdjęcie' + (url ? ' — powiększ' : c && c.stan === 'blad' ? ' — nie wczytało się' : ' — wczytuję') + '" data-test="foto"' + (!url && z.miniatura ? ' data-zdj="' + esc(z.miniatura) + '"' : '') + '>' +
       (url ? '<img src="' + esc(url) + '" alt="" width="' + d.w + '" height="' + d.h + '" draggable="false">' : c && c.stan === 'blad' ? IK.uwaga : '') + '</button>';
   }
+  // GIF w dymku: w bazie jest tylko identyfikator i wymiary; adres pliku strona bierze od dostawcy (pamięć strony, bez zapisu).
+  // GIF-y wyłączone, GIF usunięty u dostawcy albo brak odpowiedzi → w miejscu GIF-a stoi tabliczka „GIF”.
+  function htmlGif(m) {
+    var g = m.gif, d = R.wDymku(g.szer || 200, g.wys || 200, 240, 280), z = Gify.znany(g.id), st = z ? 'jest' : Gify.stan(g.id);
+    var opis = z ? (z.alt ? 'GIF: ' + z.alt + ' — powiększ' : 'GIF — powiększ') : st === 'wylaczone' ? 'GIF — GIF-y są wyłączone' :
+      st === 'brak' ? 'GIF — już niedostępny' : st === 'blad' ? 'GIF — nie wczytał się' : 'GIF — wczytuję';
+    return '<button type="button" class="zd-foto zd-gif' + (z ? '' : ' zd-foto-l') + '" data-a="gif" data-id="' + esc(m.id) + '" style="width:' + d.w + 'px;aspect-ratio:' + d.w + '/' + d.h + '"' +
+      ' aria-label="' + esc(opis) + '" data-test="gif-w" data-stan="' + st + '"' + (z ? '' : ' aria-disabled="true"') +
+      (!z && st !== 'wylaczone' && st !== 'brak' ? ' data-gif="' + esc(g.id) + '"' : '') + '>' +
+      (z ? '<img src="' + esc(z.maly.url) + '" alt="" width="' + d.w + '" height="' + d.h + '" draggable="false" referrerpolicy="no-referrer">' : '<span class="zd-gif-t" aria-hidden="true">GIF</span>') +
+      (z ? '<span class="zd-gif-z" aria-hidden="true">GIPHY</span>' : '') + '</button>';
+  }
   function htmlDymek(m) {
-    var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : ''), wid = mozeReakcje(m) ? ' data-wid="' + m.id + '"' : '';
-    if (!m.zdjecie) return '<div class="' + kl + '"' + wid + ' data-test="dymek">' + tekstDymka(m) + '</div>';
-    return '<div class="' + kl + ' zd-dymek-f' + (m.tresc ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + htmlZdjecie(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
+    var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : ''), wid = mozeReakcje(m) ? ' data-wid="' + m.id + '"' : '', cyt = m.odp ? htmlCytat(m.odp) : '';
+    if (m.gif) return '<div class="' + kl + ' zd-dymek-f zd-dymek-g' + (m.tresc || cyt ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlGif(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
+    if (!m.zdjecie) return '<div class="' + kl + (cyt ? ' zd-dymek-c' : '') + '"' + wid + ' data-test="dymek">' + cyt + (cyt ? '<span class="zd-dymek-t">' + tekstDymka(m) + '</span>' : tekstDymka(m)) + '</div>';
+    return '<div class="' + kl + ' zd-dymek-f' + (m.tresc || cyt ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlZdjecie(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
   }
   // krótka informacja o zamówieniu z DYSZY: kod, stan, dzień i godzina, miejsce, kwota i płatność, pozycje
   function htmlZamowienie(z) {
@@ -2741,6 +3274,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     g.wiadomosci.forEach(function (m, i) {
       var ost = i === g.wiadomosci.length - 1, st = moja && (ost || m.stan) ? stanWiadomosci(m, r) : null;
       var rb = mozeReakcje(m) ? '<button type="button" class="zd-rb" data-a="reak" data-id="' + m.id + '" aria-label="Dodaj reakcję" aria-haspopup="dialog" aria-expanded="false" data-test="reak-przycisk">' + IK.reakcja + '</button>' : '';
+      var ro = mozeOdp(m) ? '<button type="button" class="zd-ro" data-a="odp" data-id="' + m.id + '" aria-label="Odpowiedz na tę wiadomość" data-test="odp-przycisk">' + IK.odp + '</button>' : '';
+      if (moja) rb = ro + rb; else rb += ro;
       h += '<div class="zd-rz">' + (moja ? rb : (i === 0 ? awatar(o, true) : '<span class="zd-puste" aria-hidden="true"></span>')) +
         htmlDymek(m) +
         (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
@@ -2983,6 +3518,18 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
         }).join('') + '</div>';
     }
     h += '<p class="zd-tekst">' + (g.kto === 'wszyscy' ? 'Do grupy należy każdy, kto ma aplikację ZDZISŁAW.' : 'Architekt należy do każdej grupy.') + '</p>';
+    if (baza006()) {            // wygląd grupy: barwa ikony i emoji (zestaw pojedynczych znaków Unicode, które rysuje każde urządzenie)
+      h += '<span class="zd-pole-et" id="zd-g-wyglad-et">Ikona grupy</span><div class="zd-g-podglad" data-test="g-podglad">' + znakGrupy(g) + '<span>' + esc(g.nazwa0 || 'Nowa grupa') + '</span></div>' +
+        '<span class="zd-pole-et" id="zd-g-kolor-et">Kolor ikony</span><div class="zd-barwy" role="group" aria-labelledby="zd-g-kolor-et" data-test="g-barwy">' +
+        R.GRUPA_KOLORY.map(function (k) {
+          return '<button type="button" class="zd-barwa" data-a="g-kolor" data-v="' + k.k + '" data-kolor="' + k.k + '" aria-label="' + esc(k.n) + '" aria-pressed="' + (R.grupaKolor(g.kolor) === k.k) + '" data-test="g-kolor-' + k.k + '"></button>';
+        }).join('') + '</div>' +
+        '<span class="zd-pole-et" id="zd-g-emoji-et">Emoji grupy</span><div class="zd-znaki" role="group" aria-labelledby="zd-g-emoji-et" data-test="g-znaki">' +
+        '<button type="button" class="zd-znak-e" data-a="g-emoji" data-v="" aria-label="bez emoji — znak grupy" aria-pressed="' + !g.emoji + '" data-test="g-emoji-brak">' + (ZNAKI_GRUP[g.znak] || IK.osoby) + '</button>' +
+        R.GRUPA_ZNAKI.map(function (z) {
+          return '<button type="button" class="zd-znak-e zd-emoji" data-a="g-emoji" data-v="' + z.z + '" aria-label="' + esc(z.n) + '" aria-pressed="' + (g.emoji === z.z) + '" data-test="g-emoji">' + z.z + '</button>';
+        }).join('') + '</div>';
+    }
     if (g.blad) h += '<p class="zd-stan zd-zle" role="alert" data-test="grupa-blad">' + esc(g.blad) + '</p>';
     if (g.id) h += '<button type="button" class="zd-btn zd-btn-m zd-btn-zle" data-a="g-wylacz" data-test="grupa-wylacz"' + (g.praca ? ' disabled' : '') + '>' + (g.pewny ? 'Na pewno? Stuknij jeszcze raz' : 'Wyłącz grupę') + '</button>';
     return h + '</form>';
@@ -2999,7 +3546,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     }
     if (w === 'z') {
       return { tytul: 'ZDZISŁAW', prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),
-        tresc: (S.d ? htmlPowitanie() + htmlPush() + htmlProby() + htmlUrzadzenia() + htmlIkona() : '<p class="zd-pusto">Wczytuję…</p>') };
+        tresc: (S.d ? htmlPowitanie() + htmlPush() + htmlProby() + htmlUrzadzenia() + htmlIkona() + htmlGifUstawienia() : '<p class="zd-pusto">Wczytuję…</p>') };
     }
     if (typeof w === 'number' && (r = rozmowa(w)) && r.rodzaj === 'grupa') {
       return { tytul: 'Osoby', prawa: '<span class="zd-czas" data-test="ile-osob">' + (r.osoby || []).length + '</span>' + zamknij, tresc: htmlOsobyGrupy(r), test: 'grupa',
@@ -3021,7 +3568,10 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
       '<section class="zd-kafel zd-srodek" aria-label="Rozmowa"><div class="zd-pas zd-pas-g" id="zd-pas"></div>' +
       '<div class="zd-pas-s zd-wiad" id="zd-wiad" role="log" aria-label="Wiadomości"><div class="zd-wiad-w" id="zd-wiad-w"></div>' +
       '<button type="button" class="zd-nizej" id="zd-nizej" data-a="na-dol" data-test="nizej" hidden>Nowe wiadomości</button></div>' +
-      '<div class="zd-pas zd-pas-d zd-pas-pisz"><div class="zd-zal" id="zd-zal" role="group" aria-label="Zdjęcia do wysłania" hidden></div><form class="zd-pisz" id="zd-pisz">' +
+      '<div class="zd-pas zd-pas-d zd-pas-pisz"><div class="zd-gify" id="zd-gify" role="dialog" aria-label="Wybór GIF-a" data-test="gify" hidden></div>' +
+      '<div class="zd-odp" id="zd-odp" hidden></div>' +
+      '<div class="zd-zal" id="zd-zal" role="group" aria-label="Zdjęcia i GIF-y do wysłania" hidden></div><form class="zd-pisz" id="zd-pisz">' +
+      '<button type="button" class="zd-zdj zd-gifb" id="zd-gifb" data-a="gif-otworz" aria-label="Dodaj GIF" aria-haspopup="dialog" aria-expanded="false" data-test="gif" hidden>' + IK.gif + '</button>' +
       '<button type="button" class="zd-zdj" data-a="zdjecie" aria-label="Dodaj zdjęcie" data-test="zdjecie">' + IK.zdjecie + '</button>' +
       '<input type="file" id="zd-plik" accept="image/*" multiple hidden tabindex="-1" data-test="plik">' +
       '<label class="zd-pisz-l"><span class="zd-ukryte" id="zd-pole-et">Napisz wiadomość</span>' +
@@ -3052,8 +3602,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     var h = '', zle = false;
     S.zal.forEach(function (z, i) {
       if (z.stan === 'blad') zle = true;
-      h += '<button type="button" class="zd-zal-k' + (z.stan === 'blad' ? ' zd-zle' : '') + '" data-a="zal-usun" data-id="' + z.id + '" aria-label="Usuń zdjęcie ' + (i + 1) + '" title="Usuń" data-test="zal" data-stan="' + z.stan + '">' +
-        (z.stan === 'gotowe' ? '<img src="' + esc(z.url) + '" alt="">' : z.stan === 'blad' ? IK.uwaga : '<span class="zd-zal-c" aria-hidden="true"></span>') +
+      h += '<button type="button" class="zd-zal-k' + (z.stan === 'blad' ? ' zd-zle' : '') + '" data-a="zal-usun" data-id="' + z.id + '" aria-label="Usuń ' + (z.gif ? 'GIF ' : 'zdjęcie ') + (i + 1) + '" title="Usuń" data-test="zal" data-stan="' + z.stan + '" data-rodzaj="' + (z.gif ? 'gif' : 'zdjecie') + '">' +
+        (z.stan === 'gotowe' ? '<img src="' + esc(z.url) + '" alt=""' + (z.gif ? ' referrerpolicy="no-referrer"' : '') + '>' : z.stan === 'blad' ? IK.uwaga : '<span class="zd-zal-c" aria-hidden="true"></span>') +
         '<span class="zd-zal-x" aria-hidden="true">' + IK.zamknij + '</span></button>';
     });
     var u = zle ? 'Tego pliku nie umiem otworzyć jako zdjęcia.' : S.zalUwaga;
@@ -3062,8 +3612,10 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   function dopasujPole() {
     var p = $('#zd-pole');
     if (!p) return;
+    var zwoj = $('#zd-wiad'), naKoncu = !!zwoj && zwoj.scrollHeight - zwoj.scrollTop - zwoj.clientHeight < 60;
     p.style.height = 'auto';
     p.style.height = Math.min(p.scrollHeight, 140) + 'px';
+    if (naKoncu) zwoj.scrollTop = zwoj.scrollHeight;      // rosnące pole zabiera miejsce rozmowie: kto był na końcu, zostaje na końcu
   }
   /** przewijanie wiadomości: 'dol' — na koniec; 'zostan' — ta sama wiadomość zostaje na ekranie (doszły starsze, nad nią);
       'auto' (albo nic) — na koniec tylko wtedy, gdy osoba była na końcu, inaczej ekran stoi; 'nowe' — jak 'auto', a gdy
@@ -3094,6 +3646,17 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     var zal = $('#zd-zal'), hz = htmlZal();
     ustaw(zal, hz);
     zal.hidden = !hz;
+    var odp = $('#zd-odp');
+    if (S.odp && (typeof S.wybrana !== 'number' || !wiadomoscPoId(S.odp.id))) S.odp = null;
+    ustaw(odp, S.odp ? htmlOdpPasek() : '');
+    odp.hidden = !S.odp;
+    // paski nad polem pisania (załączniki, odpowiedź) zabierają miejsce rozmowie: kto był na końcu, zostaje na końcu
+    if (odDolu < 60 && przewin !== 'zostan' && !S.nizej) zwoj.scrollTop = zwoj.scrollHeight;
+    // ikona GIF stoi po lewej od ikony zdjęcia tylko wtedy, gdy GIF-y są włączone (nie w rozmowie ze ZDZISŁAWEM)
+    var gb = $('#zd-gifb'), gifyCzynne = Gify.czynne() && S.wybrana !== 'z';
+    if (gb.hidden === gifyCzynne) gb.hidden = !gifyCzynne;
+    if (S.gify && !gifyCzynne) S.gify = null;
+    rysujGify();
     // przy wybranym zdjęciu pole podpowiada, że kod zamówienia wpisany w podpisie doda informację o zamówieniu
     var o = opisWybranej(), pole = $('#zd-pole'), napis = hz ? 'Podpis albo kod zamówienia' : o.pole;
     if (pole.getAttribute('placeholder') !== napis) { pole.setAttribute('placeholder', napis); $('#zd-pole-et').textContent = napis; }
@@ -3107,6 +3670,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
     rysujReakcje();
     dociagnijZdjecia();
+    dociagnijGify();
     dociagnijZamowienia();
   }
   async function ponow() {
@@ -3156,6 +3720,16 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     else if (a === 'zdjecie') { var wp = $('#zd-plik'); if (wp) wp.click(); }
     else if (a === 'zal-usun') usunZal(id);
     else if (a === 'foto') otworzFoto(id);
+    else if (a === 'gif') otworzGif(id);
+    else if (a === 'gif-otworz') { if (S.gify) zamknijGify(true); else otworzGify(); }
+    else if (a === 'gif-zamknij') zamknijGify(true);
+    else if (a === 'gif-slowo') { var gq = $('#zd-gify-q'); if (gq) gq.value = v; szukajGify(v); }
+    else if (a === 'gif-wybierz') wybierzGif(id);
+    else if (a === 'gif-wiecej') { if (S.gify) szukajGify(S.gify.q, true); }
+    else if (a === 'gif-ust-sprawdz') sprawdzGifKlucz();
+    else if (a === 'odp' || a === 'reak-odp') odpowiedzNa(Number(id));
+    else if (a === 'odp-anuluj') anulujOdp(true);
+    else if (a === 'odp-idz') idzDoWiadomosci(id);
     else if (a === 'foto-zamknij') zamknijFoto();
     else if (a === 'foto-pow') powiekszFoto(e);
     else if (a === 'reak') { if (S.reak && String(S.reak.id) === String(id)) zamknijReakcje(true); else otworzReakcje(Number(id), true); }
@@ -3173,18 +3747,20 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     else if (a === 'g-wylacz') wylaczGrupe();
     else if (g && a === 'g-kto') { g.kto = v; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-zesp') wyborWGrupie(b, g.zespoly, v);
+    else if (g && a === 'g-kolor') { g.kolor = v === 'mieta' ? null : v; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
+    else if (g && a === 'g-emoji') { g.emoji = R.grupaEmoji(v) || null; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-osoba') wyborWGrupie(b, g.osoby, id);
     // przycisk zniknął przy rysowaniu (ta sama część ekranu narysowana od nowa): fokus wraca na jego następcę
-    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-wylacz' || a === 'motyw')) {
+    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-wylacz' || a === 'motyw')) {
       var n = root.querySelector(selektor(a, a === 'motyw' ? null : v, id));
       if (n) n.focus({ preventScroll: true });
     }
   });
   document.addEventListener('submit', function (e) {
     var f = e.target;
-    if (!f || (f.id !== 'zd-pisz' && f.id !== 'zd-g-form')) return;
+    if (!f || (f.id !== 'zd-pisz' && f.id !== 'zd-g-form' && f.id !== 'zd-gif-form')) return;
     e.preventDefault();
-    if (f.id === 'zd-pisz') wyslij(); else zapiszGrupe();
+    if (f.id === 'zd-pisz') { zamknijGify(); wyslij(); } else if (f.id === 'zd-gif-form') zapiszGifUst(); else zapiszGrupe();
   });
   // zdjęcia: wybór plików, wklejenie ze schowka (komputer) i upuszczenie na rozmowę
   document.addEventListener('change', function (e) {
@@ -3220,6 +3796,25 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
     if (t.id === 'zd-pole') dopasujPole();
     else if (t.id === 'zd-szukaj') { S.szukaj = t.value; render(); }
     else if (t.id === 'zd-g-nazwa' && S.grupa) S.grupa.nazwa = t.value;
+    else if (t.id === 'zd-gify-q' && S.gify) {                        // wybierak GIF-ów: zapytanie pół sekundy po ostatniej literze
+      clearTimeout(gifPisze);
+      var gq = t.value.replace(/\s+/g, ' ').trim();
+      if (!gq) { gifNr++; S.gify.q = ''; S.gify.stan = 'pusto'; S.gify.lista = []; S.gify.dalej = false; rysujGify(); }
+      else gifPisze = setTimeout(function () { szukajGify(gq); }, 500);
+    }
+    else if (t.id === 'zd-gif-klucz' || t.id === 'zd-gif-ocena' || t.id === 'zd-gif-wl') { poleGifUst(); zapamietajPanel(); }
+  });
+  document.addEventListener('keydown', function (e) {       // odpowiedź: Esc w polu pisania ją zdejmuje
+    if (e.key === 'Escape' && S.odp && !S.gify && !S.foto && !S.reak && e.target && e.target.id === 'zd-pole') { e.preventDefault(); anulujOdp(true); }
+  });
+  document.addEventListener('keydown', function (e) {       // wybierak GIF-ów: Esc zamyka, Enter w polu szuka od razu
+    if (!S.gify || S.foto || S.reak) return;
+    if (e.key === 'Escape') { e.preventDefault(); zamknijGify(true); }
+    else if (e.key === 'Enter' && e.target && e.target.id === 'zd-gify-q') {
+      e.preventDefault();
+      var gq = e.target.value.replace(/\s+/g, ' ').trim();
+      if (gq) szukajGify(gq);
+    }
   });
   document.addEventListener('load', function (e) { if (e.target && e.target.id === 'zd-podglad-img') zmierzFoto(); }, true);
   window.addEventListener('resize', function () { if (S.foto) zmierzFoto(); if (S.reak) rysujReakcje(); });

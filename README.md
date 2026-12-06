@@ -10,6 +10,12 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   daje krótką informację o zamówieniu: dzień i godzina, miejsce, kwota, płatność, pozycje. Bez danych klienta.
 - **Reakcje** — serce, uśmiech i cztery inne znaki pod wiadomością albo zdjęciem: na komputerze przycisk przy dymku,
   na telefonie przytrzymanie dymka. Jedna reakcja osoby na wiadomość; widać, kto dał który znak.
+- **GIF-y** — dodatek z wyłącznikiem (ustawia Architekt): ikona GIF przy polu pisania otwiera wyszukiwarkę GIPHY;
+  wybrany GIF idzie jak zdjęcie. Aplikacja zapisuje tylko identyfikator GIF-a — plik przychodzi prosto z GIPHY.
+  Bez GIF-ów (wyłączone albo GIPHY nie działa) reszta aplikacji pracuje bez zmian.
+- **Odpowiedź na wiadomość** — na komputerze przycisk przy dymku (obok reakcji), na telefonie przytrzymanie dymka
+  i „Odpowiedz”. Nad odpowiedzią stoi cytat; stuknięcie w cytat pokazuje wiadomość, na którą odpowiedziano.
+- **Ikona grupy** — Architekt wybiera w ustawieniach grupy kolor ikony i emoji (znaki Unicode obecne na każdym systemie).
 - **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
   Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
@@ -23,4 +29,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-02 13:45 · fda5e27
+Wersja 2026-12-06 11:53 · dfceeec
