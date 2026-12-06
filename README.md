@@ -29,4 +29,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-06 11:53 · dfceeec
+Wersja 2026-12-06 16:43 · 992b8ef

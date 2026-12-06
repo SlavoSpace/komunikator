@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-06 11:53 · dfceeec">
+<meta name="zdzislaw-wersja" content="2026-12-06 16:43 · 992b8ef">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -371,10 +371,20 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 @media (max-width:719px) and (any-hover:hover){
   .zd .zd-dymek{max-width:calc(100% - 88px)}
 }
-/* ekran dotykowy: przytrzymanie dymka otwiera pasek reakcji, więc tekst dymka nie zaznacza się (kopiuje go „Kopiuj tekst”) */
+/* ekran dotykowy: przytrzymanie niczego nie zaznacza — aplikacja zachowuje się jak aplikacja, nie jak strona. (Gdy niezaznaczalny
+   był sam dymek, iPhone po przytrzymaniu zaznaczał „w tle” resztę ekranu.) Tekst wiadomości kopiuje „Kopiuj tekst” w pasku.
+   Zaznaczać można w polach pisania i w treści panelu bocznego (karta klienta, ustawienia); powiększone zdjęcie zachowuje menu
+   telefonu (zapis zdjęcia). */
 @media (pointer:coarse){
-  .zd .zd-dymek[data-wid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .zd body, .zd body *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .zd input, .zd textarea{-webkit-user-select:text;user-select:text}
+  .zd #zd-ptresc, .zd #zd-ptresc *{-webkit-user-select:text;user-select:text}
+  .zd #zd-ptresc button, .zd #zd-ptresc button *, .zd #zd-ptresc label, .zd #zd-ptresc h2{-webkit-user-select:none;user-select:none}
+  .zd #zd-podglad-img{-webkit-touch-callout:default}
+  .zd .zd-dymek img, .zd .zd-gify img{-webkit-user-drag:none}
 }
+/* palec trzyma dymek albo pasek reakcji jest otwarty: nic na stronie nie jest zaznaczalne — także pola pisania i panel */
+.zd.zd-trzymam body, .zd.zd-trzymam body *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
 @media (max-width:359px){
   .zd .zd-reak{width:278px}
   .zd .zd-reak-e{width:40px;height:40px;font-size:24px}
@@ -2673,14 +2683,34 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     zamknijReakcje(); zamknijGify();
     S.odp = { id: m.id, autor: m.autor, tresc: String(m.tresc || '').slice(0, 160), zdjecie: !!m.zdjecie, gif: !!m.gif };
     render();
+    fokusPola();
+  }
+  // Fokus pola pisania nadany z programu (po „Odpowiedz”). Komputer: bez przewijania strony. Ekran dotykowy: bez preventScroll —
+  // przeglądarka ma sama odsłonić pole nad klawiaturą, jak po stuknięciu w pole (z preventScroll iPhone zostawiał pole i pasek
+  // odpowiedzi pod klawiaturą aż do pierwszej litery). Dla pewności po wysunięciu klawiatury sprawdzamy, czy pole widać.
+  function fokusPola() {
     var pole = $('#zd-pole');
-    if (pole) pole.focus({ preventScroll: true });
+    if (!pole) return;
+    if (!dotyk()) { pole.focus({ preventScroll: true }); return; }
+    pole.focus();
+    var vv = window.visualViewport, raz = function () { if (vv) vv.removeEventListener('resize', raz); setTimeout(odslonPole, 60); };
+    if (vv) { vv.addEventListener('resize', raz); setTimeout(function () { vv.removeEventListener('resize', raz); }, 1500); }
+    setTimeout(odslonPole, 450);
+  }
+  function odslonPole() {                 // pole pisania (z paskiem odpowiedzi) schowane pod klawiaturą → przewiń je w widoczną część okna
+    var pole = $('#zd-pole'), pas = pole && pole.closest ? pole.closest('.zd-pas-pisz') : null, vv = window.visualViewport;
+    if (!pas || document.activeElement !== pole) return;
+    var gora = vv ? vv.offsetTop : 0, dol = vv ? vv.offsetTop + vv.height : window.innerHeight, r = pas.getBoundingClientRect();
+    if (r.bottom <= dol + 1 && r.top >= gora - 1) return;
+    try { pas.scrollIntoView({ block: 'end' }); } catch (e) { /* stara przeglądarka */ }
+    r = pas.getBoundingClientRect(); gora = vv ? vv.offsetTop : 0; dol = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    if (r.bottom > dol + 1) window.scrollBy(0, Math.ceil(r.bottom - dol));
   }
   function anulujOdp(fokus) {
     if (!S.odp) return;
     S.odp = null;
     render();
-    var pole = fokus ? $('#zd-pole') : null;
+    var pole = fokus && !dotyk() ? $('#zd-pole') : null;       // ekran dotykowy: zdjęcie odpowiedzi nie wysuwa klawiatury
     if (pole) pole.focus({ preventScroll: true });
   }
   function htmlOdpPasek() {
@@ -2713,11 +2743,21 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var m = wiadomoscPoId(id);
     if (!mozeReakcje(m) || S.foto) return;
     S.reak = { id: m.id };
+    if (!fokus) zdejmijZaznaczenie();
     rysujReakcje(fokus);
+  }
+  // Ekran dotykowy: przytrzymanie dymka nie może niczego zaznaczać. Sam CSS na dymku nie wystarcza — iPhone zaznacza wtedy
+  // najbliższy zaznaczalny tekst, czyli resztę ekranu. Dlatego: (1) na ekranach dotykowych strona jest niezaznaczalna poza
+  // polami pisania i treścią panelu (modul.css); (2) póki palec trzyma dymek albo pasek reakcji jest otwarty, klasa zd-trzymam
+  // wyłącza zaznaczanie wszędzie; (3) zaznaczenie, które przeglądarka mimo to zaczęła, jest od razu zdejmowane.
+  function trzymanie(tak) { document.documentElement.classList.toggle('zd-trzymam', !!tak); }
+  function zdejmijZaznaczenie() {
+    try { var z = window.getSelection && window.getSelection(); if (z && z.rangeCount && !z.isCollapsed) z.removeAllRanges(); } catch (e) { /* */ }
   }
   function zamknijReakcje(wroc) {
     var el = $('#zd-reak'), tlo = $('#zd-reak-tlo'), bylo = S.reak;
     S.reak = null;
+    trzymanie(false);
     if (el && !el.hidden) { el.hidden = true; ustaw(el, ''); }
     if (tlo) tlo.hidden = true;
     var b = $('#zd-wiad-w .zd-rb[aria-expanded="true"]');
@@ -3834,13 +3874,14 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     }
   });
   // ekran dotykowy: przytrzymanie dymka (około pół sekundy, bez przesuwania palca) otwiera pasek reakcji
-  function puscTrzymanie() { if (trzymam) { clearTimeout(trzymam.t); trzymam = null; } }
+  function puscTrzymanie() { if (trzymam) { clearTimeout(trzymam.t); trzymam = null; } if (!S.reak) trzymanie(false); }
   document.addEventListener('pointerdown', function (e) {
     puscTrzymanie();
     if (e.pointerType === 'mouse' || S.etap !== 'app' || S.reak || S.foto || !e.target || !e.target.closest) return;
     var d = e.target.closest('#zd-wiad-w .zd-dymek[data-wid]');
     if (!d) return;
     var id = Number(d.getAttribute('data-wid'));
+    trzymanie(true);                                                    // od pierwszej chwili: nic na stronie nie jest zaznaczalne
     trzymam = { x: e.clientX, y: e.clientY, t: setTimeout(function () { trzymam = null; trzymalem = true; otworzReakcje(id, false); }, 450) };
   }, { passive: true });
   document.addEventListener('pointermove', function (e) {
@@ -3848,6 +3889,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   }, { passive: true });
   ['pointerup', 'pointercancel'].forEach(function (n) {
     document.addEventListener(n, function () { puscTrzymanie(); if (trzymalem) { trzymalem = false; poTrzymaniu = Date.now(); } }, { passive: true });
+  });
+  document.addEventListener('selectionchange', function () {      // zaznaczenie zaczęte przez przeglądarkę w czasie przytrzymania dymka albo przy otwartym pasku
+    if (trzymam || trzymalem || (S.reak && dotyk())) zdejmijZaznaczenie();
   });
   // palec podniesiony po przytrzymaniu: to „kliknięcie” nie otwiera zdjęcia ani karty i nie zamyka dopiero co otwartego paska
   document.addEventListener('click', function (e) {

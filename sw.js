@@ -1,4 +1,4 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-06 11:53 · dfceeec. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-06 16:43 · 992b8ef. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację. Niczego nie przechowuje — strona zawsze idzie z sieci. */
