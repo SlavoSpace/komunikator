@@ -1,7 +1,8 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-06 23:56 · 78a95ac. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-07 02:57 · cefc6ad. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
+   Baza w odpowiedzi na potwierdzenie podaje liczbę nieprzeczytanych wiadomości osoby (wersja 0.9) — trafia ona na ikonę aplikacji.
    Niczego nie przechowuje — strona zawsze idzie z sieci. */
 var BAZA = 'https://srmiealxhcbjornmnboe.supabase.co';
 var KLUCZ = 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz';
@@ -10,13 +11,28 @@ var KLUCZ = 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 
+// potwierdzenie do bazy; wynik: liczba nieprzeczytanych wiadomości osoby albo null, gdy baza jej nie podała
+// (baza sprzed migracji 011 odpowiada bez treści; brak sieci — powiadomienie i tak pokazane)
 function potwierdz(id, znak, co) {
-  if (!id || !znak) return Promise.resolve();
+  if (!id || !znak) return Promise.resolve(null);
   return fetch(BAZA + '/rest/v1/rpc/zdzislaw_doszlo', {
     method: 'POST', keepalive: true, cache: 'no-store',
     headers: { apikey: KLUCZ, Authorization: 'Bearer ' + KLUCZ, 'Content-Type': 'application/json' },
     body: JSON.stringify({ p_id: id, p_znak: znak, p_co: co })
-  }).then(function () {}, function () { /* brak sieci — powiadomienie i tak pokazane */ });
+  }).then(function (o) {
+    if (!o || !o.ok || o.status === 204) return null;
+    return o.json().then(function (n) { return typeof n === 'number' && isFinite(n) && n >= 0 ? Math.floor(n) : null; }, function () { return null; });
+  }, function () { return null; });
+}
+// liczba nieprzeczytanych na ikonie aplikacji (iPhone i iPad: aplikacja z ekranu początkowego; komputer: aplikacja
+// zainstalowana); null — baza nie podała liczby, ikona zostaje, jak była; 0 — liczba znika z ikony
+function plakietka(n) {
+  var nav = self.navigator;
+  if (n === null || n === undefined || !nav || typeof nav.setAppBadge !== 'function') return Promise.resolve();
+  try {
+    var p = n > 0 ? nav.setAppBadge(n) : (typeof nav.clearAppBadge === 'function' ? nav.clearAppBadge() : nav.setAppBadge(0));
+    return Promise.resolve(p).then(function () {}, function () { /* system nie pozwolił — powiadomienie i tak pokazane */ });
+  } catch (x) { return Promise.resolve(); }
 }
 function okna() { return self.clients.matchAll({ type: 'window', includeUncontrolled: true }); }
 function powiedzOknom(wiadomosc) {
@@ -28,7 +44,7 @@ function zRozmowy(d) {
   var r = String((d && d.r) || ''), m = /^([a-z]+):([0-9]{1,15})$/.exec(r);
   return m ? { rodzaj: m[1], rozmowa: Number(m[2]) } : { rodzaj: r, rozmowa: 0 };
 }
-// powiadomienie przyszło: pokaż je, potem potwierdź w bazie i daj znać otwartej aplikacji
+// powiadomienie przyszło: pokaż je, potem potwierdź w bazie, postaw liczbę na ikonie aplikacji i daj znać otwartej aplikacji
 function naPush(e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { b: e.data ? e.data.text() : '' }; }
@@ -40,6 +56,7 @@ function naPush(e) {
   else if (d.id) opcje.tag = 'zdz-' + d.id;
   e.waitUntil(self.registration.showNotification(d.t || 'ZDZISŁAW', opcje)
     .then(function () { return potwierdz(d.id, d.z, 'pokazano'); })
+    .then(plakietka)
     .then(function () { return powiedzOknom({ typ: 'powiadomienie', id: d.id, rozmowa: z.rozmowa }); }));
 }
 // stuknięcie w powiadomienie: zapisz „otwarto” i pokaż aplikację (otwarte okno na wierzch albo nowe); powiadomienie

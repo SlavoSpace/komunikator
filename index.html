@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-06 23:56 · 78a95ac">
+<meta name="zdzislaw-wersja" content="2026-12-07 02:57 · cefc6ad">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -1755,6 +1755,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return !!s && typeof s.rozmowa === 'number' && !s.ukryta && !!s.aktywne && !!s.widac && (s.teraz - s.ruch) <= 120000;
   }
 
+  /* ── wersja 0.9: liczba na ikonie aplikacji ── */
+  // liczba nieprzeczytanych wiadomości do postawienia na ikonie aplikacji: całkowita, nieujemna (0 = zdjąć liczbę z ikony)
+  function liczbaIkony(n) { n = Math.floor(Number(n)); return n > 0 && isFinite(n) ? n : 0; }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1769,7 +1773,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     wzmOsoby: wzmOsoby, wzmFraza: wzmFraza, wzmPodpowiedzi: wzmPodpowiedzi, wzmZTekstu: wzmZTekstu, wzmKawalki: wzmKawalki, wzmDlaMnie: wzmDlaMnie,
     osobBiernik: osobBiernik, WZM_WSZYSCY: WZM_WSZYSCY,
     przydomekBlad: przydomekBlad, napisRoli: napisRoli, dzienMiesiaca: dzienMiesiaca, przydomekStan: przydomekStan,
-    znakIkony: znakIkony, rozmowaZAdresu: rozmowaZAdresu, patrzy: patrzy };
+    znakIkony: znakIkony, rozmowaZAdresu: rozmowaZAdresu, patrzy: patrzy, liczbaIkony: liczbaIkony };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2041,9 +2045,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.8 (sprawa S40, 6.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.9 (sprawa S40, 7.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
+   liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
    rozmowa „ZDZISŁAW” z kartą klienta
    po numerze telefonu i zamówieniem po kodzie, powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
@@ -2194,6 +2199,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     szkielet = false;
     document.title = 'ZDZISŁAW';
     ikonaKarty(0);
+    plakietka(0, true);                                  // po wylogowaniu ikona aplikacji nie pokazuje cudzej liczby
   }
   async function wyloguj() {
     zatrzymajCykl();
@@ -2286,6 +2292,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.etap === 'app') {
+      pilnujPlakietki();                                 // w tle liczbę na ikonie mógł postawić program w tle — strona stawia swoją od nowa
       odczytajPush().then(render); planuj(400); planujNowe(200);
       if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);     // wiadomości, które przyszły do otwartej rozmowy, gdy karta była w tle
     }
@@ -3571,6 +3578,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       if (t === 'rozmowa' && S.etap !== 'app') { doOtwarcia = Number(e.data.rozmowa) || 0; return; }
       if (S.etap !== 'app') return;
       if (t === 'rozmowa') { otworzZPowiadomienia(e.data.rozmowa); return; }
+      if (t === 'powiadomienie' || t === 'otwarto') pilnujPlakietki();     // program w tle właśnie postawił liczbę na ikonie aplikacji
       if (t === 'powiadomienie') planujNowe(0);          // karta w tle nie czeka na swój zegar: licznik, tytuł i ikona od razu
       if (t === 'powiadomienie' || t === 'otwarto') wczytaj().then(function () { if (S.etap === 'app') render(); });
       else if (t === 'subskrypcja') odczytajPush().then(function () { if (S.sub) return zapiszUrzadzenie(S.sub); }).then(wczytaj).then(function () { render(); }, function () {});
@@ -4150,11 +4158,29 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var n = nieprzeczytane();
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
     ikonaKarty(n);
+    plakietka(n);
     obecnosc();
     rysujReakcje();
     dociagnijZdjecia();
     dociagnijGify();
     dociagnijZamowienia();
+  }
+  /* ───────────── liczba na ikonie aplikacji (wersja 0.9) ─────────────
+     iPhone i iPad (aplikacja dodana do ekranu początkowego, z włączonymi powiadomieniami) oraz aplikacja zainstalowana na
+     komputerze pokazują na swojej ikonie liczbę nieprzeczytanych wiadomości — tę samą, co tytuł karty. Otwarta aplikacja
+     stawia ją przy każdej zmianie i zdejmuje, gdy wszystko przeczytane; przy zamkniętej robi to program w tle po każdym
+     powiadomieniu (liczbę podaje mu baza). Gdzie przeglądarka tego nie umie (karta Safari, Android), nic się nie dzieje. */
+  var plakietkaN = -1, plakietkaPilnuj = 0;
+  // przez kilka sekund każde rysowanie stawia liczbę od nowa, także tę samą: w tle mógł ją zmienić program w tle
+  function pilnujPlakietki() { plakietkaPilnuj = Date.now() + 6000; }
+  function plakietka(n, wymus) {
+    n = R.liczbaIkony(n);
+    if (n === plakietkaN && !wymus && Date.now() > plakietkaPilnuj) return;
+    plakietkaN = n;
+    try {
+      var p = n > 0 ? (navigator.setAppBadge ? navigator.setAppBadge(n) : null) : (navigator.clearAppBadge ? navigator.clearAppBadge() : null);
+      if (p && p.catch) p.catch(function () { /* system nie pozwolił — zostaje licznik w aplikacji */ });
+    } catch (e) { /* jw. */ }
   }
   /* ───────────── ikona karty z kropką (wersja 0.8) ─────────────
      Nieprzeczytane wiadomości widać na ikonie karty przeglądarki: czerwona kropka z liczbą (1–9, potem „9+”) w prawym górnym
