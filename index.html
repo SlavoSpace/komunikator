@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-07 02:57 · cefc6ad">
+<meta name="zdzislaw-wersja" content="2026-12-08 13:34 · 7f06e36">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9c9f9f28"><link rel="icon" type="image/png" href="favicon.png?v=d8469964">
@@ -31,8 +31,8 @@
    wspólnych liniach: górny (pole 44), środkowy (przewijany), dolny (pole 52). Promienie: kafel 18, pola i wiersze 12,
    przyciski i pole pisania 16, dymki 16 z jednym rogiem 5. Pola dotykowe co najmniej 44 px.
    Szerokość okna: od 1100 px trzy kafle; 720–1099 px dwa (lista + rozmowa albo rozmowa + kącik); niżej jeden. */
-html.zd{--tlo:#0B0F0D;--pow:#121915;--pow2:#1E2923;--ramka:#24302A;--tekst:#EEF4F0;--tekst2:#9DAEA4;--akcent:#9FE3B4;--naAkcencie:#0B1F14;--akcentRamka:#4E7361;--moj:#3F7C66;--naMoim:#FFFFFF;--bursztyn:#E2A54E;--zle:#FF9C92;--zleTlo:#2A1513;--zleRamka:#5A2A25;--fokus:#9FE3B4;color-scheme:dark}
-html.zd.zd-jasny{--tlo:#EEF2EF;--pow:#FFFFFF;--pow2:#EEF2EF;--ramka:#D3DDD6;--tekst:#0F1713;--tekst2:#526158;--akcent:#2F6A55;--naAkcencie:#FFFFFF;--akcentRamka:#8FB3A4;--moj:#2F6A55;--naMoim:#FFFFFF;--bursztyn:#8A5200;--zle:#A3231B;--zleTlo:#FBE9E6;--zleRamka:#E9A49B;--fokus:#2F6A55;color-scheme:light}
+html.zd{--tlo:#0B0F0D;--pow:#121915;--pow2:#1E2923;--ramka:#24302A;--tekst:#EEF4F0;--tekst2:#9DAEA4;--akcent:#9FE3B4;--naAkcencie:#0B1F14;--akcentRamka:#4E7361;--moj:#3F7C66;--naMoim:#FFFFFF;--bursztyn:#E2A54E;--zle:#FF9C92;--zleTlo:#2A1513;--zleRamka:#5A2A25;--topRamka:#FCD34D;--topTlo:#2A2213;--topTekst:#FFD27A;--fokus:#9FE3B4;color-scheme:dark}
+html.zd.zd-jasny{--tlo:#EEF2EF;--pow:#FFFFFF;--pow2:#EEF2EF;--ramka:#D3DDD6;--tekst:#0F1713;--tekst2:#526158;--akcent:#2F6A55;--naAkcencie:#FFFFFF;--akcentRamka:#8FB3A4;--moj:#2F6A55;--naMoim:#FFFFFF;--bursztyn:#8A5200;--zle:#A3231B;--zleTlo:#FBE9E6;--zleRamka:#E9A49B;--topRamka:#A16207;--topTlo:#FFF4DE;--topTekst:#7A4700;--fokus:#2F6A55;color-scheme:light}
 html.zd{--mono:"IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Roboto Mono",monospace;background:var(--tlo)}
 html.zd body{margin:0;min-height:100vh;min-height:100dvh;background:var(--tlo);color:var(--tekst);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:22px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* ikona na ekranie iPhone'a: pasek stanu ma zawsze białe napisy — w jasnym motywie dostaje ciemne tło */
@@ -138,6 +138,10 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-sk{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:20px;font-variant-numeric:tabular-nums}
 .zd .zd-sk strong{font-size:15px;line-height:22px;font-weight:600}
 .zd .zd-sk-r{color:var(--tekst2);font-size:13px;margin-top:-6px}
+/* rodzaj numeru i znaczek Top 100 w jednej linii (dymek ZDZISŁAWA); znaczek w dymku ma wymiary znaczków karty zamówienia */
+.zd .zd-sk-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:-2px}
+.zd .zd-sk-l .zd-sk-r{margin-top:0}
+.zd .zd-sk-l .zd-znaczek{font-family:inherit;height:22px;padding:0 8px;font-size:12px}
 .zd .zd-sk-et{margin-top:6px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tekst2)}
 .zd .zd-sk-z{display:flex;justify-content:space-between;gap:12px}
 .zd .zd-sk-z span:last-child{flex:0 0 auto}
@@ -229,6 +233,8 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-znaczek.zd-ok{color:var(--akcent);border-color:var(--akcentRamka)}
 .zd .zd-znaczek.zd-czeka{color:var(--bursztyn);border-color:color-mix(in srgb,var(--bursztyn) 45%,transparent)}
 .zd .zd-znaczek.zd-zle{color:var(--zle);border-color:var(--zleRamka)}
+/* znaczek Top 100 w karcie klienta (wersja 0.9.1): złoty brzeg, ciepłe tło i tekst — barwy jak w klient.dysza.app (.znak.top) */
+.zd .zd-znaczek.zd-top{color:var(--topTekst);background:var(--topTlo);border-color:var(--topRamka)}
 .zd .zd-kroki{list-style:none;margin:0;padding:0;counter-reset:krok;display:flex;flex-direction:column;gap:10px}
 .zd .zd-kroki li{counter-increment:krok;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;line-height:26px}
 .zd .zd-kroki li::before{content:counter(krok);width:26px;height:26px;border-radius:50%;border:1px solid var(--ramka);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;color:var(--akcent)}
@@ -1014,7 +1020,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 </script>
 <script>
 /* karta.js — karta klienta z surowych danych (klient.dysza.app; ten sam plik bierze komunikator ZDZISŁAW).
-   Wejście: { numer, zamowienia: [...], rezerwacje: [...] } — z funkcji bazy klient_karta albo z danych pokazu.
+   Wejście: { numer, zamowienia: [...], rezerwacje: [...], top? } — z funkcji bazy klient_karta albo z danych pokazu.
    zloz() liczy kartę: liczby, adresy (od najczęstszego), ulubione (3), zamówienia od najnowszego, rezerwacje.
    skrot() daje kilka linijek do odpowiedzi w komunikatorze. Wymaga numer.js (KlientNumer). */
 (function (glob) {
@@ -1083,7 +1089,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
         });
         return c;
       }),
-      rezerwacje: (k.rezerwacje || []).slice()
+      rezerwacje: (k.rezerwacje || []).slice(),
+      top: k.top || null                                  // Top 100: { miejsce, zamowien, od } albo null
     };
   }
 
@@ -1117,6 +1124,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return {
       numer: k.numer,
       od: daty[0] || null,
+      top: k.top,
       liczby: {
         zamowien: ok.length, anulowanych: zam.length - ok.length,
         dostaw: ok.filter(function (z) { return z.sposob === 'dostawa'; }).length,
@@ -1135,6 +1143,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var D = dzien || dzis();
     if (!karta) return [];
     var L = karta.liczby, w = ['Karta klienta · ' + N.nrPelny(karta.numer)];
+    if (karta.top) w.push('Top 100 · miejsce ' + karta.top.miejsce);
     if (L.zamowien) {
       w.push(L.zamowien + ' ' + lm(L.zamowien, 'zamówienie', 'zamówienia', 'zamówień') + (karta.od ? ' od ' + dataTxt(karta.od) : '')
         + ' · razem ' + zl(L.razem) + ' · średnio ' + zl(L.srednio)
@@ -2045,7 +2054,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.9 (sprawa S40, 7.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.9.1 (sprawa S40, 8.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -2053,7 +2062,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    po numerze telefonu i zamówieniem po kodzie, powiadomienia na urządzeniu (z wersji 0 — „rury”).
    Logowanie: wspólne okno dysza-wejscie + funkcja „dysza-logowanie”. Dane tylko przez funkcje bazy zdzislaw_* (same sprawdzają
    dostęp). Karta klienta: funkcje modułu Klient (klient_ja, klient_karta) i wspólny kod zewn/numer.js + zewn/karta.js;
-   karta jest tylko na ekranie — nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
+   karta jest tylko na ekranie — nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki. Wersja 0.9.1: znaczek
+   „Top 100 · miejsce N” przy karcie numeru z rankingu modułu Klient (pole „top” z klient_karta) — w dymku ZDZISŁAWA i w kaflu.
    Układ: nagłówek (motyw · znak · wylogowanie) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -3319,13 +3329,17 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   /* ───────────── ZDZISŁAW: rozmowa tylko na ekranie + karta klienta ───────────── */
   var nrZdz = 0;
   function zdzDodaj(p) { p.lid = ++nrZdz; p.czas = R.czasKrotki(new Date().toISOString()); S.zdz.push(p); return p; }
+  // co baza klientów zna — do odpowiedzi „Nie znam numeru” (daty z klient_stan). Po wgraniu archiwum zamówień baza zna też
+  // Restaurację i starszą historię — klient_stan podaje wtedy pole „archiwum”. Słowa jak na stronie modułu Klient, krócej.
   async function zakresBazy() {
     if (S.zakres) return S.zakres;
     try {
       var s = await baza.rpc('klient_stan', {}), z = s.zamowienia || {}, r = s.rezerwacje || {};
-      S.zakres = 'Baza zna zamówienia Fabryki' + (z.od ? ' od ' + K.dataTxt(z.od) : '') + ' i rezerwacje stolików' + (r.od ? ' od ' + K.dataTxt(r.od) : '')
-        + '. Restauracja i starsza historia — po eksporcie z BLESU.';
-    } catch (e) { return 'Baza zna zamówienia Fabryki i rezerwacje stolików. Restauracja i starsza historia — po eksporcie z BLESU.'; }
+      var od = z.od ? ' od ' + K.dataTxt(z.od) : '', rez = ' i rezerwacje stolików' + (r.od ? ' od ' + K.dataTxt(r.od) : '');
+      S.zakres = s.archiwum
+        ? 'Baza zna zamówienia Fabryki i Restauracji' + od + ' (numery, które zamawiały w ostatnich 3 latach)' + rez + '. Nowe zamówienia Restauracji dojdą z kolejnym archiwum.'
+        : 'Baza zna zamówienia Fabryki' + od + rez + '. Restauracja i starsza historia — po wgraniu archiwum zamówień.';
+    } catch (e) { return ''; }
     return S.zakres;
   }
   async function pobierzKarte(numer) {
@@ -3770,9 +3784,18 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return '<div class="zd-gr" data-test="' + (test || 'od-zdzislawa') + '"><div class="zd-linia"><span class="zd-kto">ZDZISŁAW</span></div><div class="zd-rz">' + znakZdz(true) +
       '<div class="zd-dymek' + (klasa ? ' ' + klasa : '') + '">' + wnetrze + '</div></div></div>';
   }
+  // znaczek Top 100 (moduł Klient, migracja klient_005): miejsce szukanego numeru wśród 100 klientów z największą liczbą
+  // zamówień. Jest częścią karty — widzi go tylko pytający, na ekranie; numer spoza Top 100 nie dostaje nic.
+  function topTekst(k) { return k.top ? 'Top 100 · miejsce ' + k.top.miejsce : ''; }
+  function znaczekTop(k) {
+    return k.top ? '<span class="zd-znaczek zd-top" title="Miejsce wśród 100 klientów z największą liczbą zamówień w całej historii bazy" data-test="znaczek-top">' + esc(topTekst(k)) + '</span>' : '';
+  }
   function htmlSkrotKarty(p) {
-    var k = p.karta, l = K.skrot(k), h = '<div class="zd-sk" data-test="skrot-karty"><strong>' + esc(l[0] || '') + '</strong><span class="zd-sk-r">' + esc(N.nrRodzaj(k.numer)) + '</span>';
-    l.slice(1).forEach(function (t) { h += '<span>' + esc(t) + '</span>'; });
+    var k = p.karta, l = K.skrot(k), top = znaczekTop(k), rodzaj = '<span class="zd-sk-r">' + esc(N.nrRodzaj(k.numer)) + '</span>', reszta = l.slice(1);
+    var h = '<div class="zd-sk" data-test="skrot-karty"><strong>' + esc(l[0] || '') + '</strong>' + (top ? '<span class="zd-sk-l">' + rodzaj + top + '</span>' : rodzaj);
+    // druga linijka skrótu karty („Top 100 · miejsce N”, wersja tekstowa) stoi tu jako znaczek obok rodzaju numeru — tekstem jej nie powtarzam
+    if (top && reszta[0] === topTekst(k)) reszta.shift();
+    reszta.forEach(function (t) { h += '<span>' + esc(t) + '</span>'; });
     var D = K.dzis(), rez = k.rezerwacje, najbl = rez.filter(function (r) { return r.dzien >= D && r.status === 'przyjęta'; }).pop();
     if (rez.length && !najbl) h += '<span>' + esc('Rezerwacje stolików: ' + rez.length + ' · ostatnia ' + K.dataTxt(rez[0].dzien) + ' (' + rez[0].status + ')') + '</span>';
     var z = k.zamowienia.slice(0, 3);
@@ -3934,6 +3957,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (st.stan === 'nieznany') return '<div class="kk" data-test="kk" data-stan="nieznany"><p class="kk-nr">' + esc(N.nrTxt(st.numer)) + '</p><p class="zd-tekst"><strong>Nie znam tego numeru.</strong> ' + esc(st.zakres || '') + '</p></div>';
     var k = st.k, L = k.liczby, D = K.dzis(), h = '<div class="kk" data-test="kk" data-stan="ok">';
     var znaki = ['<span class="zd-znaczek">' + esc(N.nrRodzaj(k.numer)) + '</span>'];
+    if (k.top) znaki.push(znaczekTop(k));
     if (L.anulowanych) znaki.push('<span class="zd-znaczek zd-czeka">' + L.anulowanych + ' ' + K.lm(L.anulowanych, 'anulowane', 'anulowane', 'anulowanych') + '</span>');
     if (!L.zamowien && k.rezerwacje.length) znaki.push('<span class="zd-znaczek">tylko rezerwacje</span>');
     h += '<div class="kk-gl"><p class="kk-nr" data-test="kk-numer">' + esc(N.nrTxt(k.numer)) + '</p>' + (k.od ? '<p class="kk-od">klient od ' + esc(K.dataSl(k.od)) + '</p>' : '') + '<div class="kk-znaki">' + znaki.join('') + '</div></div>';

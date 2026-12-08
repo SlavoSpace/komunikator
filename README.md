@@ -29,7 +29,8 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   z każdym powiadomieniem i przy otwartej aplikacji; znika, gdy wszystko przeczytane. Gdy jej nie widać na iPhonie albo
   iPadzie: Ustawienia → Powiadomienia → ZDZISŁAW → „Plakietki”.
 - **ZDZISŁAW** — osoba z dostępem do kart klientów wpisuje numer telefonu i dostaje kartę klienta z modułu Klient.
-  Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki.
+  Kartę widzi tylko pytający; nie trafia do rozmów, do powiadomień ani do pamięci przeglądarki. Numer z setki klientów
+  z największą liczbą zamówień ma w karcie znaczek „Top 100 · miejsce N”.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
 - **Powiadomienia** — każdy włącza je raz na swoim urządzeniu: „Włącz powiadomienia”, potem „Wyślij próbne
   powiadomienie” (urządzenie pokazuje je i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło).
@@ -42,4 +43,4 @@ Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji ba
 które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 
-Wersja 2026-12-07 02:57 · cefc6ad
+Wersja 2026-12-08 13:34 · 7f06e36
