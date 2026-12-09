@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "space.slavo.zdzislaw",
+      "sha256_cert_fingerprints": [
+        "3E:10:25:70:7D:79:7C:BE:AF:A6:71:C5:48:F3:3D:A5:92:CF:DA:35:88:57:54:BA:90:75:A7:62:73:0D:AC:22"
+      ]
+    }
+  }
+]
