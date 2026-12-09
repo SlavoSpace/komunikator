@@ -1,8 +1,9 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-08 13:34 · 7f06e36. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-08 20:29 · 797162c. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
    Baza w odpowiedzi na potwierdzenie podaje liczbę nieprzeczytanych wiadomości osoby (wersja 0.9) — trafia ona na ikonę aplikacji.
+   Powiadomienie o decyzji w sprawie wniosku o zmianę płatności (wersja 0.10) otwiera rozmowę ze ZDZISŁAWEM.
    Niczego nie przechowuje — strona zawsze idzie z sieci. */
 var BAZA = 'https://srmiealxhcbjornmnboe.supabase.co';
 var KLUCZ = 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz';
@@ -39,7 +40,8 @@ function powiedzOknom(wiadomosc) {
   return okna().then(function (lista) { lista.forEach(function (o) { o.postMessage(wiadomosc); }); }, function () {});
 }
 
-// pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”); próbne: „proba”
+// pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”); próbne: „proba”;
+// decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM)
 function zRozmowy(d) {
   var r = String((d && d.r) || ''), m = /^([a-z]+):([0-9]{1,15})$/.exec(r);
   return m ? { rodzaj: m[1], rozmowa: Number(m[2]) } : { rodzaj: r, rozmowa: 0 };
@@ -49,7 +51,7 @@ function naPush(e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { b: e.data ? e.data.text() : '' }; }
   var z = zRozmowy(d);
-  var opcje = { body: d.b || '', icon: 'ikona-192.png?v=6aeb8c05', badge: 'znaczek-96.png?v=b1e8c794', lang: 'pl', data: { id: d.id, z: d.z, u: d.u || './', r: z.rozmowa } };
+  var opcje = { body: d.b || '', icon: 'ikona-192.png?v=cf73da56', badge: 'znaczek-96.png?v=fde1703e', lang: 'pl', data: { id: d.id, z: d.z, u: d.u || './', r: z.rozmowa, k: z.rodzaj } };
   // z jednej rozmowy na ekranie zostaje jedno powiadomienie o wiadomościach i jedno o oznaczeniu: nowe zastępuje stare
   // i znów daje znać; pozostałe (próbne): ponowiona wysyłka zastępuje to samo powiadomienie
   if (z.rozmowa) { opcje.tag = (z.rodzaj === 'wzmianka' ? 'zdz-w' : 'zdz-r') + z.rozmowa; opcje.renotify = true; }
@@ -60,9 +62,10 @@ function naPush(e) {
     .then(function () { return powiedzOknom({ typ: 'powiadomienie', id: d.id, rozmowa: z.rozmowa }); }));
 }
 // stuknięcie w powiadomienie: zapisz „otwarto” i pokaż aplikację (otwarte okno na wierzch albo nowe); powiadomienie
-// z rozmowy prowadzi prosto do niej — otwarte okno dostaje jej numer, nowe otwiera się z adresem „?r=numer”
+// z rozmowy prowadzi prosto do niej — otwarte okno dostaje jej numer, nowe otwiera się z adresem „?r=numer”; powiadomienie
+// o decyzji w sprawie wniosku prowadzi do rozmowy ze ZDZISŁAWEM (otwarte okno dostaje wiadomość, nowe — adres „?z=1”)
 function naKlik(e) {
-  var d = e.notification.data || {}, r = Number(d.r) || 0;
+  var d = e.notification.data || {}, r = Number(d.r) || 0, zdz = !r && d.k === 'wniosek';
   e.notification.close();
   e.waitUntil(Promise.all([
     potwierdz(d.id, d.z, 'otwarto').then(function () { return powiedzOknom({ typ: 'otwarto', id: d.id }); }),
@@ -71,8 +74,9 @@ function naKlik(e) {
       for (var i = 0; i < lista.length; i++) {
         if ('focus' in lista[i] && (!okno || (lista[i].visibilityState === 'visible' && okno.visibilityState !== 'visible'))) okno = lista[i];
       }
-      if (!okno) return self.clients.openWindow(r ? './?r=' + r : (d.u || './'));
+      if (!okno) return self.clients.openWindow(r ? './?r=' + r : zdz ? './?z=1' : (d.u || './'));
       if (r) okno.postMessage({ typ: 'rozmowa', rozmowa: r });
+      else if (zdz) okno.postMessage({ typ: 'zdzislaw' });
       return okno.focus();
     }).then(function () {}, function () { /* system nie pozwolił przenieść okna na wierzch */ })
   ]));
