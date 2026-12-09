@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-09 18:03 · 840be29">
+<meta name="zdzislaw-wersja" content="2026-12-09 21:30 · d8984a3">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1534,6 +1534,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var m = /^\s*(?:(?:kod|zam[oó]wienie|zam\.?|id|nr)\s*:?\s*)?#?\s*([A-Za-z0-9]{4})(?:\s*[-–—]\s*|\s+)([A-Za-z0-9]{4})\s*$/i.exec(String(tekst || ''));
     return m && kodKlucz(m[1] + m[2]) ? m[1] + '-' + m[2] : null;
   }
+  /** Zamówienie na żądanie (wersja 0.11): odstęp w ms przed n-tym dopytaniem o kod, którego szuka w DYSZY funkcja
+      „zdzislaw-zamowienie” (n = 1 — pierwsze dopytanie po odpowiedzi „szukam”). Razem 77 s; 0 — koniec szybkiego dopytywania. */
+  var ZAM_SZUKAM = [1500, 2500, 4000, 7000, 12000, 20000, 30000];
+  function zamKiedy(n) { return ZAM_SZUKAM[n - 1] || 0; }
   /** kwota w groszach → „1 234,50 zł” (twarde spacje, jak w karcie klienta) */
   function zl(g) {
     var v = Math.round(Math.abs(g || 0)), c = Math.floor(v / 100), r = String(v % 100);
@@ -1983,7 +1987,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     czasKrotki: czasKrotki, czasListy: czasListy, dzienNaglowek: dzienNaglowek, podzielWiadomosci: podzielWiadomosci,
     podgladListy: podgladListy, licznik: licznik, ileOsob: ileOsob, opisOsoby: opisOsoby, opisGrupy: opisGrupy,
     ulozListe: ulozListe, znakWiadomosci: znakWiadomosci, komunikatKarty: komunikatKarty,
-    wymiary: wymiary, wDymku: wDymku, sciezkiZdjecia: sciezkiZdjecia, kodKlucz: kodKlucz, kodyZTekstu: kodyZTekstu, kodCalosc: kodCalosc,
+    wymiary: wymiary, wDymku: wDymku, sciezkiZdjecia: sciezkiZdjecia, kodKlucz: kodKlucz, kodyZTekstu: kodyZTekstu, kodCalosc: kodCalosc, zamKiedy: zamKiedy,
     zl: zl, dzienZamowienia: dzienZamowienia, nazwaPozycji: nazwaPozycji, opisZamowienia: opisZamowienia,
     REAKCJE: REAKCJE, reakcja: reakcja, wylicz: wylicz, imionaReakcji: imionaReakcji, opisReakcji: opisReakcji,
     mojaReakcja: mojaReakcja, poReakcji: poReakcji,
@@ -2077,10 +2081,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       return j;
     }
     /** szturchnięcie funkcji „zdzislaw-push” (bez czekania i bez odczytu odpowiedzi): {} — wyślij, co czeka w kolejce;
-        { akcja: 'klucz' } — przygotuj klucz aplikacji do powiadomień. Gdy się nie uda, kolejkę i tak bierze co minutę pg_cron. */
-    function szturchnij(tresc) {
+        { akcja: 'klucz' } — przygotuj klucz aplikacji do powiadomień. Gdy się nie uda, kolejkę i tak bierze co minutę pg_cron.
+        nazwa 'zdzislaw-zamowienie' (wersja 0.11) — zapytaj DYSZĘ o zamówienia, które czekają na sprawdzenie (ta sama zasada). */
+    function szturchnij(tresc, nazwa) {
       try {
-        fetch(url + '/functions/v1/zdzislaw-push', { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
+        fetch(url + '/functions/v1/' + (nazwa === 'zdzislaw-zamowienie' ? nazwa : 'zdzislaw-push'), { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
           headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(tresc || {}) }).catch(function () { /* wyśle cron */ });
       } catch (e) { /* wyśle cron */ }
     }
@@ -2266,7 +2271,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.10 (sprawa S40, 8.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.11 (sprawa S40, 9.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -2279,6 +2284,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    Wersja 0.10: zmiana płatności dowozu przez wniosek — dyspozytor pisze u ZDZISŁAWA „Zmiana” i kod zamówienia, wypełnia
    formularz (Gotówka, Karta, BLIK; najwyżej dwa sposoby), wniosek idzie jako wiadomość do grupy wniosków, a osoba, która
    prowadzi Rejestr Fabryki, zatwierdza go albo odrzuca; zatwierdzenie zapisuje płatność we wpisie Rejestru (baza, migracja 012).
+   Wersja 0.11: zamówienie na żądanie — kod, którego baza nie zna (zamówienie przyjęte przed chwilą albo na kolejny dzień),
+   sprawdza w DYSZY funkcja „zdzislaw-zamowienie” (baza, migracja 013); karta przychodzi po kilku sekundach.
    Układ: nagłówek (motyw · znak · wylogowanie) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -2297,7 +2304,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
-    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, reak: null,
+    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
     przyd: null,                                         // karta przydomka w użyciu: { kto: 'ja' | id osoby, formularz, tekst, praca, blad, pewny }
@@ -2474,7 +2481,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
-    S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true;
+    S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true; S.zamSzukaj = true; clearTimeout(zamCzas);
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; Gify.wyczysc();
     S.wn = pustyWn(); zalegaRozmowa = '';
     szkielet = false;
@@ -3613,40 +3620,67 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     });
     return w;
   }
-  // o które kody trzeba zapytać: nowe; znane — po 2 minutach (stan zamówienia się zmienia); nieznane — po 1, 4 i 9 minutach
+  /* Zamówienie na żądanie (wersja 0.11, migracja 013): kodu, którego baza nie zna, szuka w DYSZY funkcja „zdzislaw-zamowienie”.
+     Baza odpowiada wtedy „szukam” — strona szturcha funkcję i dopytuje szybko (R.zamKiedy: po 1,5 s, potem coraz rzadziej,
+     razem ponad minutę). Baza bez migracji 013 (S.zamSzukaj = false): jak dotąd, samo zdzislaw_zamowienia. */
+  var ZAM_SZUKAM = Array.isArray(KONF.zamSzukam) ? KONF.zamSzukam : null;      // tylko testy: krótsze odstępy dopytywania
+  function zamKiedy(n) { return ZAM_SZUKAM ? ZAM_SZUKAM[n - 1] || 0 : R.zamKiedy(n); }
+  function brakFunkcji(e) { return !!e && (e.status === 404 || e.kod === 'PGRST202' || e.kod === '42883'); }
+  // o które kody trzeba zapytać: nowe; znane — po 2 minutach (stan zamówienia się zmienia); szukane w DYSZY — według zamKiedy;
+  // nieznane — po 1, 4 i 9 minutach. zapis: kod tak, jak wpisany w najnowszej wiadomości (DYSZA rozróżnia wielkość liter);
+  // kiedy: chwila najbliższego dopytania o kod szukany w DYSZY (0 — żaden nie czeka)
   function potrzebneKody() {
-    var w = S.wiad[S.wybrana], teraz = Date.now(), lista = [];
-    if (typeof S.wybrana !== 'number' || !w || !S.zamOk || document.hidden) return lista;
+    var w = S.wiad[S.wybrana], teraz = Date.now(), p = { lista: [], zapis: {}, kiedy: 0 };
+    if (typeof S.wybrana !== 'number' || !w || !S.zamOk || document.hidden) return p;
     w.lista.slice(-150).forEach(function (m) {
       if (m.wniosek) return;                                          // wniosek o zmianę płatności ma własną kartę
-      kodyWiadomosci(m).forEach(function (kl) {
-        var c = S.zam[kl];
-        if (lista.length >= 20 || lista.indexOf(kl) >= 0) return;
-        if (!c || (c.z ? teraz - c.kiedy > 120000 : c.proby < 4 && teraz - c.kiedy > 60000 * c.proby * c.proby)) lista.push(kl);
+      R.kodyZTekstu(m.tresc).forEach(function (zapis) {
+        var kl = R.kodKlucz(zapis), c = S.zam[kl];
+        if (!kl) return;
+        p.zapis[kl] = zapis;
+        if (c && !c.z && c.szuk) {
+          var termin = c.kiedy + zamKiedy(c.szuk);
+          if (teraz < termin) { if (!p.kiedy || termin < p.kiedy) p.kiedy = termin; return; }
+        }
+        if (p.lista.length >= 20 || p.lista.indexOf(kl) >= 0) return;
+        if (!c || (c.z ? teraz - c.kiedy > 120000 : c.szuk || (c.proby < 4 && teraz - c.kiedy > 60000 * c.proby * c.proby))) p.lista.push(kl);
       });
     });
-    return lista;
+    return p;
   }
-  var zamPraca = false;
+  var zamPraca = false, zamCzas = null;
+  function planujZam(kiedy) {
+    clearTimeout(zamCzas);
+    if (kiedy) zamCzas = setTimeout(dociagnijZamowienia, Math.max(40, kiedy - Date.now() + 15));
+  }
   async function dociagnijZamowienia() {
     if (zamPraca || S.etap !== 'app') return;
-    var lista = potrzebneKody();
-    if (!lista.length) return;
+    var p = potrzebneKody(), lista = p.lista;
+    if (!lista.length) { planujZam(p.kiedy); return; }
     zamPraca = true;
-    var teraz = Date.now(), zmiana = false;
+    var teraz = Date.now(), zmiana = false, szturchnac = false;
     try {
-      var odp = await baza.rpc('zdzislaw_zamowienia', { p_kody: lista }), jest = {};
-      (odp || []).forEach(function (z) { jest[z.klucz] = z; });
+      var odp = null, jest = {}, szukam = {};
+      if (S.zamSzukaj) {
+        try { odp = await baza.rpc('zdzislaw_zamowienia_szukaj', { p_kody: lista.map(function (kl) { return p.zapis[kl] || kl; }) }); }
+        catch (e) { if (!brakFunkcji(e)) throw e; S.zamSzukaj = false; }           // baza bez migracji 013
+      }
+      if (!odp) odp = { zamowienia: await baza.rpc('zdzislaw_zamowienia', { p_kody: lista }) };
+      (odp.zamowienia || []).forEach(function (z) { jest[z.klucz] = z; });
+      (odp.szukam || []).forEach(function (kl) { szukam[kl] = true; });
       lista.forEach(function (kl) {
-        var c = S.zam[kl], z = jest[kl] || null;
+        var c = S.zam[kl], z = jest[kl] || null, proby = (c && !c.z && c.proby) || 0, n = ((c && !c.z && c.szuk) || 0) + 1;
         if (z ? !c || !c.z || JSON.stringify(c.z) !== JSON.stringify(z) : c && c.z) zmiana = true;
-        S.zam[kl] = z ? { z: z, kiedy: teraz, proby: 0 } : { z: null, kiedy: teraz, proby: ((c && !c.z && c.proby) || 0) + 1 };
+        if (z) S.zam[kl] = { z: z, kiedy: teraz, proby: 0, szuk: 0 };
+        else if (szukam[kl] && zamKiedy(n)) { S.zam[kl] = { z: null, kiedy: teraz, proby: proby, szuk: n }; if (n === 1) szturchnac = true; }
+        else S.zam[kl] = { z: null, kiedy: teraz, proby: proby + 1, szuk: 0 };     // nieznany, „brak”, limit albo koniec szybkiego dopytywania
       });
+      if (szturchnac) baza.szturchnij({}, 'zdzislaw-zamowienie');
     } catch (e) {
       zamPraca = false;
       if (koniecSesji(e)) return;
-      if (e && (e.status === 404 || e.kod === 'PGRST202' || e.kod === '42883')) S.zamOk = false;       // baza bez tej funkcji: nie pytam dalej
-      else lista.forEach(function (kl) { var c = S.zam[kl]; if (c) c.kiedy = teraz; else S.zam[kl] = { z: null, kiedy: teraz, proby: 1 }; });
+      if (brakFunkcji(e)) S.zamOk = false;                                         // baza bez tej funkcji: nie pytam dalej
+      else lista.forEach(function (kl) { var c = S.zam[kl]; if (c) { c.kiedy = teraz; c.szuk = 0; if (!c.z && !c.proby) c.proby = 1; } else S.zam[kl] = { z: null, kiedy: teraz, proby: 1, szuk: 0 }; });
       return;
     }
     zamPraca = false;
@@ -3708,15 +3742,43 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     }
     if (S.etap === 'app') render('dol');
   }
-  // kod zamówienia wpisany u ZDZISŁAWA: krótka informacja o zamówieniu, tylko na ekranie pytającego
+  // jedno pytanie o kod: { z: karta albo null, stan: 'jest' | 'szukam' (pytanie do DYSZY czeka albo trwa) | 'brak' (DYSZA nie zna)
+  // | 'pozniej' (limit pytań) | 'nieznane' (baza bez migracji 013 albo to nie kod) }
+  async function pytajOZamowienie(kod) {
+    var kl = R.kodKlucz(kod), jestW = function (l) { return (l || []).indexOf(kl) >= 0; };
+    if (S.zamSzukaj) {
+      try {
+        var o = await baza.rpc('zdzislaw_zamowienia_szukaj', { p_kody: [kod] }) || {}, z = (o.zamowienia || [])[0] || null;
+        return { z: z, stan: z ? 'jest' : jestW(o.szukam) ? 'szukam' : jestW(o.brak) ? 'brak' : jestW(o.pozniej) ? 'pozniej' : 'nieznane' };
+      } catch (e) { if (!brakFunkcji(e)) throw e; S.zamSzukaj = false; }           // baza bez migracji 013: jak dotąd
+    }
+    var odp = await baza.rpc('zdzislaw_zamowienia', { p_kody: [kod] });
+    return { z: (odp && odp[0]) || null, stan: odp && odp[0] ? 'jest' : 'nieznane' };
+  }
+  // kod zamówienia wpisany u ZDZISŁAWA: krótka informacja o zamówieniu, tylko na ekranie pytającego. Kodu, którego baza
+  // nie zna, szuka w DYSZY funkcja „zdzislaw-zamowienie” — ZDZISŁAW czeka na jej odpowiedź (dopytuje według zamKiedy)
   async function zamowienieOdZdzislawa(kod) {
-    var p = zdzDodaj({ od: 'z', typ: 'szuka-zam', kod: kod });
+    var p = zdzDodaj({ od: 'z', typ: 'szuka-zam', kod: kod }), n = 0;
     render('dol');
     try {
-      var odp = await baza.rpc('zdzislaw_zamowienia', { p_kody: [kod] });
-      if (S.zdz.indexOf(p) < 0) return;
-      if (odp && odp[0]) { p.typ = 'zamowienie'; p.z = odp[0]; }
-      else { p.typ = 'tekst'; p.tekst = 'Nie znam zamówienia ' + kod + '. Sprawdź zapis kodu. Zamówienia na kolejne dni poznaję dopiero w dniu realizacji.'; }
+      for (;;) {
+        var odp = await pytajOZamowienie(kod);
+        if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;      // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
+        if (odp.z) { p.typ = 'zamowienie'; p.z = odp.z; break; }
+        if (odp.stan === 'szukam' && zamKiedy(n + 1)) {
+          n++;
+          if (n === 1) { baza.szturchnij({}, 'zdzislaw-zamowienie'); p.dysza = true; render('dol'); }
+          await czekaj(zamKiedy(n));
+          if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;
+          continue;
+        }
+        p.typ = 'tekst';
+        p.tekst = odp.stan === 'szukam' ? 'DYSZA jeszcze nie odpowiedziała w sprawie zamówienia ' + kod + '. Wpisz kod ponownie za chwilę.'
+          : odp.stan === 'brak' ? 'DYSZA nie zna zamówienia ' + kod + '. Sprawdź zapis kodu — także wielkie i małe litery.'
+          : odp.stan === 'pozniej' ? 'Za dużo pytań do DYSZY naraz. Wpisz kod ' + kod + ' ponownie za kilka minut.'
+          : 'Nie znam zamówienia ' + kod + '. Sprawdź zapis kodu. Zamówienia na kolejne dni poznaję dopiero w dniu realizacji.';
+        break;
+      }
     } catch (e) {
       if (koniecSesji(e)) return;
       p.typ = 'blad'; p.tekst = 'Nie udało się sprawdzić zamówienia. Spróbuj za chwilę.';
@@ -4348,7 +4410,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       } else if (p.typ === 'laduje') h += dymekZdz('Szukam numeru ' + esc(N.nrTxt(p.numer)) + '…', 'zdz-szuka');
       else if (p.typ === 'karta') h += dymekZdz(htmlSkrotKarty(p), 'zdz-karta', 'zd-dymek-k');
       else if (p.typ === 'nieznany') h += dymekZdz('<strong>Nie znam numeru ' + esc(N.nrTxt(p.numer)) + '.</strong> ' + esc(p.zakres || ''), 'zdz-nieznany');
-      else if (p.typ === 'szuka-zam') h += dymekZdz('Szukam zamówienia ' + esc(p.kod) + '…', 'zdz-szuka');
+      else if (p.typ === 'szuka-zam') h += dymekZdz((p.dysza ? 'Pytam DYSZĘ o zamówienie ' : 'Szukam zamówienia ') + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'zamowienie') h += dymekZdz(htmlZamowienie(p.z) + (S.wn.wnioskuje && p.z.rodzaj === 'zamowienie' && p.z.odbior === false
         ? '<button type="button" class="zd-btn zd-btn-m zd-wn-b" data-a="wn-zmiana" data-kod="' + esc(p.z.kod) + '" data-test="wn-zmiana">Zmień płatność</button>' : ''), 'zdz-zamowienie', 'zd-dymek-z');
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
