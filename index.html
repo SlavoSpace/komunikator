@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-08 20:29 · 797162c">
+<meta name="zdzislaw-wersja" content="2026-12-09 18:03 · 840be29">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -2356,6 +2356,55 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function widokNaStart() { return wasko() ? 'lista' : 'rozmowa'; }
   S.widok = widokNaStart();
 
+  /* ───────────── przycisk „Wstecz” (telefon z Androidem, gest cofania, „wstecz” przeglądarki — wersja 0.10.1) ─────────────
+     „Wstecz” zamyka to, co jest na wierzchu: powiększone zdjęcie albo GIF, pasek reakcji, wybór GIF-a; potem w węższym oknie
+     szczegóły → rozmowa, a na telefonie rozmowa → lista. Dopiero z listy „Wstecz” wychodzi z aplikacji (jak dotąd).
+     Mechanizm: gdy jest co zamknąć, w historii przeglądarki leży jeden wpis-strażnik. „Wstecz” zdejmuje strażnika
+     (zdarzenie popstate): aplikacja zamyka jedną rzecz i — gdy zostało coś jeszcze — odkłada strażnika na nowo.
+     Gdy osoba zamknie wszystko przyciskami na ekranie, strażnik znika po cichu (własne history.back(), bez skutku w aplikacji).
+     Strona wczytana na wpisie-strażniku (odświeżenie w rozmowie; telefon zamknął kartę w tle i otwiera ją od nowa) od razu
+     cofa się o ten wpis — przeglądarka wczytuje wtedy stronę jeszcze raz, już na zwykłym wpisie, i „Wstecz” znów jest czyste. */
+  var strazWstecz = false, wlasneCofniecia = [];      // wlasneCofniecia: chwile własnych history.back() — ich popstate pomijamy
+  try {
+    if (history.state && history.state.zdWstecz) {
+      if (history.length > 1) history.back(); else history.replaceState(null, '');
+    }
+  } catch (e) { /* bez historii — nic do sprzątania */ }
+  function naWstecz() {              // co zamknie „Wstecz” — funkcja; null, gdy nie ma czego zamykać (wtedy „Wstecz” wychodzi)
+    if (S.etap !== 'app') return null;
+    if (S.foto) return zamknijFoto;
+    if (S.reak) return function () { zamknijReakcje(true); };
+    if (S.gify) return function () { zamknijGify(true); };
+    if (S.widok === 'panel' && !szeroko()) {
+      if (S.karta) return zamknijKarte;
+      if (S.grupa) return function () { S.grupa = null; S.widok = 'rozmowa'; render(); };
+      return function () { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); };
+    }
+    if (S.widok === 'rozmowa' && wasko()) return function () { S.widok = 'lista'; render(); };
+    return null;
+  }
+  function pilnujWstecz() {          // po każdej zmianie tego, co widać: strażnik leży w historii dokładnie wtedy, gdy jest co zamknąć
+    var trzeba = !!naWstecz();
+    try {
+      if (trzeba && !strazWstecz) { history.pushState({ zdWstecz: 1 }, ''); strazWstecz = true; }
+      else if (!trzeba && strazWstecz) { strazWstecz = false; wlasneCofniecia.push(Date.now()); history.back(); }
+    } catch (e) { /* przeglądarka nie daje historii — „Wstecz” działa po staremu */ }
+  }
+  window.addEventListener('popstate', function () {
+    var teraz = Date.now();                                       // cofnięcie zrobione przez aplikację (zdjęcie strażnika) — bez skutku;
+    while (wlasneCofniecia.length && teraz - wlasneCofniecia[0] > 3000) wlasneCofniecia.shift();     // zapis starszy niż 3 s to ślad po cofnięciu, które nie doszło
+    if (wlasneCofniecia.length) { wlasneCofniecia.shift(); return; }
+    if (!strazWstecz) {                                           // nie nasz ruch; „Dalej” przeglądarki mogło wejść na stary wpis-strażnik
+      try { if (history.state && history.state.zdWstecz) { strazWstecz = true; pilnujWstecz(); } } catch (e) { /* */ }
+      return;
+    }
+    strazWstecz = false;
+    var zamknij = naWstecz();
+    wGescie++;                                                    // „Wstecz” to ruch osoby: rysowanie idzie od razu, jak po kliknięciu
+    try { if (zamknij) zamknij(); } finally { if (wGescie > 0) wGescie--; }
+    pilnujWstecz();
+  });
+
   /* ───────────── motyw (ciemny — jak ekran ZDZISŁAWA; jasny) ───────────── */
   function zastosujMotyw() {
     var h = document.documentElement;
@@ -2995,6 +3044,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var z = m.zdjecie, stan = { id: m.id };
     fotoWroc = m.id;
     S.foto = stan;
+    pilnujWstecz();
     img.setAttribute('width', z.szer || z.mszer || 1); img.setAttribute('height', z.wys || z.mwys || 1);
     var mini = z.url || urlZdjecia(z.miniatura);
     if (mini) img.src = mini; else img.removeAttribute('src');            // od razu miniatura, zaraz po niej pełne zdjęcie
@@ -3041,6 +3091,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (S.foto && S.foto.url) { try { URL.revokeObjectURL(S.foto.url); } catch (e) { /* nic */ } }
     var bylo = S.foto;
     S.foto = null;
+    pilnujWstecz();
     if (!el || el.hidden) return;
     el.hidden = true;
     el.removeAttribute('data-pow'); el.removeAttribute('data-wieksze');
@@ -3066,6 +3117,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (!z || !el) return;
     fotoWroc = m.id;
     S.foto = { id: m.id, gif: true };
+    pilnujWstecz();
     img.setAttribute('width', z.duzy.w); img.setAttribute('height', z.duzy.h);
     img.setAttribute('referrerpolicy', 'no-referrer');
     img.alt = z.alt ? 'GIF: ' + z.alt : 'GIF z rozmowy';
@@ -3081,6 +3133,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (!Gify.czynne() || S.wybrana === 'z') return;
     zamknijReakcje();
     S.gify = { q: '', stan: 'pusto', lista: [], dalej: false, nastepne: 0, blad: '' };
+    pilnujWstecz();
     rysujGify(true);
     var q = $('#zd-gify-q');
     if (q) q.focus({ preventScroll: true });
@@ -3088,6 +3141,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function zamknijGify(wroc) {
     if (!S.gify) return;
     S.gify = null;
+    pilnujWstecz();
     clearTimeout(gifPisze);
     rysujGify();
     var n = wroc ? $('#zd-gifb') : null;
@@ -3434,6 +3488,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     var m = wiadomoscPoId(id);
     if (!mozeReakcje(m) || S.foto) return;
     S.reak = { id: m.id };
+    pilnujWstecz();
     if (!fokus) zdejmijZaznaczenie();
     rysujReakcje(fokus);
   }
@@ -3448,6 +3503,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function zamknijReakcje(wroc) {
     var el = $('#zd-reak'), tlo = $('#zd-reak-tlo'), bylo = S.reak;
     S.reak = null;
+    if (bylo) pilnujWstecz();
     trzymanie(false);
     if (el && !el.hidden) { el.hidden = true; ustaw(el, ''); }
     if (tlo) tlo.hidden = true;
@@ -4609,7 +4665,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     zastosujMotyw();
     var root = $('#app');
     if (!root) return;
-    if (S.etap !== 'app') { root.innerHTML = ''; szkielet = false; return; }
+    if (S.etap !== 'app') { root.innerHTML = ''; szkielet = false; pilnujWstecz(); return; }
     if (!szkielet || !$('#zd-app')) zbudujSzkielet(root);
     var app = $('#zd-app');
     app.setAttribute('data-widok', S.widok);
@@ -4691,6 +4747,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     dociagnijZdjecia();
     dociagnijGify();
     dociagnijZamowienia();
+    pilnujWstecz();
   }
   /* ───────────── liczba na ikonie aplikacji (wersja 0.9) ─────────────
      iPhone i iPad (aplikacja dodana do ekranu początkowego, z włączonymi powiadomieniami) oraz aplikacja zainstalowana na
