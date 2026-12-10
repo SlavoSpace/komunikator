@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-10 14:33 · 1f680dd">
+<meta name="zdzislaw-wersja" content="2026-12-10 16:03 · 52d1435">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1225,7 +1225,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu); od wersji 0.4 reakcje na wiadomości;
    od wersji 0.7 przydomki (zasady zapisu, opis osoby z przydomkiem); od wersji 0.10 zmiana płatności przez wniosek
    (polecenie u ZDZISŁAWA, kwoty z pól formularza, napisy karty wniosku); od wersji 0.11.1 pasek „Jest nowa wersja —
-   odśwież” (porównanie stempli budowy, adres odświeżenia). */
+   odśwież” (porównanie stempli budowy, adres odświeżenia); od wersji 0.12 powiadomienia w aplikacji na iPhone'a i iPada
+   (rozpoznanie powłoki, adres urządzenia Apple, stan powiadomień w aplikacji, zdarzenia od powłoki). */
 (function (glob) {
   'use strict';
 
@@ -1238,13 +1239,19 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return w;
   }
 
-  /** rodzaj urządzenia i krótki opis do listy „Moje urządzenia” */
-  function urzadzenie(ua, dotyk, zIkony) {
+  /** rodzaj urządzenia i krótki opis do listy „Moje urządzenia”; wPowloce — strona otwarta w aplikacji ze sklepu
+      (prawda albo znacznik powłoki: jego pole „urzadzenie” rozstrzyga, czy to iPhone, czy iPad — okno aplikacji
+      na iPadzie przedstawia się jak komputer Mac) */
+  function urzadzenie(ua, dotyk, zIkony, wPowloce) {
     ua = String(ua || '');
     var rodzaj = 'komputer';
     if (/iPhone|iPod/.test(ua)) rodzaj = 'iphone';
     else if (/iPad/.test(ua) || (/Macintosh/.test(ua) && dotyk > 1)) rodzaj = 'ipad';
     else if (/Android/.test(ua)) rodzaj = 'android';
+    if (wPowloce) {
+      var zPowloki = typeof wPowloce === 'object' ? wPowloce.urzadzenie : '';
+      rodzaj = zPowloki === 'ipad' || zPowloki === 'iphone' ? zPowloki : (/iPad|Macintosh/.test(ua) ? 'ipad' : 'iphone');
+    }
     var p = 'Przeglądarka';
     if (/Edg(e|A|iOS)?\//.test(ua)) p = 'Edge';
     else if (/OPR\/|OPT\//.test(ua)) p = 'Opera';
@@ -1260,7 +1267,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       else if (/Linux/.test(ua)) sys = 'Linux';
     }
     var nazwa = { iphone: 'iPhone', ipad: 'iPad', android: 'Android', komputer: sys || 'Komputer' }[rodzaj];
-    return { rodzaj: rodzaj, przegladarka: p, nazwa: nazwa, opis: nazwa + ' · ' + (zIkony ? 'ikona na ekranie' : p) };
+    return { rodzaj: rodzaj, przegladarka: p, nazwa: nazwa, opis: nazwa + ' · ' + (wPowloce ? 'aplikacja' : zIkony ? 'ikona na ekranie' : p) };
   }
 
   /** wersja iOS/iPadOS z nagłówka przeglądarki ([16, 4]) albo null */
@@ -1276,8 +1283,18 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    *  s: { rodzaj, zIkony, wspiera (serviceWorker + PushManager + Notification), zgoda ('default' | 'granted' | 'denied'), subskrypcja (bool), wersja ([16, 4] | null) }
    *  wynik: 'wlaczone' | 'gotowe' (zgoda jest, trzeba dokończyć) | 'zapytaj' | 'odmowa' | 'ikona' (iPhone, iPad: najpierw ikona na ekranie)
    *         | 'stary' (system nie obsługuje) | 'brak' (przeglądarka nie obsługuje)
+   *  W aplikacji ze sklepu (wersja 0.12) — s: { powloka: { powiadomienia }, zgoda (z systemu, przez powłokę), adres (adres urządzenia
+   *  Apple albo ''), chce (osoba włączyła powiadomienia na tym urządzeniu), bazaBezApns (baza sprzed migracji 014) };
+   *  wynik także: 'powloka-stara' (aplikacja bez powiadomień — do uaktualnienia) | 'niegotowe' (baza jeszcze ich nie przyjmuje)
    */
   function stanPush(s) {
+    if (s.powloka) {
+      if (!s.powloka.powiadomienia) return 'powloka-stara';
+      if (s.bazaBezApns) return 'niegotowe';
+      if (s.zgoda === 'denied') return 'odmowa';
+      if (s.zgoda === 'granted') return s.adres && s.chce ? 'wlaczone' : 'gotowe';
+      return 'zapytaj';
+    }
     var jablko = s.rodzaj === 'iphone' || s.rodzaj === 'ipad';
     if (!s.wspiera) {
       if (jablko && !s.zIkony) return (s.wersja && (s.wersja[0] < 16 || (s.wersja[0] === 16 && s.wersja[1] < 4))) ? 'stary' : 'ikona';
@@ -2021,6 +2038,53 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   /** czy adres niesie dopisek odświeżenia („w=…”) — strona zdejmuje go z paska adresu zaraz po starcie */
   function odswiezenieZAdresu(szukaj) { return /(?:^|[?&])w=[0-9a-z]{1,40}(?:&|$)/.test(String(szukaj || '')); }
 
+  /* ───────────── powiadomienia w aplikacji na iPhone'a i iPada (wersja 0.12, 10.12.2026) ─────────────
+     Aplikacja ze sklepu to cienka powłoka, która pokazuje tę stronę. Powiadomień strony (Web Push) system w niej nie
+     obsługuje — powiadomienia przychodzą drogą Apple (APNs) do powłoki. Strona pyta powłokę o zgodę i żeton urządzenia,
+     zgłasza urządzenie w bazie i dostaje od powłoki zdarzenia: powiadomienie pokazane, stuknięte, nowy żeton. */
+  // znacznik powłoki (window.ZdzPowloka) → { system, wersja, powiadomienia, urzadzenie ('iphone' | 'ipad' | '') } albo null,
+  // gdy strona nie jest w powłoce iOS
+  function powloka(p) {
+    if (!p || typeof p !== 'object' || p.system !== 'ios') return null;
+    return { system: 'ios', wersja: String(p.wersja || '').slice(0, 20), powiadomienia: p.powiadomienia === true || p.powiadomienia === 1,
+      urzadzenie: p.urzadzenie === 'ipad' || p.urzadzenie === 'iphone' ? p.urzadzenie : '' };
+  }
+  // adres wysyłki urządzenia aplikacji — ten sam zapis, co w bazie (zdzislaw_urzadzenie_apns): po jego skrócie strona
+  // rozpoznaje „to urządzenie” na liście i nim wyłącza powiadomienia; '' — żeton o złym zapisie
+  function adresApns(zeton, srodowisko) {
+    var z = String(zeton === null || zeton === undefined ? '' : zeton).replace(/^[ \n\r\t]+|[ \n\r\t]+$/g, '').toLowerCase();
+    if (!/^[0-9a-f]{64,200}$/.test(z) || z.length % 2) return '';
+    return 'https://api.' + (srodowisko === 'sandbox' ? 'sandbox.' : '') + 'push.apple.com/3/device/' + z;
+  }
+  // odpowiedź powłoki na pytanie o powiadomienia → wartości sprawdzone: { zgoda, zeton, temat, srodowisko, adres, blad, zdarzenia }
+  // (adres pusty, gdy brakuje żetonu albo tematu — wtedy urządzenia nie da się zgłosić)
+  function stanPowloki(o) {
+    o = o && typeof o === 'object' ? o : {};
+    var zgoda = o.zgoda === 'granted' || o.zgoda === 'denied' ? o.zgoda : 'default';
+    var srod = o.srodowisko === 'sandbox' ? 'sandbox' : 'production';
+    var temat = typeof o.temat === 'string' && /^[A-Za-z0-9][A-Za-z0-9.-]{2,154}$/.test(o.temat) ? o.temat : '';
+    var adres = temat ? adresApns(o.zeton, srod) : '';
+    return { zgoda: zgoda, zeton: adres ? adres.slice(adres.lastIndexOf('/') + 1) : '', temat: temat, srodowisko: srod, adres: adres,
+      blad: typeof o.blad === 'string' ? o.blad.slice(0, 200) : '',
+      zdarzenia: Array.isArray(o.zdarzenia) ? o.zdarzenia.slice(0, 20).map(zdarzeniePowloki).filter(Boolean) : [] };
+  }
+  // zdarzenie od powłoki → { typ: 'powiadomienie' | 'otwarto' | 'zeton', id, znak, rodzaj, rozmowa } albo null.
+  // Pola przesyłki jak w programie w tle: id i z (numer i znak powiadomienia — do potwierdzenia odbioru), r — rodzaj,
+  // a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”; „proba”; „wniosek”).
+  function zdarzeniePowloki(d) {
+    if (!d || typeof d !== 'object') return null;
+    var typ = d.typ === 'powiadomienie' || d.typ === 'otwarto' || d.typ === 'zeton' ? d.typ : '';
+    if (!typ) return null;
+    var id = Math.floor(Number(d.id)), znak = typeof d.z === 'string' && /^[0-9a-f]{32}$/.test(d.z) ? d.z : '';
+    var m = /^([a-z]+)(?::([0-9]{1,15}))?$/.exec(typeof d.r === 'string' ? d.r : '');
+    return { typ: typ, id: id > 0 && isFinite(id) && znak ? id : 0, znak: id > 0 && isFinite(id) ? znak : '',
+      rodzaj: m ? m[1] : '', rozmowa: m && m[2] ? Number(m[2]) : 0 };
+  }
+  // czy osoba ma na urządzeniu tego samego rodzaju także ikonę ze strony z powiadomieniami (wtedy każde przyszłoby dwa razy)
+  function dublerIkony(urzadzenia, rodzaj) {
+    return (urzadzenia || []).some(function (u) { return u && u.aktywne !== false && u.droga !== 'apns' && u.aplikacja && u.rodzaj === rodzaj; });
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -2039,7 +2103,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     WN_SPOSOBY: WN_SPOSOBY, zmianaPolecenie: zmianaPolecenie, kwotaZTekstu: kwotaZTekstu, kwotaDoPola: kwotaDoPola, wnPola: wnPola,
     wnFormularz: wnFormularz, wnWybierz: wnWybierz, wnPara: wnPara, wnPoWpisaniu: wnPoWpisaniu, wnPlatnosc: wnPlatnosc, wnPowod: wnPowod,
     wnKontekst: wnKontekst, opisWniosku: opisWniosku, wnNowszy: wnNowszy, zdzislawZAdresu: zdzislawZAdresu,
-    stempelWersji: stempelWersji, nowaWersja: nowaWersja, adresOdswiezenia: adresOdswiezenia, odswiezenieZAdresu: odswiezenieZAdresu };
+    stempelWersji: stempelWersji, nowaWersja: nowaWersja, adresOdswiezenia: adresOdswiezenia, odswiezenieZAdresu: odswiezenieZAdresu,
+    powloka: powloka, adresApns: adresApns, stanPowloki: stanPowloki, zdarzeniePowloki: zdarzeniePowloki, dublerIkony: dublerIkony };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2169,7 +2234,19 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       throw b;
     }
     function prosba(login) { return publiczna('dysza-logowanie', { akcja: 'prosba', login: login }); }
-    return { sesja: function () { return sesja; }, zaloguj: zaloguj, prosba: prosba, wyloguj: wyloguj, rpc: rpc, szturchnij: szturchnij, wgraj: wgraj, pobierz: pobierz };
+    /** potwierdzenie odbioru powiadomienia (wersja 0.12, aplikacja ze sklepu): numer i znak z przesyłki, co — 'pokazano' albo
+        'otwarto'. Idzie z samym kluczem strony, bez sesji osoby — tak jak z programu w tle w przeglądarce (stuknięte
+        powiadomienie potwierdza się także przed zalogowaniem). Wynik: liczba nieprzeczytanych albo null; nigdy błąd. */
+    function potwierdz(id, znak, co) {
+      if (!id || !znak) return Promise.resolve(null);
+      return siec(url + '/rest/v1/rpc/zdzislaw_doszlo', { method: 'POST', cache: 'no-store', keepalive: true,
+        headers: { apikey: klucz, Authorization: 'Bearer ' + klucz, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_id: id, p_znak: znak, p_co: co === 'otwarto' ? 'otwarto' : 'pokazano' }) }, 15000).then(function (o) {
+        if (!o || !o.ok || o.status === 204) return null;
+        return o.json().then(function (n) { return typeof n === 'number' && isFinite(n) && n >= 0 ? Math.floor(n) : null; }, function () { return null; });
+      }, function () { return null; });
+    }
+    return { sesja: function () { return sesja; }, zaloguj: zaloguj, prosba: prosba, wyloguj: wyloguj, rpc: rpc, szturchnij: szturchnij, wgraj: wgraj, pobierz: pobierz, potwierdz: potwierdz };
   }
 
   glob.ZdzBaza = { supabase: supabase, czytaj: czytaj, pisz: pisz };
@@ -2312,7 +2389,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.11.1 (sprawa S40, 10.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.12 (sprawa S40, 10.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -2329,6 +2406,9 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    sprawdza w DYSZY funkcja „zdzislaw-zamowienie” (baza, migracja 013); karta przychodzi po kilku sekundach.
    Wersja 0.11.1: pasek „Jest nowa wersja — odśwież” — otwarta strona sama zauważa, że opublikowano nowszą (plik wersja.json),
    i wymienia się po stuknięciu paska; bez zmian w bazie.
+   Wersja 0.12: powiadomienia w aplikacji na iPhone'a i iPada (powłoka ze sklepu) — strona pyta powłokę o zgodę i żeton
+   urządzenia, zgłasza je w bazie (migracja 014), a powłoka zgłasza stronie powiadomienie pokazane i stuknięte; liczbę na
+   ikonie aplikacji stawia Apple razem z powiadomieniem, a przy otwartej aplikacji — powłoka na prośbę strony.
    Układ: nagłówek (motyw · znak · wylogowanie) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -2336,7 +2416,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   var WERSJA = (document.querySelector('meta[name="zdzislaw-wersja"]') || {}).content || 'dev';
   var IKONA = (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : 'apple-touch-icon.png';
   var KONF = window.__ZDZ_KONFIG__ || {};
-  var KL = { sesja: 'zdzislaw-sesja', osoby: 'zdzislaw-osoby', motyw: 'zdzislaw-motyw' };
+  var KL = { sesja: 'zdzislaw-sesja', osoby: 'zdzislaw-osoby', motyw: 'zdzislaw-motyw', apns: 'zdzislaw-apns' };
   var czytaj = SB.czytaj, pisz = SB.pisz;
   var baza = SB.supabase(KONF.url || 'https://srmiealxhcbjornmnboe.supabase.co', KONF.klucz || 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz', KL);
   var CO_ILE = KONF.coIle || 20000, SZYBKO = KONF.szybko || 1200, CO_NOWE = KONF.coNowe || 2500, CO_NOWE_W_TLE = KONF.coNoweWTle || 15000;
@@ -2345,6 +2425,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   var S = {
     etap: 'logowanie', motyw: czytaj(KL.motyw, 'ciemny') === 'jasny' ? 'jasny' : 'ciemny',
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
+    pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, reak: null,
@@ -2397,7 +2478,29 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     try { return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
     catch (e) { return false; }
   }
-  function toUrzadzenie() { return R.urzadzenie(navigator.userAgent, navigator.maxTouchPoints || 0, zIkony()); }
+  /* ───────────── aplikacja ze sklepu (powłoka iOS, wersja 0.12) ─────────────
+     Powłoka zostawia stronie znacznik window.ZdzPowloka i kanał window.webkit.messageHandlers.zdzislaw: strona pyta
+     (postMessage zwraca obietnicę z odpowiedzią), a powłoka zgłasza zdarzenia zdarzeniem strony „zdz-powloka”.
+     Starsza aplikacja (budowy nr 1 i 2) ma sam znacznik, bez powiadomień — strona prosi wtedy o uaktualnienie. */
+  var PW = R.powloka(window.ZdzPowloka);
+  function mostPowloki() {
+    try { var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zdzislaw; return h && typeof h.postMessage === 'function' ? h : null; }
+    catch (e) { return null; }
+  }
+  if (PW && !mostPowloki()) PW.powiadomienia = false;
+  // pytanie do powłoki: odpowiedź (obiekt) albo null — brak kanału, brak odpowiedzi w czasie i błąd powłoki dają null
+  function doPowloki(w, czas) {
+    var h = PW ? mostPowloki() : null;
+    if (!h) return Promise.resolve(null);
+    try {
+      return Promise.race([Promise.resolve(h.postMessage(w)), new Promise(function (r) { setTimeout(function () { r(null); }, czas || 5000); })])
+        .then(function (o) { return o && typeof o === 'object' ? o : null; }, function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  // osoba włączyła powiadomienia aplikacji na tym urządzeniu (pamięć aplikacji; znika przy wyłączeniu i wylogowaniu)
+  function chceApns() { return czytaj(KL.apns, null) === 1; }
+  function ustawChceApns(tak) { pisz(KL.apns, tak ? 1 : null); }
+  function toUrzadzenie() { return R.urzadzenie(navigator.userAgent, navigator.maxTouchPoints || 0, zIkony(), PW); }
   function wspieraPush() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function dotyk() { try { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   // szerokość okna: od 1100 px trzy kafle, 720–1099 px dwa, niżej jeden (te same progi co w modul.css)
@@ -2545,6 +2648,10 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       try { await S.sub.unsubscribe(); } catch (e) { /* przeglądarka sama wygasi */ }
       S.sub = null; S.skrot = null;
     }
+    if (PW && S.pw && S.pw.adres && chceApns()) {       // aplikacja ze sklepu: to samo dla urządzenia zgłoszonego żetonem Apple
+      try { await baza.rpc('zdzislaw_urzadzenie_wylacz', { p_endpoint: S.pw.adres }); } catch (e) { /* jw. */ }
+    }
+    if (PW) { ustawChceApns(false); S.skrot = null; }
     await baza.wyloguj();
     wyczysc();
     pokazLogowanie('Wylogowano.');
@@ -2589,7 +2696,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (S.d && !S.d.klucz) baza.szturchnij({ akcja: 'klucz' });     // pierwsze uruchomienie w firmie: klucz gotowy przed stuknięciem
     // przeglądarka ma włączone powiadomienia: odśwież wpis urządzenia (także gdy na tym urządzeniu zalogowała się inna osoba)
     if (S.d && S.push === 'wlaczone') {
-      try { await zapiszUrzadzenie(S.sub); await wczytaj(); render(); } catch (e) { /* spróbuję przy następnym otwarciu */ }
+      try { await (PW ? zapiszUrzadzeniePowloki() : zapiszUrzadzenie(S.sub)); await wczytaj(); render(); }
+      catch (e) { if (PW && S.etap === 'app') render(); /* przeglądarka: spróbuję przy następnym otwarciu; aplikacja: karta pokazuje, co wyszło */ }
     }
     planuj(CO_ILE);
     planujNowe(CO_NOWE);
@@ -4056,7 +4164,31 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   function zCzasem(p, ms) {      // program w tle, który się nie uruchomił, nie może zatrzymać ekranu
     return Promise.race([p, new Promise(function (_, nie) { setTimeout(function () { nie(new Error('Powiadomienia jeszcze się przygotowują. Spróbuj za chwilę.')); }, ms); })]);
   }
+  // aplikacja ze sklepu: zgoda i żeton urządzenia przychodzą od powłoki; przy okazji powłoka oddaje zdarzenia, które
+  // czekały na stronę (powiadomienie stuknięte przy zamkniętej aplikacji albo zanim strona się wczytała) — strona
+  // obsługuje je tak samo jak zgłoszone na żywo: potwierdza w bazie, a stuknięte otwiera rozmowę
+  async function odczytajPushPowloki() {
+    var st = R.stanPowloki(PW.powiadomienia ? await doPowloki({ typ: 'stan' }) : null);
+    S.pw = st; S.sub = null;
+    try { S.skrot = st.adres ? await skrotAdresu(st.adres) : null; } catch (e) { S.skrot = null; }
+    S.push = R.stanPush({ powloka: PW, zgoda: st.zgoda, adres: st.adres, chce: chceApns(), bazaBezApns: S.bezApns });
+    st.zdarzenia.forEach(function (z) { if (z.typ !== 'zeton') poZdarzeniuPowloki(z); });
+  }
+  // zgłoszenie urządzenia aplikacji w bazie (włączenie i odświeżenie przy każdym otwarciu); baza sprzed migracji 014 nie zna
+  // tej funkcji — strona pokazuje wtedy, że powiadomienia w aplikacji są w przygotowaniu
+  async function zapiszUrzadzeniePowloki() {
+    var st = S.pw, u = toUrzadzenie();
+    if (!st || !st.adres) throw new Error('Apple nie nadał jeszcze temu urządzeniu adresu powiadomień. Sprawdź internet i spróbuj ponownie.');
+    try {
+      return await baza.rpc('zdzislaw_urzadzenie_apns', { p_zeton: st.zeton, p_temat: st.temat, p_srodowisko: st.srodowisko,
+        p_rodzaj: u.rodzaj === 'ipad' ? 'ipad' : 'iphone', p_opis: u.opis });
+    } catch (e) {
+      if (e && (e.kod === 'PGRST202' || e.kod === '42883' || e.status === 404)) { S.bezApns = true; S.push = 'niegotowe'; }
+      throw e;
+    }
+  }
   async function odczytajPush() {
+    if (PW) return odczytajPushPowloki();
     var u = toUrzadzenie(), wspiera = wspieraPush(), sub = null;
     if (wspiera) {
       try { sub = await zCzasem(rejestracja().then(function (r) { return r.pushManager.getSubscription(); }), 5000); } catch (e) { sub = null; }
@@ -4082,7 +4214,41 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return baza.rpc('zdzislaw_urzadzenie_zapisz', { p_endpoint: sub.endpoint, p_p256dh: k.p256dh, p_auth: k.auth,
       p_rodzaj: u.rodzaj, p_opis: u.opis, p_aplikacja: !!zIkony() });
   }
+  // aplikacja ze sklepu: pytanie systemu o zgodę zadaje powłoka (zaraz po stuknięciu); z odpowiedzią przychodzi żeton urządzenia
+  async function wlaczPowloke() {
+    if (S.praca) return;
+    S.praca = 'wlacz'; S.blad = ''; render();
+    try {
+      var st = R.stanPowloki(await doPowloki({ typ: 'wlacz' }, 120000));
+      S.pw = st;
+      if (st.zgoda === 'granted') {
+        if (!st.adres) throw new Error(st.blad ? 'Apple nie nadał temu urządzeniu adresu powiadomień (' + st.blad + '). Sprawdź internet i spróbuj ponownie.'
+          : 'Apple nie nadał jeszcze temu urządzeniu adresu powiadomień. Sprawdź internet i spróbuj ponownie.');
+        await zapiszUrzadzeniePowloki();
+        ustawChceApns(true);
+        await wczytaj();
+      }
+    } catch (e) { if (!koniecSesji(e) && !S.bezApns) S.blad = R.komunikat(e); }
+    S.praca = '';
+    if (S.etap !== 'app') return;
+    await odczytajPush();
+    render();
+  }
+  async function wylaczPowloke() {
+    if (S.praca) return;
+    S.praca = 'wylacz'; S.blad = ''; render();
+    try {
+      if (S.pw && S.pw.adres) await baza.rpc('zdzislaw_urzadzenie_wylacz', { p_endpoint: S.pw.adres });
+      ustawChceApns(false);
+      await wczytaj();
+    } catch (e) { if (!koniecSesji(e)) S.blad = R.komunikat(e); }
+    S.praca = '';
+    if (S.etap !== 'app') return;
+    await odczytajPush();
+    render();
+  }
   async function wlacz() {
+    if (PW) return wlaczPowloke();
     if (S.praca) return;
     S.praca = 'wlacz'; S.blad = ''; render();
     try {
@@ -4112,6 +4278,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     render();
   }
   async function wylacz() {
+    if (PW) return wylaczPowloke();
     if (S.praca) return;
     S.praca = 'wylacz'; S.blad = ''; render();
     try {
@@ -4151,6 +4318,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   }
   // osoba przeczytała rozmowę na tym urządzeniu: jej powiadomienia (o wiadomościach i o oznaczeniu) znikają z ekranu
   function zamknijPowiadomienia(id) {
+    if (PW) { if (PW.powiadomienia) doPowloki({ typ: 'przeczytane', rozmowa: id }); return; }
     if (!('serviceWorker' in navigator)) return;
     try {
       rejestracja().then(function (r) { return r && r.getNotifications ? r.getNotifications() : []; }).then(function (lista) {
@@ -4172,6 +4340,28 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       else if (t === 'subskrypcja') odczytajPush().then(function () { if (S.sub) return zapiszUrzadzenie(S.sub); }).then(wczytaj).then(function () { render(); }, function () {});
     });
   }
+  // aplikacja ze sklepu: powłoka zgłasza powiadomienie pokazane przy otwartej aplikacji, stuknięte albo nowy żeton urządzenia
+  // (te same skutki, co wiadomości od programu w tle w przeglądarce); potwierdzenie odbioru idzie do bazy stąd
+  function naZdarzeniePowloki(surowe) {
+    var z = R.zdarzeniePowloki(surowe);
+    if (z) poZdarzeniuPowloki(z);
+  }
+  function poZdarzeniuPowloki(z) {
+    if (z.typ === 'zeton') {
+      if (S.etap !== 'app') return;
+      odczytajPush().then(function () { if (S.push === 'wlaczone') return zapiszUrzadzeniePowloki().then(wczytaj); }).then(function () { if (S.etap === 'app') render(); }, function () {});
+      return;
+    }
+    var potw = z.id ? baza.potwierdz(z.id, z.znak, z.typ === 'otwarto' ? 'otwarto' : 'pokazano') : Promise.resolve(null);
+    if (z.typ === 'otwarto') {
+      if (z.rozmowa) otworzZPowiadomienia(z.rozmowa);
+      else if (z.rodzaj === 'wniosek') { if (S.etap === 'app') { wybierz('z'); planujNowe(0); } else doZdzislawa = true; }
+    }
+    if (S.etap !== 'app') return;
+    if (z.typ === 'powiadomienie') planujNowe(0);
+    potw.then(function () { return wczytaj(); }).then(function () { if (S.etap === 'app') render(); }, function () {});
+  }
+  if (PW) window.addEventListener('zdz-powloka', function (e) { naZdarzeniePowloki(e && e.detail); });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); S.instaluj = e; if (S.etap === 'app') render(); });
   window.addEventListener('appinstalled', function () { S.instaluj = null; if (S.etap === 'app') render(); });
   async function instaluj() {
@@ -4581,11 +4771,21 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (S.push === 'wlaczone') {
       h += '<p class="zd-stan zd-ok" data-test="push-stan">' + IK.ok + 'Włączone</p><div class="zd-rzad">' +
         przycisk('proba', S.praca === 'proba' ? 'Wysyłam…' : 'Wyślij próbne powiadomienie', true, 'proba') + przycisk('wylacz', S.praca === 'wylacz' ? 'Wyłączam…' : 'Wyłącz powiadomienia', false, 'wylacz') + '</div>';
+      // aplikacja i ikona ze strony na tym samym urządzeniu: każde powiadomienie przyszłoby dwa razy
+      if (PW && R.dublerIkony(S.d && S.d.urzadzenia, u.rodzaj)) h += '<p class="zd-tekst" data-test="push-dubler">Masz na ' + (u.rodzaj === 'ipad' ? 'tym iPadzie' : 'tym iPhonie') +
+        ' także ikonę ZDZISŁAWA dodaną ze strony? Usuń ją z ekranu początkowego — inaczej każde powiadomienie przyjdzie dwa razy.</p>';
+    } else if (S.push === 'powloka-stara') {
+      h += '<p class="zd-stan zd-zle" data-test="push-stan">Aplikacja do uaktualnienia</p><p class="zd-tekst">Powiadomienia działają od nowszej wersji aplikacji. Uaktualnij ZDZISŁAWA i otwórz go ponownie.</p>';
+    } else if (S.push === 'niegotowe') {
+      h += '<p class="zd-tekst" data-test="push-stan">Powiadomienia w aplikacji są w przygotowaniu. Włączysz je tutaj, gdy będą gotowe.</p>';
     } else if (S.push === 'zapytaj' || S.push === 'gotowe') {
       h += '<p class="zd-tekst">Włącz powiadomienia — o nowej wiadomości dowiesz się także wtedy, gdy ZDZISŁAW jest w tle albo zamknięty. Potem wyślij próbne i sprawdź, czy dochodzą na to urządzenie.</p><div class="zd-rzad">' +
         przycisk('wlacz', S.praca === 'wlacz' ? 'Włączam…' : 'Włącz powiadomienia', true, 'wlacz') + '</div>';
     } else if (S.push === 'odmowa') {
-      h += '<p class="zd-stan zd-zle" data-test="push-stan">Zablokowane w ustawieniach</p><p class="zd-tekst">' +
+      h += '<p class="zd-stan zd-zle" data-test="push-stan">Zablokowane w ustawieniach</p>';
+      // aplikacja ze sklepu: powłoka otwiera od razu właściwy ekran ustawień systemu
+      if (PW) h += '<p class="zd-tekst">Włącz „Zezwalaj na powiadomienia” w ustawieniach ZDZISŁAWA i wróć do aplikacji.</p><div class="zd-rzad">' + przycisk('ustawienia-pw', 'Otwórz ustawienia', true, 'ustawienia-pw') + '</div>';
+      else h += '<p class="zd-tekst">' +
         (u.rodzaj === 'iphone' || u.rodzaj === 'ipad' ? 'Otwórz Ustawienia → Powiadomienia → ZDZISŁAW i włącz „Zezwalaj na powiadomienia”.'
           : u.rodzaj === 'android' ? 'Przytrzymaj ikonę ZDZISŁAWA → Informacje o aplikacji → Powiadomienia i włącz je. W przeglądarce: kłódka przy adresie → Powiadomienia → Zezwól.'
             : 'Kliknij kłódkę przy adresie strony → Powiadomienia → Zezwól, a potem odśwież stronę.') + '</p>';
@@ -4623,7 +4823,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     }).join('') + '</ul></section>';
   }
   function htmlIkona() {
-    if (zIkony() || S.push === 'ikona') return '';
+    if (PW || zIkony() || S.push === 'ikona') return '';
     var u = toUrzadzenie(), h = '<section class="zd-karta" data-test="karta-ikona"><h2>ZDZISŁAW jako ikona</h2>';
     if (u.rodzaj === 'iphone' || u.rodzaj === 'ipad') h += '<p class="zd-tekst">Dodaj ZDZISŁAWA do ekranu początkowego — otwiera się wtedy jak aplikacja:</p>' + krokiIkony();
     else if (S.instaluj) h += '<p class="zd-tekst">Zainstaluj ZDZISŁAWA: dostaje własną ikonę i okno, bez paska przeglądarki.</p><div class="zd-rzad"><button type="button" class="zd-btn" data-a="instaluj" data-test="instaluj">Zainstaluj aplikację</button></div>';
@@ -4952,6 +5152,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     n = R.liczbaIkony(n);
     if (n === plakietkaN && !wymus && Date.now() > plakietkaPilnuj) return;
     plakietkaN = n;
+    if (PW) { if (PW.powiadomienia) doPowloki({ typ: 'liczba', n: n }); return; }
     try {
       var p = n > 0 ? (navigator.setAppBadge ? navigator.setAppBadge(n) : null) : (navigator.clearAppBadge ? navigator.clearAppBadge() : null);
       if (p && p.catch) p.catch(function () { /* system nie pozwolił — zostaje licznik w aplikacji */ });
@@ -5030,6 +5231,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     else if (a === 'odswiez') odswiez();
     else if (a === 'wlacz') wlacz();
     else if (a === 'wylacz') wylacz();
+    else if (a === 'ustawienia-pw') doPowloki({ typ: 'ustawienia' });      // aplikacja ze sklepu: ekran powiadomień ZDZISŁAWA w ustawieniach systemu
     else if (a === 'proba') proba();
     else if (a === 'instaluj') instaluj();
     else if (a === 'wybierz') { var co = b.getAttribute('data-co'); wybierz(co === 'z' || co.indexOf('o:') === 0 ? co : Number(co)); }

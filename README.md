@@ -42,6 +42,8 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   jak w przeglądarce Chrome tego telefonu).
 - **Nowa wersja** — otwarta aplikacja sama zauważa, że opublikowano nowszą stronę: pod nagłówkiem pojawia się pasek
   „Jest nowa wersja — odśwież”. Stuknięcie wczytuje nową stronę i wraca do otwartej rozmowy; samo nic się nie przeładowuje.
+- **Aplikacja na iPhone'a i iPada** — ta sama strona w aplikacji ze sklepu (na razie próbnej, z TestFlight). Powiadomienia
+  włącza się w niej tak samo, jednym przyciskiem; przychodzą drogą Apple, a liczbę nieprzeczytanych na ikonie stawia system.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
 - **Powiadomienia** — każdy włącza je raz na swoim urządzeniu: „Włącz powiadomienia”, potem „Wyślij próbne
   powiadomienie” (urządzenie pokazuje je i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło).
@@ -52,7 +54,8 @@ Dostęp nadaje kierownik w manager.dysza.app (moduł „ZDZISŁAW”, rola „Za
 
 Strona nie zawiera żadnych danych. Po zalogowaniu dane przychodzą z funkcji bazy `zdzislaw_*` (karta klienta: `klient_*`),
 które same pilnują dostępu.
-Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
+Powiadomienia wysyła funkcja `zdzislaw-push`: do przeglądarek drogą Web Push (treść szyfrowana dla jednego urządzenia),
+do aplikacji na iPhone'a i iPada drogą Apple — w obu tylko „kto pisze i gdzie”, bez treści wiadomości.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-10 14:33 · 1f680dd
+Wersja 2026-12-10 16:03 · 52d1435
