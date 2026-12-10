@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-09 21:30 · d8984a3">
+<meta name="zdzislaw-wersja" content="2026-12-10 14:33 · 1f680dd">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -304,6 +304,11 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 /* ───────────── komunikat o kłopocie ───────────── */
 .zd .zd-alarm{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;border:1px solid var(--zleRamka);background:var(--zleTlo);color:var(--zle);font-size:14px;line-height:20px;font-weight:600}
 .zd .zd-alarm .zd-btn{width:auto;min-height:44px;border-color:var(--zleRamka);color:var(--zle)}
+
+/* ───────────── pasek „Jest nowa wersja — odśwież” (wersja 0.11.1): cały pasek jest przyciskiem, napis na środku ───────────── */
+.zd #zd-nowa{flex:0 0 auto}
+.zd #zd-nowa:empty{display:none}
+.zd .zd-btn.zd-nowa{border-color:var(--akcentRamka);background:var(--pow);color:var(--akcent)}
 
 /* reakcje na wiadomości (wersja 0.4): przycisk przy dymku, znaczki pod dymkiem, pasek reakcji */
 .zd .zd-emoji,.zd .zd-reak-e{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-style:normal;font-weight:400}
@@ -1219,7 +1224,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    czas i dni, podział wiadomości na grupy, lista rozmów, szukanie; od wersji 0.3 zdjęcia (wymiary, nazwy plików)
    i zamówienia z DYSZY (kod w tekście, krótka informacja o zamówieniu); od wersji 0.4 reakcje na wiadomości;
    od wersji 0.7 przydomki (zasady zapisu, opis osoby z przydomkiem); od wersji 0.10 zmiana płatności przez wniosek
-   (polecenie u ZDZISŁAWA, kwoty z pól formularza, napisy karty wniosku). */
+   (polecenie u ZDZISŁAWA, kwoty z pól formularza, napisy karty wniosku); od wersji 0.11.1 pasek „Jest nowa wersja —
+   odśwież” (porównanie stempli budowy, adres odświeżenia). */
 (function (glob) {
   'use strict';
 
@@ -1981,6 +1987,40 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return isNaN(b) || (!isNaN(a) && a > b) || (a === b && nowy.stan !== znany.stan);
   }
 
+  /* ───────────── nowa wersja strony: pasek „Jest nowa wersja — odśwież” (wersja 0.11.1, 10.12.2026) ─────────────
+     Strona sama się nie wymienia: urządzenie, które ma ją otwartą od wczoraj, pracuje na wczorajszej. Obok strony leży
+     mały plik wersja.json ze stemplem budowy (zbuduj.py); otwarta strona czyta go co jakiś czas i porównuje ze swoim. */
+  var WERSJA_CISZA = 1800000;      // po odświeżeniu, które nie dało nowej wersji, pasek milczy o niej 30 minut
+  /** stempel budowy do porównania: napis do 64 znaków bez znaków sterujących; cokolwiek innego — '' */
+  function stempelWersji(s) {
+    s = typeof s === 'string' ? s.trim() : '';
+    return s && s.length <= 64 && !/[\u0000-\u001f\u007f]/.test(s) ? s : '';
+  }
+  /** Czy pokazać pasek: zwraca stempel opublikowanej wersji albo '' (paska nie ma).
+   *  moja — stempel tej strony (strona bez stempla — „dev” — nigdy nie prosi o odświeżenie);
+   *  opublikowana — pole „wersja” z pliku wersja.json, cokolwiek przyszło;
+   *  proba — zapis odświeżenia z paska zastany przy starcie tej strony (zostawiła go poprzednia strona tej karty):
+   *  { w: stempel, do którego szło, k: kiedy (ms) } albo null; teraz — ms.
+   *  Pasek jest, gdy opublikowany stempel jest inny niż mój — także starszy: wycofana wersja też ma dojść do urządzeń.
+   *  Wyjątek: odświeżenie do tej samej wersji było mniej niż 30 minut temu, a strona nadal jest inna (ktoś po drodze
+   *  podał starą kopię) — wtedy pasek milczy, zamiast prosić w kółko o to samo. */
+  function nowaWersja(moja, opublikowana, proba, teraz) {
+    var m = stempelWersji(moja), o = stempelWersji(opublikowana);
+    if (!m || m === 'dev' || !o || o === m) return '';
+    if (proba && proba.w === o && typeof proba.k === 'number' && teraz >= proba.k && teraz - proba.k < WERSJA_CISZA) return '';
+    return o;
+  }
+  /** Adres, pod którym strona wczytuje się od nowa po stuknięciu paska. Dopisek „w=” (litery i cyfry stempla nowej wersji)
+   *  daje adres, którego nikt jeszcze nie pobierał — ani przeglądarka, ani serwery po drodze nie podadzą kopii starej strony.
+   *  Rozmowa otwarta w chwili odświeżenia wraca tak samo, jak po stuknięciu powiadomienia: „r=numer” albo „z=1” (ZDZISŁAW). */
+  function adresOdswiezenia(sciezka, stempel, rozmowa) {
+    var w = stempelWersji(stempel).toLowerCase().replace(/[^0-9a-z]/g, '').slice(-40);
+    var dokad = typeof rozmowa === 'number' && rozmowa > 0 && rozmowa % 1 === 0 ? 'r=' + rozmowa + '&' : rozmowa === 'z' ? 'z=1&' : '';
+    return String(sciezka || '/') + '?' + dokad + 'w=' + (w || '0');
+  }
+  /** czy adres niesie dopisek odświeżenia („w=…”) — strona zdejmuje go z paska adresu zaraz po starcie */
+  function odswiezenieZAdresu(szukaj) { return /(?:^|[?&])w=[0-9a-z]{1,40}(?:&|$)/.test(String(szukaj || '')); }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -1998,7 +2038,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     znakIkony: znakIkony, rozmowaZAdresu: rozmowaZAdresu, patrzy: patrzy, liczbaIkony: liczbaIkony,
     WN_SPOSOBY: WN_SPOSOBY, zmianaPolecenie: zmianaPolecenie, kwotaZTekstu: kwotaZTekstu, kwotaDoPola: kwotaDoPola, wnPola: wnPola,
     wnFormularz: wnFormularz, wnWybierz: wnWybierz, wnPara: wnPara, wnPoWpisaniu: wnPoWpisaniu, wnPlatnosc: wnPlatnosc, wnPowod: wnPowod,
-    wnKontekst: wnKontekst, opisWniosku: opisWniosku, wnNowszy: wnNowszy, zdzislawZAdresu: zdzislawZAdresu };
+    wnKontekst: wnKontekst, opisWniosku: opisWniosku, wnNowszy: wnNowszy, zdzislawZAdresu: zdzislawZAdresu,
+    stempelWersji: stempelWersji, nowaWersja: nowaWersja, adresOdswiezenia: adresOdswiezenia, odswiezenieZAdresu: odswiezenieZAdresu };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2271,7 +2312,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.11 (sprawa S40, 9.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.11.1 (sprawa S40, 10.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -2286,6 +2327,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    prowadzi Rejestr Fabryki, zatwierdza go albo odrzuca; zatwierdzenie zapisuje płatność we wpisie Rejestru (baza, migracja 012).
    Wersja 0.11: zamówienie na żądanie — kod, którego baza nie zna (zamówienie przyjęte przed chwilą albo na kolejny dzień),
    sprawdza w DYSZY funkcja „zdzislaw-zamowienie” (baza, migracja 013); karta przychodzi po kilku sekundach.
+   Wersja 0.11.1: pasek „Jest nowa wersja — odśwież” — otwarta strona sama zauważa, że opublikowano nowszą (plik wersja.json),
+   i wymienia się po stuknięciu paska; bez zmian w bazie.
    Układ: nagłówek (motyw · znak · wylogowanie) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -2391,6 +2434,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return null;
   }
   function pilnujWstecz() {          // po każdej zmianie tego, co widać: strażnik leży w historii dokładnie wtedy, gdy jest co zamknąć
+    if (odchodze) return;            // strona właśnie wczytuje się od nowa (pasek „Jest nowa wersja”): historia zostaje bez strażnika
     var trzeba = !!naWstecz();
     try {
       if (trzeba && !strazWstecz) { history.pushState({ zdWstecz: 1 }, ''); strazWstecz = true; }
@@ -2530,11 +2574,13 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (S.etap !== 'app') return;
     render();
     var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia, doZdz = R.zdzislawZAdresu(location.search) || doZdzislawa;
-    if (zPowiadomienia || doZdz) {                      // aplikację otworzyło stuknięte powiadomienie: od razu ta rozmowa
+    if (zPowiadomienia || doZdz) {                      // aplikację otworzyło stuknięte powiadomienie (albo pasek „Jest nowa wersja”): od razu ta rozmowa
       doOtwarcia = 0; doZdzislawa = false;
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* adres zostaje — bez szkody */ }
       if (zPowiadomienia && rozmowa(zPowiadomienia)) wybierz(zPowiadomienia);
       else if (doZdz) wybierz('z');                     // powiadomienie o decyzji w sprawie wniosku: rozmowa ze ZDZISŁAWEM
+    } else if (R.odswiezenieZAdresu(location.search)) { // strona wczytana od nowa z paska, bez rozmowy do otwarcia: sam dopisek „w=” znika z adresu
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* adres zostaje — bez szkody */ }
     }
     tykObecnosci();
     await odczytajPush();
@@ -4136,6 +4182,82 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     render();
   }
 
+  /* ───────────── nowa wersja strony: pasek „Jest nowa wersja — odśwież” (wersja 0.11.1) ─────────────
+     Strona sama się nie wymienia — urządzenie, które ma ją otwartą od wczoraj, pracuje na wczorajszej. Otwarta strona
+     czyta więc co 10 minut (i po powrocie na ekran) mały plik wersja.json ze stemplem budowy, który leży obok niej.
+     Stempel inny niż własny → pod nagłówkiem staje cichy pasek. Nic nie dzieje się samo: stronę wymienia dopiero
+     stuknięcie w pasek. Otwarta rozmowa wraca po odświeżeniu (adres „?r=numer” albo „?z=1”, jak po stuknięciu
+     powiadomienia); tekst z pola pisania — nie: nigdzie go nie zapisuję (u ZDZISŁAWA bywa nim numer telefonu klienta).
+     Bez sieci, bez pliku albo z plikiem w złym kształcie paska nie ma, a aplikacja pracuje jak dotąd. */
+  var CO_WERSJA = KONF.coWersja || 600000;             // co ile otwarta strona czyta wersja.json; pierwszy raz i po powrocie na ekran — po 1/10 tego czasu
+  var KL_ODSWIEZ = 'zdzislaw-odswiez';                 // pamięć tej karty: do jakiej wersji szło ostatnie odświeżenie z paska i kiedy
+  var nowaW = '', wersjaKiedy = 0, cyklWersji = 0, wersjaTrwa = false, odchodze = false;
+  // Zapis próby zastany przy starcie: zostawiła go poprzednia strona tej karty, gdy szła po nową wersję. Jeśli ta strona
+  // jest właśnie tą wersją — odświeżenie doszło i zapis znika. Jeśli nie (po drodze ktoś podał starą kopię) — pasek przez
+  // pół godziny nie prosi o tę samą wersję. Własnej próby strona nie bierze pod uwagę: gdy nowa strona nie przyszła,
+  // pasek zostaje i można stuknąć jeszcze raz.
+  var probaStartowa = null;
+  try { probaStartowa = JSON.parse(sessionStorage.getItem(KL_ODSWIEZ) || 'null'); } catch (e) { probaStartowa = null; }
+  if (probaStartowa && probaStartowa.w === WERSJA) {
+    probaStartowa = null;
+    try { sessionStorage.removeItem(KL_ODSWIEZ); } catch (e) { /* bez pamięci karty */ }
+  }
+  // stempel opublikowanej strony; null — nie udało się go przeczytać (brak sieci, brak pliku, odpowiedź w złym kształcie)
+  function czytajWersje() {
+    return fetch('wersja.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })      // „t=” (bieżąca minuta): serwery po drodze nie podadzą starej kopii pliku
+      .then(function (o) { return o && o.ok ? o.json() : null; })
+      .then(function (j) { return j && typeof j.wersja === 'string' ? j.wersja : null; }, function () { return null; });
+  }
+  function sprawdzWersje() {
+    clearTimeout(cyklWersji);
+    cyklWersji = setTimeout(sprawdzWersje, CO_WERSJA);
+    if (document.hidden || odchodze) return;            // w tle nie pytam — po powrocie na ekran sprawdzam od razu
+    wersjaKiedy = Date.now();
+    czytajWersje().then(function (w) {
+      if (w === null || odchodze) return;               // bez odpowiedzi zostaje to, co było
+      var n = R.nowaWersja(WERSJA, w, probaStartowa, Date.now());
+      if (n === nowaW) return;
+      nowaW = n;
+      if (S.etap === 'app') render();
+    });
+  }
+  function htmlNowaWersja() {
+    if (!nowaW) return '';
+    var trwa = wersjaTrwa || odchodze;                    // po stuknięciu: pasek nieczynny, napis mówi, co się dzieje
+    return '<button type="button" class="zd-btn zd-btn-m zd-nowa" data-a="odswiez" data-test="nowa-wersja"' + (trwa ? ' disabled' : '') + '>' +
+      (trwa ? 'Wczytuję nową wersję…' : 'Jest nowa wersja — odśwież') + '</button>';
+  }
+  function odswiez() {
+    if (wersjaTrwa || odchodze || !nowaW) return;
+    wersjaTrwa = true; render();
+    czytajWersje().then(function (w) {
+      wersjaTrwa = false;
+      if (w === null) { render(); return; }               // bez sieci nie wychodzę ze strony, która działa — pasek czeka
+      var cel = R.nowaWersja(WERSJA, w, null, Date.now());  // osoba prosi wprost: wcześniejsza próba się nie liczy
+      if (!cel) { nowaW = ''; render(); return; }           // opublikowana wersja to znów moja — nie ma czego odświeżać
+      try { sessionStorage.setItem(KL_ODSWIEZ, JSON.stringify({ w: cel, k: Date.now() })); } catch (e) { /* bez pamięci karty: najwyżej pasek poprosi jeszcze raz */ }
+      odchodze = true; render();
+      // nowa strona nie przyszła (sieć stanęła w tej chwili): po pół minucie pasek i „Wstecz” znów działają
+      setTimeout(function () { odchodze = false; if (S.etap === 'app') render(); }, KONF.wersjaLimit || 30000);
+      wczytajOdNowa(R.adresOdswiezenia(location.pathname, cel, S.wybrana));
+    });
+  }
+  // przed wyjściem ze strony znika wpis-strażnik „Wstecz”: inaczej zostałby w historii pod nową stroną, a „Wstecz” z listy
+  // rozmów wczytywałoby aplikację jeszcze raz, zamiast z niej wyjść
+  function wczytajOdNowa(adres) {
+    var poszlo = false;
+    function idz() { if (poszlo) return; poszlo = true; window.removeEventListener('popstate', idz); location.replace(adres); }
+    if (!strazWstecz) { idz(); return; }
+    strazWstecz = false; wlasneCofniecia.push(Date.now());
+    window.addEventListener('popstate', idz);
+    setTimeout(idz, 500);                                 // przeglądarka nie zgłosiła cofnięcia — idę mimo to
+    try { history.back(); } catch (e) { idz(); }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - wersjaKiedy >= CO_WERSJA / 10) sprawdzWersje();
+  });
+  cyklWersji = setTimeout(sprawdzWersje, CO_WERSJA / 10);
+
   /* ───────────── ekran: części wspólne ───────────── */
   function awatar(o, maly) { return '<span class="zd-aw' + (maly ? ' zd-m' : '') + '" aria-hidden="true">' + esc(R.inicjaly(o ? o.pelne : '')) + '</span>'; }
   function kafelek(wnetrze, klasa) { return '<span class="zd-kf' + (klasa ? ' ' + klasa : '') + '" aria-hidden="true">' + wnetrze + '</span>'; }
@@ -4663,7 +4785,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   /* ───────────── ekran: składanie ───────────── */
   var szkielet = false;
   function zbudujSzkielet(root) {
-    root.innerHTML = '<div class="zd-app" id="zd-app"><header class="zd-nagl" id="zd-nagl"></header><div id="zd-alarm"></div><main class="zd-kafle">' +
+    root.innerHTML = '<div class="zd-app" id="zd-app"><header class="zd-nagl" id="zd-nagl"></header><div id="zd-nowa" role="status"></div><div id="zd-alarm"></div><main class="zd-kafle">' +
       '<section class="zd-kafel zd-lewy" aria-label="Rozmowy"><div class="zd-pas zd-pas-g"><label class="zd-szukaj">' + IK.szukaj + '<span class="zd-ukryte">Szukaj</span>' +
       '<input id="zd-szukaj" type="text" placeholder="Szukaj" autocomplete="off" data-test="szukaj"></label></div>' +
       '<nav class="zd-pas-s zd-lista" id="zd-lista" aria-label="Lista rozmów"></nav><div class="zd-pas zd-pas-d" id="zd-ja"></div></section>' +
@@ -4733,6 +4855,13 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     app.setAttribute('data-widok', S.widok);
     app.setAttribute('data-wybrana', typeof S.wybrana === 'number' ? 'r' + S.wybrana : String(S.wybrana).slice(0, 1));
     ustaw($('#zd-nagl'), htmlNaglowek());
+    // pasek „Jest nowa wersja” staje nad kaflami i zabiera rozmowie trochę miejsca: kto był na końcu rozmowy, zostaje na końcu
+    var nw = $('#zd-nowa'), hnw = htmlNowaWersja();
+    if (nw.__h !== hnw) {
+      var zw0 = $('#zd-wiad'), naKoncu0 = zw0.scrollHeight - zw0.scrollTop - zw0.clientHeight < 60;
+      ustaw(nw, hnw);
+      if (naKoncu0) zw0.scrollTop = zw0.scrollHeight;
+    }
     ustaw($('#zd-alarm'), S.blad ? '<div class="zd-alarm" role="alert" data-test="alarm"><span>' + esc(S.blad) + '</span><button type="button" class="zd-btn" data-a="ponow">Spróbuj ponownie</button></div>' : '');
     ustaw($('#zd-lista'), htmlLista());
     ustaw($('#zd-ja'), htmlJa());
@@ -4898,6 +5027,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     if (a === 'motyw') ustawMotyw(v);
     else if (a === 'wyloguj') wyloguj();
     else if (a === 'ponow') ponow();
+    else if (a === 'odswiez') odswiez();
     else if (a === 'wlacz') wlacz();
     else if (a === 'wylacz') wylacz();
     else if (a === 'proba') proba();

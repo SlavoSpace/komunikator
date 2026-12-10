@@ -40,6 +40,8 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   wybór GIF-a), potem wraca ze szczegółów do rozmowy i z rozmowy do listy; dopiero z listy wychodzi z aplikacji.
 - **Aplikacja na Androida** — plik do instalacji i trzy kroki: zdzislaw.dysza.app/android/ (ramka na tę stronę; logowanie i powiadomienia
   jak w przeglądarce Chrome tego telefonu).
+- **Nowa wersja** — otwarta aplikacja sama zauważa, że opublikowano nowszą stronę: pod nagłówkiem pojawia się pasek
+  „Jest nowa wersja — odśwież”. Stuknięcie wczytuje nową stronę i wraca do otwartej rozmowy; samo nic się nie przeładowuje.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
 - **Powiadomienia** — każdy włącza je raz na swoim urządzeniu: „Włącz powiadomienia”, potem „Wyślij próbne
   powiadomienie” (urządzenie pokazuje je i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło).
@@ -53,4 +55,4 @@ które same pilnują dostępu.
 Powiadomienia wysyła funkcja `zdzislaw-push` (Web Push); treść jest szyfrowana dla jednego urządzenia.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-09 21:30 · d8984a3
+Wersja 2026-12-10 14:33 · 1f680dd
