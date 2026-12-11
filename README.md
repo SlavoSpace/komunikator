@@ -21,7 +21,7 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
 - **Oznaczanie osób** — w grupie po wpisaniu @ pojawia się lista osób tej grupy i „wszyscy”. Oznaczona osoba dostaje
   powiadomienie na telefon (kto i w jakiej grupie — bez treści wiadomości), a przy rozmowie na liście staje znak @.
 - **Przydomki** — każdy może wybrać jedno słowo, pod którym widać go w rozmowach zamiast imienia (karta „Przydomek”
-  w kąciku ZDZISŁAWA). Login, imię i nazwisko zostają; osoby o tym samym imieniu bez przydomka dostają literę nazwiska.
+  w ustawieniach). Login, imię i nazwisko zostają; osoby o tym samym imieniu bez przydomka dostają literę nazwiska.
 - **Nowa wiadomość daje znać** — każda wiadomość (także w grupie) wysyła na urządzenia odbiorców powiadomienie systemowe:
   kto pisze i w jakiej rozmowie, bez treści. Działa, gdy karta jest w tle albo zamknięta; stuknięcie otwiera tę rozmowę.
   Kto ma rozmowę przed oczami, powiadomienia nie dostaje. Na karcie przeglądarki ikona dostaje czerwoną kropkę z liczbą
@@ -36,6 +36,10 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
 - **Zmiana płatności** — dyspozytor pisze u ZDZISŁAWA „Zmiana” i kod zamówienia, wypełnia formularz (Gotówka, Karta,
   BLIK — jeden albo dwa sposoby, razem kwota zamówienia) i wysyła wniosek do grupy wniosków. Osoba, która prowadzi
   Rejestr Fabryki, zatwierdza go albo odrzuca; zatwierdzenie zapisuje płatność we wpisie Rejestru.
+- **Ogłoszenia** — kto należy do grupy, pisze u ZDZISŁAWA „Ogłoszenie” i wypełnia formularz: grupa, treść, załącznik
+  (zdjęcie albo plik PDF, Word, Excel, PowerPoint, TXT, CSV do 10 MB), czas trwania (dziś, 3, 7 albo 30 dni) i kolor kartki.
+  Ogłoszenie staje w grupie jako kartka z małym „OK”. Kto nie stuknie „OK”, nie czyta dalszych wiadomości tej grupy
+  i w niej nie pisze. Po czasie trwania ogłoszenie znika. Autor widzi, kto potwierdził, i może ogłoszenie wycofać.
 - **Przycisk „Wstecz”** — w telefonie z Androidem i w przeglądarce zamyka to, co na wierzchu (powiększone zdjęcie, pasek reakcji,
   wybór GIF-a), potem wraca ze szczegółów do rozmowy i z rozmowy do listy; dopiero z listy wychodzi z aplikacji.
 - **Aplikacja na Androida** — plik do instalacji i trzy kroki: zdzislaw.dysza.app/android/ (ramka na tę stronę; logowanie i powiadomienia
@@ -44,8 +48,15 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   „Jest nowa wersja — odśwież”. Stuknięcie wczytuje nową stronę i wraca do otwartej rozmowy; samo nic się nie przeładowuje.
 - **Aplikacja na iPhone'a i iPada** — ta sama strona w aplikacji ze sklepu (na razie próbnej, z TestFlight). Powiadomienia
   włącza się w niej tak samo, jednym przyciskiem; przychodzą drogą Apple, a liczbę nieprzeczytanych na ikonie stawia system.
+- **Ustawienia** — żółty znak promieniowania w prawym górnym rogu (ten sam, co na plecach ZDZISŁAWA) otwiera okno ustawień:
+  powiadomienia na tym urządzeniu, ostatnie próby, moje urządzenia, przydomek, ZDZISŁAW jako ikona i wylogowanie.
+  Zamyka je krzyżyk, ten sam znak, Esc albo „Wstecz”.
+- **Kącik ZDZISŁAWA** — ZDZISŁAW obraca się powoli i wita po przydomku albo imieniu. Stuknięty mówi na 5 sekund to samo,
+  co na planie sali w Tablicy: imieniny, kawał, święto dnia, wzór, Księżyc, „ZDZISŁAW donosi” albo pochwała. Wszystko
+  liczy się na urządzeniu — bez sieci. Postać stoi w miejscu i jest zawsze cała; długi tekst dostaje mniejsze pismo.
+  Przy ustawieniu systemu „ogranicz ruch” ZDZISŁAW stoi przodem.
 - **Ikona na ekranie** — iPhone i iPad: Safari → Udostępnij → „Do ekranu początkowego”; Android i komputer: „Zainstaluj aplikację”.
-- **Powiadomienia** — każdy włącza je raz na swoim urządzeniu: „Włącz powiadomienia”, potem „Wyślij próbne
+- **Powiadomienia** — każdy włącza je raz na swoim urządzeniu, w ustawieniach: „Włącz powiadomienia”, potem „Wyślij próbne
   powiadomienie” (urządzenie pokazuje je i odsyła potwierdzenie, a aplikacja pokazuje, po ilu sekundach doszło).
   Na iPhonie i iPadzie powiadomienia działają po otwarciu aplikacji z ikony na ekranie (iOS i iPadOS 16.4 lub nowszy) —
   karty Safari w tle system nie budzi.
@@ -58,4 +69,4 @@ Powiadomienia wysyła funkcja `zdzislaw-push`: do przeglądarek drogą Web Push 
 do aplikacji na iPhone'a i iPada drogą Apple — w obu tylko „kto pisze i gdzie”, bez treści wiadomości.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-10 16:03 · 52d1435
+Wersja 2026-12-11 13:34 · 388841b
