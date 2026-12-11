@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-11 13:34 · 388841b">
+<meta name="zdzislaw-wersja" content="2026-12-11 18:41 · 23b5c42">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -731,6 +731,15 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 .zd .zd-og-wyc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
 .zd .zd-og-wyc p{grid-column:1/-1;font-size:13px;line-height:18px;color:var(--tekst2);text-align:center;text-wrap:pretty}
 .zd .zd-og-wyc p.zd-zle{color:var(--zle)}
+/* kto przeczytał wiadomość w grupie (wersja 0.15): licznik pod ostatnią własną wiadomością i kafel z listą osób.
+   Przycisk licznika ma pole dotyku 44 px; w układzie zajmuje 30 px (ujemne marginesy), żeby stał tuż pod dymkiem. */
+.zd .zd-odcz{margin-top:-4px;padding:0 44px 0 0;display:flex;justify-content:flex-end}
+.zd .zd-odcz-b{height:44px;margin:-7px 0;display:inline-flex;align-items:center;font-family:var(--mono);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--tekst2);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--tekst2) 45%,transparent);text-underline-offset:3px}
+.zd .zd-odcz-b .zd-ikona{width:14px;height:14px;margin-left:2px}
+@media (hover:hover){.zd .zd-odcz-b:hover{color:var(--akcent)}}
+.zd .zd-odcz-w{padding:14px 17px 6px;display:flex;flex-direction:column;gap:4px}
+.zd .zd-odcz-e{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--tekst2);font-variant-numeric:tabular-nums}
+.zd .zd-odcz-w p{font-size:15px;line-height:22px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 
 </style>
 </head>
@@ -2364,6 +2373,18 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     return { ok: true, uwaga: '' };
   }
   /** komunikat dla osoby z błędu przy ogłoszeniach (publikacja, „OK”, wycofanie, plik); reszta jak komunikat() */
+  /* ── kto przeczytał wiadomość w grupie (wersja 0.15, migracja 016) ──
+     „czytaja” z bazy: po jednej pozycji na osobę z grupy (bez wskazania osoby) — numer ostatniej mojej wiadomości, do której
+     ta osoba doczytała (0 — do żadnej). */
+  /** ile osób przeczytało moją wiadomość o tym numerze i ile jest wszystkich: { ile, z }; null — baza nic o tym nie mówi */
+  function odczyt(czytaja, id) {
+    if (!Array.isArray(czytaja) || typeof id !== 'number' || !(id > 0)) return null;
+    var ile = 0;
+    for (var i = 0; i < czytaja.length; i++) if (Number(czytaja[i]) >= id) ile++;
+    return { ile: ile, z: czytaja.length };
+  }
+  /** napis licznika: „Przeczytane: 3 z 5” */
+  function odczytNapis(c) { return 'Przeczytane: ' + c.ile + ' z ' + c.z; }
   function ogKomunikat(e) {
     var m = String((e && e.message) || e || '');
     if (/NAJPIERW_OK/.test(m)) return 'W tej grupie czeka na Ciebie inne ogłoszenie. Stuknij w nim „OK” — potem opublikujesz swoje.';
@@ -2406,7 +2427,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
     ogPolecenie: ogPolecenie, ogKolor: ogKolor, ogCzas: ogCzas, ogDoNapis: ogDoNapis, ogDoKiedy: ogDoKiedy, ogMinelo: ogMinelo, ogCzeka: ogCzeka,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
-    ogFormularz: ogFormularz, ogKomunikat: ogKomunikat };
+    ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3964,7 +3985,7 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.14 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.15 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -3991,6 +4012,9 @@ window.ZdzWiesci = W;
    Wersja 0.14: ogłoszenia w grupach — słowo „ogłoszenie” u ZDZISŁAWA otwiera formularz (grupa, treść, załącznik, czas
    trwania, kolor kartki); ogłoszenie stoi w grupie jako kartka z małym „OK”. Kto nie stuknie „OK”, nie dostaje z bazy
    dalszych wiadomości tej grupy i w niej nie pisze; po czasie trwania ogłoszenie znika (baza, migracja 015).
+   Wersja 0.15: kto przeczytał wiadomość w grupie — pod ostatnią własną wiadomością licznik „Przeczytane: n z m”, po
+   stuknięciu kafel „Kto przeczytał” (dostaje go tylko autor wiadomości); przy starszych własnych wiadomościach ten sam
+   kafel otwiera wiersz w pasku reakcji. Baza niczego nowego nie zapisuje — pokazuje wskaźniki czytania (migracja 016).
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -4017,7 +4041,8 @@ window.ZdzWiesci = W;
     przyd: null,                                         // karta przydomka w użyciu: { kto: 'ja' | id osoby, formularz, tekst, praca, blad, pewny }
     ust: false,                                          // okno ustawień otwarte (znak promieniowania w nagłówku, wersja 0.13)
     wn: pustyWn(),                                       // zmiana płatności przez wniosek (wersja 0.10)
-    og: pustyOg(), baza015: false                        // ogłoszenia w grupach (wersja 0.14); baza015 — czy baza je zna
+    og: pustyOg(), baza015: false,                       // ogłoszenia w grupach (wersja 0.14); baza015 — czy baza je zna
+    odczyt: null                                         // otwarty kafel „Kto przeczytał” (wersja 0.15): { id, rozmowa, stan, osoby, przeczytalo, osob, blad }
   };
   // ogłoszenia: praca i blad — „OK” w drodze i odmowa bazy, po numerze ogłoszenia; potw — otwarty kafel „Potwierdzenia”
   // { id, rozmowa, stan, osoby, potwierdzen, osob, pewny, praca, blad }; zegar — o ile zegar bazy różni się od zegara urządzenia (ms)
@@ -4128,6 +4153,7 @@ window.ZdzWiesci = W;
     if (S.widok === 'panel' && !szeroko()) {
       if (S.karta) return zamknijKarte;
       if (S.og.potw) return ogPotwZamknij;
+      if (S.odczyt) return odczytZamknij;
       if (S.grupa) return function () { S.grupa = null; S.widok = 'rozmowa'; render(); };
       return function () { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); };
     }
@@ -4231,6 +4257,7 @@ window.ZdzWiesci = W;
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; S.ust = false; Gify.wyczysc();
     uciszZdzislawa();
     S.wn = pustyWn(); zalegaRozmowa = '';
+    S.odczyt = null; odczOst = {};
     S.og = pustyOg(); S.baza015 = false; PLIKI = {}; clearTimeout(plikiCzas); ogRuch = {};
     szkielet = false;
     document.title = 'ZDZISŁAW';
@@ -4393,8 +4420,9 @@ window.ZdzWiesci = W;
   }
   async function wczytajStart() {
     try {
+      var nrOdcz = ++odczNr, stareOdcz = {};
       var s = await baza.rpc('zdzislaw_start', {}), bylyZaslony = {};
-      ((S.start && S.start.rozmowy) || []).forEach(function (r) { if (r.blokada) bylyZaslony[r.id] = r.blokada; });
+      ((S.start && S.start.rozmowy) || []).forEach(function (r) { if (r.blokada) bylyZaslony[r.id] = r.blokada; if (Array.isArray(r.czytaja)) stareOdcz[r.id] = r.czytaja; });
       S.start = s; S.osoby = {};
       (s.osoby || []).forEach(function (o) { S.osoby[o.id] = o; });
       // baza z migracją 008 podaje przy rozmowach pole „wzmianki”; sprawdzam to raz, na danych prosto z bazy — strona sama
@@ -4406,6 +4434,8 @@ window.ZdzWiesci = W;
       S.baza015 = (s.rozmowy || []).some(function (r) { return 'blokada' in r; });
       (s.rozmowy || []).forEach(function (r) {
         if (r.blokada) { r.ukryte = r.ukryte || 0; r.nowe = Math.max(0, (r.nowe || 0) - r.ukryte); } else { r.blokada = null; r.ukryte = 0; }
+        // odczyty moich wiadomości (wersja 0.15): lista z pytania wysłanego wcześniej niż ostatnio przyjęte nie cofa licznika
+        if (r.rodzaj === 'grupa' && Array.isArray(r.czytaja)) { if (nrOdcz < (odczOst[r.id] || 0)) r.czytaja = stareOdcz[r.id] || r.czytaja; else odczOst[r.id] = nrOdcz; }
         // zasłona zniknęła albo przesunęła się dalej, a rozmowa jest wczytana: doczytuję to, co odsłonięte
         var byla = bylyZaslony[r.id], wz = S.wiad[r.id];
         if (byla && (!r.blokada || r.blokada > byla) && wz && wz.wczytane) {
@@ -4418,7 +4448,8 @@ window.ZdzWiesci = W;
       if (!S.zn) S.zn = S.startZn;
       if (!S.czas) S.czas = s.teraz;
       // wybrana rozmowa mogła zniknąć (grupa wyłączona, zmiana zespołu)
-      if (typeof S.wybrana === 'number' && !rozmowa(S.wybrana)) { S.wybrana = 'z'; S.grupa = null; }
+      if (typeof S.wybrana === 'number' && !rozmowa(S.wybrana)) { S.wybrana = 'z'; S.grupa = null; S.odczyt = null; }
+      if (S.odczyt && S.odczyt.stan !== 'laduje') odczytWczytaj(S.odczyt);      // skład grupy mógł się zmienić: otwarta lista „Kto przeczytał” czyta się od nowa
       wczytajGify();
       return true;
     } catch (e) { if (koniecSesji(e)) return false; S.blad = R.komunikat(e); return false; }
@@ -4483,7 +4514,7 @@ window.ZdzWiesci = W;
     w.praca = true;
     var przed = starsze && w.lista.length ? w.lista.filter(function (m) { return typeof m.id === 'number'; })[0] : null;
     try {
-      var odp = await baza.rpc('zdzislaw_wiadomosci', { p_rozmowa: id, p_przed: przed ? przed.id : null, p_ile: 50 });
+      var nrOdcz = ++odczNr, odp = await baza.rpc('zdzislaw_wiadomosci', { p_rozmowa: id, p_przed: przed ? przed.id : null, p_ile: 50 });
       var mam = {};
       w.lista.forEach(function (m) { mam[m.id] = true; });
       var nowe = (odp.wiadomosci || []).filter(function (m) { return !mam[m.id]; });
@@ -4493,6 +4524,7 @@ window.ZdzWiesci = W;
       w.wczytane = true; w.stan = 'ok';
       var r = rozmowa(id);
       if (r && r.rodzaj === 'para' && odp.czyta != null) r.czyta = Math.max(r.czyta || 0, odp.czyta);
+      odczytyUstaw(r, odp.czytaja, nrOdcz);                             // grupa: odczyty moich wiadomości (wersja 0.15)
       if (r && 'blokada' in odp) { r.blokada = odp.blokada || null; r.ukryte = r.blokada ? odp.ukryte || 0 : 0; }       // ogłoszenie, które czeka na moje „OK”
     } catch (e) {
       if (koniecSesji(e)) return;
@@ -4535,7 +4567,7 @@ window.ZdzWiesci = W;
   function widacRozmowe() { return !wasko() || S.widok === 'rozmowa'; }
   async function coNowego() {
     if (S.etap !== 'app' || !baza.sesja() || !S.start) { if (S.etap === 'app' && baza.sesja()) { await wczytajStart(); render(); planujNowe(CO_NOWE); } return; }
-    var odp, ogNr0 = ogNr;
+    var odp, ogNr0 = ogNr, nrOdcz = ++odczNr;
     try { odp = await baza.rpc('zdzislaw_nowe', { p_od: S.zn, p_czas: S.czas }); }
     catch (e) { if (koniecSesji(e)) return; planujNowe(document.hidden ? CO_NOWE_W_TLE : CO_NOWE * 2); return; }
     if (S.etap !== 'app') return;
@@ -4568,6 +4600,13 @@ window.ZdzWiesci = W;
       if (!r || (r.moje || 0) >= c.do) return;
       r.moje = c.do;
       if ((r.nowe || r.wzmianki) && (!r.ostatnia || r.ostatnia.id <= c.do)) { r.nowe = 0; r.wzmianki = 0; zmiana = true; }
+    });
+    // odczyty moich wiadomości w grupach (wersja 0.15): baza podaje grupy, w których ktoś inny właśnie coś doczytał — licznik
+    // pod wiadomością zmienia się sam, a otwarta lista „Kto przeczytał” czyta się od nowa
+    (odp.odczyty || []).forEach(function (x) {
+      if (!odczytyUstaw(rozmowa(x.rozmowa), x.czytaja, nrOdcz)) return;
+      zmiana = true;
+      if (S.odczyt && S.odczyt.rozmowa === x.rozmowa && S.odczyt.stan !== 'laduje') odczytWczytaj(S.odczyt);
     });
     // reakcje zmienione od poprzedniego pytania: wiadomość dostaje pełną listę (moja zmiana „w drodze” ma pierwszeństwo)
     (odp.reakcje || []).forEach(function (x) {
@@ -4644,7 +4683,7 @@ window.ZdzWiesci = W;
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
       if (S.wybrana === 'z') S.zdz = S.zdz.filter(function (x) { return x.typ === 'og-formularz'; });      // zaczęte ogłoszenie czeka na powrót
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
-      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null;
+      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
       if (S.zal.length) S.zalInne[S.wybrana] = S.zal;
       S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = ''; S.gify = null; S.odp = null;
@@ -5339,6 +5378,8 @@ window.ZdzWiesci = W;
       });
       h += '</div>';
     }
+    var oc = odczytWiadomosci(m);                                     // własna wiadomość w grupie: kto ją przeczytał (wersja 0.15)
+    if (oc) h += '<button type="button" class="zd-reak-kop" data-a="reak-odczyt" data-id="' + m.id + '" data-test="reak-odczyt">' + IK.ptaszki + '<span>Kto przeczytał · ' + oc.ile + ' z ' + oc.z + '</span></button>';
     if (m.tresc) h += '<button type="button" class="zd-reak-kop" data-a="reak-kopiuj" data-id="' + m.id + '" data-test="reak-kopiuj">' + IK.kopiuj + '<span>' + (S.reak && S.reak.skopiowano ? 'Skopiowano' : 'Kopiuj tekst') + '</span></button>';
     if (mozeOdp(m)) h += '<button type="button" class="zd-reak-kop" data-a="reak-odp" data-id="' + m.id + '" data-test="reak-odpowiedz">' + IK.odpM + '<span>Odpowiedz</span></button>';
     return h;
@@ -5726,7 +5767,7 @@ window.ZdzWiesci = W;
   // numer w dymku rozmowy (tylko u osoby z dostępem do kart): karta otwiera się w prawym kaflu, nic nie trafia do rozmowy
   async function otworzKarte(numer) {
     var stan = { skad: S.wybrana === 'z' ? 'z' : 'rozmowa', numer: numer, stan: 'laduje', k: null, limit: 3, otwarte: {} };
-    S.karta = stan; S.grupa = null; S.widok = 'panel';
+    S.karta = stan; S.grupa = null; S.odczyt = null; S.widok = 'panel';
     render();
     try {
       var k = await pobierzKarte(numer);
@@ -5811,7 +5852,7 @@ window.ZdzWiesci = W;
     var w = S.wiad[rid];
     if (!w || !w.wczytane) return;
     try {
-      var odp = await baza.rpc('zdzislaw_wiadomosci', { p_rozmowa: rid, p_przed: null, p_ile: 200 });
+      var nrOdcz = ++odczNr, odp = await baza.rpc('zdzislaw_wiadomosci', { p_rozmowa: rid, p_przed: null, p_ile: 200 });
       var nowe = odp.wiadomosci || [], swieze = {}, mam = {};
       w = S.wiad[rid];
       if (!w || !w.lista) return;
@@ -5827,6 +5868,7 @@ window.ZdzWiesci = W;
       var r = rozmowa(rid), j = ja(), ost = nowe.length ? nowe[nowe.length - 1] : null;
       if (!r) return;
       if ('blokada' in odp) { r.blokada = odp.blokada || null; r.ukryte = r.blokada ? odp.ukryte || 0 : 0; }
+      odczytyUstaw(r, odp.czytaja, nrOdcz);
       if (ost && (!r.ostatnia || r.ostatnia.id < ost.id)) r.ostatnia = { id: ost.id, autor: ost.autor, tresc: String(ost.tresc).slice(0, 160), utworzono: ost.utworzono, zdjecie: !!ost.zdjecie, gif: !!ost.gif, ogloszenie: !!ost.ogloszenie };
       r.nowe = w.lista.filter(function (m) { return typeof m.id === 'number' && m.id > (r.moje || 0) && (!j || m.autor !== j.id); }).length;
     } catch (e) { koniecSesji(e); }
@@ -6128,7 +6170,7 @@ window.ZdzWiesci = W;
     var m = ogWiad(Number(id));
     if (!m) return;
     var st = S.og.potw = { id: m.id, rozmowa: m.rozmowa, stan: 'laduje', osoby: [], potwierdzen: m.ogloszenie.potwierdzen || 0, osob: m.ogloszenie.osob || 0, pewny: false, praca: false, blad: '' };
-    S.karta = null; S.grupa = null; S.widok = 'panel';
+    S.karta = null; S.grupa = null; S.odczyt = null; S.widok = 'panel';
     render();
     ogPotwWczytaj(st);
   }
@@ -6179,9 +6221,89 @@ window.ZdzWiesci = W;
     if (S.etap === 'app') render();
   }
 
+  /* ───────────── kto przeczytał wiadomość w grupie (wersja 0.15, migracja 016) ─────────────
+     Baza trzyma dla każdej osoby w każdej rozmowie wskaźnik „dokąd doczytała”. Przy grupie podaje mi listę „czytaja”: po jednej
+     pozycji na osobę z grupy (bez wskazania osoby) — numer ostatniej MOJEJ wiadomości, do której ta osoba doczytała. Z tej
+     listy strona liczy „Przeczytane: n z m” dla każdej mojej wiadomości (R.odczyt). KTO przeczytał, baza podaje na żądanie
+     i tylko autorowi wiadomości (zdzislaw_kto_przeczytal). Rozmowy we dwoje zostają przy zielonych „ptaszkach”. Baza bez
+     migracji 016 listy nie podaje — wtedy licznika, wiersza w pasku ani kafla nie ma. */
+  // Lista przychodzi trzema drogami (lista rozmów, rozmowa, „co nowego”); odpowiedź na pytanie wysłane wcześniej niż ostatnio
+  // przyjęte nie cofa licznika na ekranie. Wynik: true — lista tej grupy się zmieniła.
+  var odczNr = 0, odczOst = {};
+  function odczytyUstaw(r, lista, nr) {
+    if (!r || r.rodzaj !== 'grupa' || !Array.isArray(lista) || nr < (odczOst[r.id] || 0)) return false;
+    odczOst[r.id] = nr;
+    if (JSON.stringify(r.czytaja || null) === JSON.stringify(lista)) return false;
+    r.czytaja = lista;
+    return true;
+  }
+  // moja zapisana zwykła wiadomość w grupie, o której odczytach baza coś mówi: { ile, z }; inaczej null (rozmowa we dwoje,
+  // ogłoszenie — ma swoje potwierdzenia, cudza wiadomość, wiadomość w drodze, grupa bez innych osób, baza bez migracji 016)
+  function odczytWiadomosci(m) {
+    var j = ja(), r = m && typeof m.id === 'number' && !m.ogloszenie && j && m.autor === j.id ? rozmowa(m.rozmowa) : null;
+    var c = r && r.rodzaj === 'grupa' ? R.odczyt(r.czytaja, m.id) : null;
+    return c && c.z > 0 ? c : null;
+  }
+  // licznik pod moją ostatnią wiadomością w grupie; stuknięcie otwiera kafel „Kto przeczytał”
+  function htmlOdczytLicznik(m) {
+    var c = odczytWiadomosci(m);
+    if (!c) return '';
+    var n = R.odczytNapis(c);
+    return '<div class="zd-odcz"><button type="button" class="zd-odcz-b" data-a="odczyt" data-id="' + m.id + '" aria-label="' + esc(n) + ' — pokaż, kto" data-test="odczyt-ile">' + esc(n) + IK.dalej + '</button></div>';
+  }
+  // lista osób z bazy; pytania idą po kolei (prośba w trakcie poprzedniej czeka na jej koniec), a odmowa bazy — wiadomości
+  // już nie ma, nie należę do grupy — zamyka kafel
+  async function odczytWczytaj(st) {
+    if (st.praca) { st.jeszcze = true; return; }
+    st.praca = true;
+    try {
+      var odp = await baza.rpc('zdzislaw_kto_przeczytal', { p_wiadomosc: st.id });
+      if (S.odczyt !== st) return;
+      st.stan = 'ok'; st.osoby = odp.osoby || []; st.przeczytalo = odp.przeczytalo || 0; st.osob = odp.osob || 0; st.blad = '';
+      // na liście jest osoba, której strona jeszcze nie zna (doszła do grupy po wczytaniu listy rozmów): lista osób od nowa, raz
+      if (!st.dociagnieto && st.osoby.some(function (x) { return !osoba(x.osoba); })) { st.dociagnieto = true; wczytajStart().then(function () { if (S.etap === 'app') render(); }); }
+    } catch (e) {
+      if (koniecSesji(e) || S.odczyt !== st) return;
+      if (/NIE_MA:|BRAK_DOSTEPU|ZLA_WARTOSC/.test(String((e && e.message) || ''))) { odczytZamknij(); return; }
+      if (st.stan !== 'ok') { st.stan = 'blad'; st.blad = R.komunikat(e); }          // lista, która już stoi, zostaje do następnej udanej próby
+    }
+    st.praca = false;
+    if (st.jeszcze) { st.jeszcze = false; odczytWczytaj(st); return; }
+    if (S.etap === 'app') render();
+  }
+  function odczytOtworz(id) {
+    var m = wiadomoscPoId(Number(id)), c = odczytWiadomosci(m);
+    if (!c) return;
+    var st = S.odczyt = { id: m.id, rozmowa: m.rozmowa, stan: 'laduje', osoby: [], przeczytalo: c.ile, osob: c.z, blad: '', praca: false, jeszcze: false, dociagnieto: false };
+    S.karta = null; S.grupa = null; S.og.potw = null; S.widok = 'panel';
+    render();
+    odczytWczytaj(st);
+  }
+  function odczytZamknij() {
+    S.odczyt = null;
+    if (!szeroko() && S.widok === 'panel') S.widok = 'rozmowa';
+    render();
+    if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);
+  }
+  function htmlOdczyt(st) {
+    var m = wiadomoscPoId(st.id), c = m ? R.cytat(m, S.osoby, (ja() || {}).id) : null;
+    var h = m ? '<div class="zd-odcz-w" data-test="odczyt-wiadomosc"><span class="zd-odcz-e">Twoja wiadomość · ' + esc(ogKiedy(m.utworzono)) + '</span><p>' + esc(c.tekst) + '</p></div>' : '';
+    if (st.stan === 'laduje') return h + '<p class="zd-pusto">Wczytuję…</p>';
+    if (st.stan === 'blad') return h + '<p class="zd-pusto" role="alert" data-test="odczyt-blad">' + esc(st.blad) + '</p>';
+    if (!st.osoby.length) return h + '<p class="zd-pusto" data-test="odczyt-pusto">W tej grupie nie ma teraz nikogo poza Tobą.</p>';
+    h += '<div class="zd-lista zd-og-lista" data-test="odczyt-lista">';
+    st.osoby.forEach(function (x) {
+      var o = osoba(x.osoba);
+      if (!o) return;
+      h += '<div class="zd-w" data-test="odczyt-osoba" data-ok="' + (x.przeczytane ? 1 : 0) + '">' + awatar(o) + '<span class="zd-w-t"><span class="zd-w-n" title="' + esc(o.pelne) + '">' + esc(o.pelne) + '</span><span class="zd-w-p">' + esc(R.opisOsoby(o)) + '</span></span>' +
+        '<span class="zd-znaczek ' + (x.przeczytane ? 'zd-ok' : 'zd-czeka') + '">' + (x.przeczytane ? 'przeczytane' : 'jeszcze nie') + '</span></div>';
+    });
+    return h + '</div>';
+  }
+
   /* ───────────── grupy: ustawienia (Architekt) ───────────── */
   function otworzGrupe(r) {
-    S.karta = null;
+    S.karta = null; S.odczyt = null;
     S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, blad: '', praca: false, pewny: false }
       : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, blad: '', praca: false, pewny: false };
     S.widok = 'panel';
@@ -6682,9 +6804,11 @@ window.ZdzWiesci = W;
     if (m.stan === 'wysylam') return { opis: 'Wysyłam', ikona: IK.zegar, klasa: '' };
     if (m.stan === 'blad') return { opis: 'Nie wysłano', ikona: IK.uwaga, klasa: ' zd-zle' };
     if (r && r.rodzaj === 'para' && (r.czyta || 0) >= m.id) return { opis: 'Przeczytane', ikona: IK.ptaszki, klasa: ' zd-akc' };
+    var c = odczytWiadomosci(m);                                      // grupa (wersja 0.15): dwa „ptaszki”, gdy przeczytał ktokolwiek; zielone, gdy wszyscy
+    if (c && c.ile > 0) return { opis: R.odczytNapis(c), ikona: IK.ptaszki, klasa: c.ile >= c.z ? ' zd-akc' : '' };
     return { opis: 'Wysłane', ikona: IK.ptaszek, klasa: '' };
   }
-  function htmlGrupaWiad(g, r, mojeId) {
+  function htmlGrupaWiad(g, r, mojeId, ostMoja) {
     var moja = g.autor === mojeId, o = osoba(g.autor), h = '<div class="zd-gr' + (moja ? ' zd-moja' : '') + '" data-test="' + (moja ? 'moje' : 'cudze') + '">';
     if (moja) h += '<div class="zd-linia"><span class="zd-czas">' + esc(g.czas) + '</span></div>';
     else h += '<div class="zd-linia">' + (r && r.rodzaj === 'grupa' ? '<span class="zd-kto">' + esc(o ? o.imie : 'Ktoś') + '</span>' + (R.napisRoli(o) ? '<span class="zd-skad">' + esc(R.napisRoli(o)) + '</span>' : '') : '') +
@@ -6699,6 +6823,7 @@ window.ZdzWiesci = W;
         (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
       if (m.stan === 'blad') h += '<div class="zd-blad-w"><span>' + esc(m.blad || 'Nie wysłano.') + '</span><button type="button" class="zd-lacze" data-a="ponow-wiad" data-id="' + esc(m.id) + '" data-test="ponow-wiad">Wyślij ponownie</button></div>';
       h += htmlReakcje(m) + (m.wniosek ? '' : htmlZamowienia(m));
+      if (moja && ostMoja != null && m.id === ostMoja) h += htmlOdczytLicznik(m);      // grupa: „Przeczytane: n z m” pod moją ostatnią wiadomością
     });
     return h + '</div>';
   }
@@ -6829,13 +6954,14 @@ window.ZdzWiesci = W;
     if (d.stan === 'blad' && !d.lista.length) return '<p class="zd-pusto">' + esc(d.blad || 'Nie wczytałem rozmowy.') + '</p>';
     var h = d.wiecej ? '<button type="button" class="zd-lacze zd-starsze" data-a="starsze" data-test="starsze">Pokaż starsze</button>' : '';
     if (!d.lista.length) return h + '<p class="zd-pusto" data-test="pusta-rozmowa">' + (r && r.rodzaj === 'grupa' ? 'Tu jeszcze nikt nie pisał.' : 'Napisz pierwszą wiadomość.') + '</p>';
-    var zaslona = false;
+    var zaslona = false, ostMoja = null;                              // ostMoja: moja ostatnia zapisana zwykła wiadomość w grupie — pod nią stoi licznik odczytów
+    if (r && r.rodzaj === 'grupa' && j) d.lista.forEach(function (m) { if (typeof m.id === 'number' && m.autor === j.id && !m.ogloszenie && (ostMoja === null || m.id > ostMoja)) ostMoja = m.id; });
     R.podzielWiadomosci(d.lista).forEach(function (c) {
       if (c.typ === 'dzien') h += '<div class="zd-dzien">' + esc(c.napis) + '</div>';
       else if (c.typ === 'ogloszenie') {                               // kartka; pod tą, która czeka na moje „OK” — zasłona
         h += htmlOgloszenie(c.m, r, j && j.id);
         if (r && r.blokada === c.m.id) { h += htmlZaslona(r); zaslona = true; }
-      } else h += htmlGrupaWiad(c, r, j && j.id);
+      } else h += htmlGrupaWiad(c, r, j && j.id, ostMoja);
     });
     if (r && r.blokada && !zaslona) h += htmlZaslona(r);
     return h;
@@ -7242,6 +7368,11 @@ window.ZdzWiesci = W;
       return { tytul: 'Potwierdzenia', test: 'potwierdzenia', tresc: htmlOgPotwierdzenia(st), dol: htmlOgPotwDol(st),
         prawa: '<span class="zd-czas" data-test="og-potw-ile">' + st.potwierdzen + ' z ' + st.osob + '</span>' + okr('og-potw-zamknij', 'Zamknij potwierdzenia', IK.zamknij, '', ' data-test="og-potw-zamknij"') };
     }
+    if (S.odczyt && S.odczyt.rozmowa === w) {
+      var so = S.odczyt;
+      return { tytul: 'Kto przeczytał', test: 'odczyt', tresc: htmlOdczyt(so), dol: wersjaStopka(),
+        prawa: '<span class="zd-czas" data-test="odczyt-naglowek">' + so.przeczytalo + ' z ' + so.osob + '</span>' + okr('odczyt-zamknij', 'Zamknij listę', IK.zamknij, '', ' data-test="odczyt-zamknij"') };
+    }
     if (w === 'z') {
       return { tytul: 'ZDZISŁAW', prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),
         tresc: (S.d ? htmlPowitanie() : '<p class="zd-pusto">Wczytuję…</p>') };
@@ -7582,6 +7713,9 @@ window.ZdzWiesci = W;
     else if (a === 'og-wycofaj') { if (S.og.potw) { S.og.potw.pewny = true; S.og.potw.blad = ''; render(); } }
     else if (a === 'og-wycofaj-nie') { if (S.og.potw) { S.og.potw.pewny = false; S.og.potw.blad = ''; render(); } }
     else if (a === 'og-wycofaj-tak') ogWycofaj();
+    else if (a === 'odczyt') odczytOtworz(id);
+    else if (a === 'reak-odczyt') { zamknijReakcje(); odczytOtworz(id); }
+    else if (a === 'odczyt-zamknij') odczytZamknij();
     else if (a === 'karta') otworzKarte(b.getAttribute('data-nr'));
     else if (a === 'karta-z') kartaZDymka(id);
     else if (a === 'karta-zamknij') zamknijKarte();
