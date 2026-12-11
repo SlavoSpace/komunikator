@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-11 18:41 · 23b5c42">
+<meta name="zdzislaw-wersja" content="2026-12-11 22:11 · 82d2ead">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -186,6 +186,14 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-zam-1 .zd-znaczek{font-family:inherit;height:22px;padding:0 8px;font-size:12px}
 .zd .zd-zam-2 b{font-weight:600;color:var(--tekst)}
 .zd .zd-zam-3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.zd .zd-gdz{gap:6px;width:340px}
+.zd .zd-gdz-w{margin:0;display:grid;grid-template-columns:minmax(4.4em,auto) minmax(0,1fr);column-gap:14px;row-gap:3px;font-size:13.5px;line-height:19px}
+.zd .zd-gdz-w dt{color:var(--tekst2)}
+.zd .zd-gdz-w dd{margin:0;color:var(--tekst);overflow-wrap:anywhere}
+.zd .zd-gdz-w dd b{font-weight:600}
+.zd .zd-gdz-cz{color:var(--bursztyn)}
+.zd .zd-gdz-tel{display:inline-block;padding:12.5px 8px;margin:-12.5px -8px;border-radius:8px;color:var(--akcent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--akcent) 50%,transparent);text-underline-offset:3px;white-space:nowrap}
+.zd .zd-gdz-d{margin:2px 0 0;padding-top:6px;border-top:1px solid var(--ramka);font-size:12.5px;line-height:18px;color:var(--tekst2)}
 /* ta sama informacja w odpowiedzi ZDZISŁAWA: bez własnej ramki, w jego dymku */
 .zd .zd-dymek.zd-dymek-z{white-space:normal}
 .zd .zd-dymek-z .zd-zam{max-width:none;padding:0;border:0;background:transparent;font-size:14px;line-height:20px}
@@ -255,6 +263,7 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-pole-et:first-child{margin-top:0}
 .zd .zd-pole-t{width:100%;height:44px;padding:0 13px;border:1px solid var(--ramka);border-radius:12px;background:var(--tlo);color:var(--tekst);font-size:15px}
 .zd .zd-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ramka);border-radius:12px;overflow:hidden;background:var(--tlo)}
+.zd .zd-seg.zd-seg-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .zd .zd-seg button{height:44px;text-align:center;font-size:14px;line-height:20px;font-weight:500;color:var(--tekst2)}
 .zd .zd-seg button+button{border-left:1px solid var(--ramka)}
 .zd .zd-seg button[aria-pressed="true"]{background:var(--pow2);color:var(--tekst);font-weight:600}
@@ -1781,6 +1790,81 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
       kwota: typeof z.suma === 'number' ? zl(z.suma) : '', platnosc: platnosc, pozycje: pozycje };
   }
 
+  /* ───────────── „gdzie KOD” w grupie Transport (wersja 0.16, 11.12.2026) ───────────── */
+  /** wiadomość jest pytaniem „gdzie”: zaczyna się od słowa „gdzie” i ma kod zamówienia (ta sama reguła co w bazie —
+      _zdzislaw_gdzie_kody; „gdzieś” i „nie wiem gdzie …” to nie pytania) */
+  function gdziePytanie(tekst) {
+    var t = String(tekst == null ? '' : tekst);
+    return /^\s*gdzie(?![A-Za-z0-9_ĄąĆćĘęŁłŃńÓóŚśŹźŻż])/i.test(t) && kodyZTekstu(t).length > 0;
+  }
+  /** numer telefonu kierowcy → { napis: '600 000 101', href: 'tel:+48600000101' }; napis, który nie jest samym numerem
+      (litery, za mało cyfr) → { napis, href: '' } — pokazany bez odnośnika; pusty → null. W produkcji numery mają dwa zapisy
+      (odczyt kształtu 11.12.2026): kartoteka kierowców — „0048” i 9 cyfr, pliki tras — „+48” i 9 cyfr; oba dają ten sam napis. */
+  function telefon(t) {
+    var s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var c = s.replace(/[^0-9]/g, ''), plus = /^(\+|00)/.test(s);
+    if (!/^[+0-9 ()\-.\/]+$/.test(s) || c.length < 7 || c.length > 15) return { napis: s, href: '' };
+    if (plus && /^00/.test(c)) c = c.slice(2);
+    var trojki = function (x) { return x.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3'); };
+    if (!plus && c.length === 9) return { napis: trojki(c), href: 'tel:+48' + c };
+    if (c.length === 11 && c.slice(0, 2) === '48') return { napis: trojki(c.slice(2)), href: 'tel:+' + c };
+    return { napis: s, href: 'tel:' + (plus ? '+' : '') + c };
+  }
+  /** przedział godzinowy: 17 → „17:00–18:00” */
+  function przedzial(g) { return g + ':00–' + ((g + 1) % 24) + ':00'; }
+  /** karta zamówienia anulowanego (stan z DYSZY): taki dowóz, jeśli nie trafił do trasy, kierowcy już nie dostanie */
+  function gdzieAnulowane(k) { var z = k && k.zam; return !!z && (z.status === 'canceled' || z.status === 'cancel'); }
+  /**
+   * Karta odpowiedzi na pytanie „gdzie” (jedna karta z odpowiedzi zdzislaw_gdzie) → napisy do pokazania:
+   *  { kod, znaczek: { tekst, rodzaj } | null,
+   *    wiersze: [ { k: 'czas', n: 'Czas', w: '17:00–18:00 · plan 17:25' }, { k: 'adres', n: 'Adres', w: '…' }, { k: 'kwota', n: 'Kwota', mocne: '211,99 zł', w: 'gotówka' },
+   *               { k: 'kierowca', n: 'Kierowca', w: 'Wicher', tel: { napis, href } | null } albo { k: 'kierowca', n: 'Kierowca', w: 'jeszcze nieprzydzielony', czeka: true } ],
+   *               (k — stała nazwa wiersza; przy odbiorze, stoliku i dowozie z Restauracji dochodzi wiersz k: 'miejsce')
+   *    dopisek: '' | 'Trasa tego przedziału powstaje zwykle ok. 16:30. Karta uzupełni się sama.' | … }
+   * Dowóz anulowany, którego nie ma w trasie: bez wiersza kierowcy, dopisek „Zamówienie anulowane — bez kierowcy.”
+   * dzis — „RRRR-MM-DD”; minuty — która jest teraz minuta doby (do zdania o trasie). Trasa przedziału H powstaje zwykle
+   * pół godziny przed nim (odczyt z produkcji 11.12.2026, 370 przedziałów z 37 dni: mediana 32 minuty przed przedziałem,
+   * 8 na 10 tras między 23 a 38 minut; 5 tras powstało już po starcie przedziału).
+   */
+  function opisGdzie(k, dzis, minuty) {
+    k = k || {};
+    var z = k.zam && typeof k.zam === 'object' ? k.zam : null, o = z ? opisZamowienia(z, dzis) : null, w = [], dopisek = '';
+    var HM = /^\d{1,2}:\d{2}$/, zGodz = z && typeof z.godz === 'number';
+    var godz = zGodz ? z.godz : HM.test(String(k.od || '')) ? parseInt(k.od, 10) : null;
+    // przedział: z zamówienia (pełna godzina DYSZY); gdy baza zamówień kodu nie zna — z Transportu, tak jak stoi w pliku
+    var czas = zGodz ? przedzial(godz) : godz === null ? '' : HM.test(String(k.do || '')) ? k.od + '–' + k.do : /:00$/.test(k.od) ? przedzial(godz) : String(k.od);
+    if (k.widok === 'inny_dzien' && z) { var dz = dzienZamowienia(z.dzien, dzis); if (dz) czas = dz + (czas ? ' · ' + czas : ''); }
+    if (k.widok === 'dowoz' && k.plan) czas += (czas ? ' · ' : '') + 'plan\u00a0' + k.plan;      // twarda spacja: „plan 17:25” nie rozdziela się między wierszami
+    if (czas) w.push({ k: 'czas', n: 'Czas', w: czas });
+    if (k.widok === 'dowoz' && k.adres) w.push({ k: 'adres', n: 'Adres', w: String(k.adres) });
+    if (k.widok === 'inne' && z) {
+      if (z.rodzaj === 'stolik') w.push({ k: 'miejsce', n: 'Stolik', w: 'Restauracja' + (z.stolik ? ', stolik ' + z.stolik : '') });
+      else if (z.odbior === true) w.push({ k: 'miejsce', n: 'Odbiór', w: 'osobisty' + (z.miejsce === 'F' ? ', Fabryka' : z.miejsce === 'R' ? ', Restauracja' : '') });
+      else if (z.miejsce === 'R') w.push({ k: 'miejsce', n: 'Dowóz', w: 'z Restauracji' });
+    }
+    if (o && (o.kwota || o.platnosc)) w.push({ k: 'kwota', n: 'Kwota', mocne: o.kwota, w: o.platnosc });
+    if (k.widok === 'dowoz') {
+      var kier = k.kierowca && k.kierowca.nick ? k.kierowca : null;
+      if (kier) w.push({ k: 'kierowca', n: 'Kierowca', w: String(kier.nick), tel: telefon(kier.tel) });
+      else if (gdzieAnulowane(k)) dopisek = 'Zamówienie anulowane — bez kierowcy.';      // anulowane, zanim trafiło do trasy (próba na sucho 11.12.2026: 3 takie dowozy w dniu)
+      else {
+        w.push({ k: 'kierowca', n: 'Kierowca', w: 'jeszcze nieprzydzielony', czeka: true });
+        var zwykle = godz !== null ? (godz + 23) % 24 * 60 + 30 : null;
+        dopisek = (zwykle !== null && typeof minuty === 'number' && minuty < zwykle
+          ? 'Trasa tego przedziału powstaje zwykle ok. ' + Math.floor(zwykle / 60) + ':30.' : 'Trasy tego przedziału nie ma jeszcze w aplikacji.') + ' Karta uzupełni się sama.';
+      }
+    } else if (k.widok === 'inny_dzien') dopisek = 'Adres i kierowcę pokazuję tylko w dniu dowozu.';
+    else if (k.widok === 'inne') dopisek = z && (z.rodzaj === 'stolik' || z.odbior === true) ? 'To nie dowóz — bez kierowcy.' : 'Tego dowozu nie ma w Transporcie Fabryki.';
+    return { kod: String(k.kod || ''), znaczek: o ? o.znaczek : null, wiersze: w, dopisek: dopisek };
+  }
+  /** po ilu ms pytać o kartę jeszcze raz: bez kierowcy — co pół minuty (trasa może przyjść w każdej chwili); z kierowcą, bez
+      odpowiedzi bazy, nie dowóz albo dowóz anulowany — co 2 minuty (płatność i stan zamówienia się zmieniają) */
+  function gdzieKiedy(karty) {
+    var czeka = (karty || []).some(function (k) { return k && k.widok === 'dowoz' && !(k.kierowca && k.kierowca.nick) && !gdzieAnulowane(k); });
+    return czeka ? 30000 : 120000;
+  }
+
   /* ───────────── reakcje na wiadomości (wersja 0.4, 2.12.2026) ───────────── */
   // Zestaw i kolejność jak w bazie (_zdzislaw_reakcje_zestaw): w bazie leży nazwa znaku, emoji rysuje strona.
   var REAKCJE = [
@@ -2427,7 +2511,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
     ogPolecenie: ogPolecenie, ogKolor: ogKolor, ogCzas: ogCzas, ogDoNapis: ogDoNapis, ogDoKiedy: ogDoKiedy, ogMinelo: ogMinelo, ogCzeka: ogCzeka,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
-    ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis };
+    ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
+    gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3985,7 +4070,7 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
-/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.15 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
+/* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.16 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
    liczba nieprzeczytanych wiadomości na ikonie aplikacji (iPhone, iPad, aplikacja zainstalowana na komputerze),
@@ -4015,6 +4100,10 @@ window.ZdzWiesci = W;
    Wersja 0.15: kto przeczytał wiadomość w grupie — pod ostatnią własną wiadomością licznik „Przeczytane: n z m”, po
    stuknięciu kafel „Kto przeczytał” (dostaje go tylko autor wiadomości); przy starszych własnych wiadomościach ten sam
    kafel otwiera wiersz w pasku reakcji. Baza niczego nowego nie zapisuje — pokazuje wskaźniki czytania (migracja 016).
+   Wersja 0.16: „gdzie KOD” w grupie Transport — wiadomość „gdzie Ab12-Cd34” w grupie z włączonym pytaniem „gdzie” dostaje
+   pod spodem kartę z danych Transportu: czas, adres, kwota i płatność, kierowca i jego numer (odnośnik do telefonu). Kartę
+   widzi każdy członek grupy; strona bierze ją z bazy przy wyświetlaniu i trzyma tylko w pamięci, do końca dnia — adres
+   i numer nie trafiają do rozmowy, powiadomień ani pamięci przeglądarki. Przełącznik grupy ma Architekt (migracja 017).
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -4035,7 +4124,7 @@ window.ZdzWiesci = W;
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
-    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, reak: null,
+    zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
     przyd: null,                                         // karta przydomka w użyciu: { kto: 'ja' | id osoby, formularz, tekst, praca, blad, pewny }
@@ -4253,7 +4342,7 @@ window.ZdzWiesci = W;
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
     S.zdz = []; S.karty = false; S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
-    S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true; S.zamSzukaj = true; clearTimeout(zamCzas);
+    S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true; S.zamSzukaj = true; clearTimeout(zamCzas); S.gdzie = {}; S.gdzieOk = true;
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; S.ust = false; Gify.wyczysc();
     uciszZdzislawa();
     S.wn = pustyWn(); zalegaRozmowa = '';
@@ -4673,6 +4762,7 @@ window.ZdzWiesci = W;
     if (zmiana || zalegaRozmowa) render(stoj ? 'stoj' : wOtwartej ? 'nowe' : 'auto');      // także odłożone rysowanie rozmowy (osoba pisała w polu wniosku)
     if (zmiana && typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);
     dociagnijZamowienia();
+    dociagnijGdzie();
     planujNowe((odp.wiadomosci || []).length >= 200 ? 50 : document.hidden ? CO_NOWE_W_TLE : CO_NOWE);
   }
 
@@ -5535,6 +5625,67 @@ window.ZdzWiesci = W;
     if (zmiana) render('auto'); else dociagnijZamowienia();
   }
 
+  /* ───────────── „gdzie KOD” w grupie Transport (wersja 0.16) ─────────────
+     W grupie z włączonym pytaniem „gdzie” (pole „gdzie” rozmowy; migracja 017) wiadomość „gdzie Ab12-Cd34” dostaje pod spodem
+     kartę z danych Transportu: czas, adres, kwota i płatność, kierowca i jego numer. Kartę strona bierze z bazy przy
+     wyświetlaniu (zdzislaw_gdzie — baza sama sprawdza grupę i wiadomość) i trzyma tylko w pamięci strony, do końca dnia albo
+     wylogowania: adres i numer nie trafiają do rozmowy, do powiadomień ani do pamięci przeglądarki. Strona pyta tylko
+     o dzisiejsze wiadomości otwartej rozmowy; kartę bez kierowcy odświeża co pół minuty (trasa może przyjść w każdej chwili),
+     inne co 2 minuty (R.gdzieKiedy), po braku połączenia — po 10 s. Baza bez 017: strona nie pyta i zostaje zwykła karta. */
+  function baza017() { return ((S.start && S.start.rozmowy) || []).some(function (r) { return 'gdzie' in r; }); }      // po migracji 017 rozmowy mają pole „gdzie”
+  function gdzieWRozmowie(id) { var r = typeof id === 'number' ? rozmowa(id) : null; return !!r && r.rodzaj === 'grupa' && r.gdzie === true; }
+  // karty „gdzie” wiadomości: tylko z dzisiejszej odpowiedzi bazy i tylko dopóki grupa ma włączone pytanie
+  function gdzieKarty(m) {
+    var g = S.gdzie[m.id];
+    if (!g) return null;
+    if (g.dzien !== K.dzis() || !gdzieWRozmowie(g.rozmowa)) { delete S.gdzie[m.id]; return null; }
+    return g.karty && g.karty.length ? g.karty : null;
+  }
+  // dzisiejsza wiadomość-pytanie w otwartej grupie z pytaniem „gdzie” (także ta, która właśnie się wysyła)
+  function gdziePytanieTu(m) {
+    return S.gdzieOk && gdzieWRozmowie(S.wybrana) && !m.wniosek && !m.ogloszenie && R.dniTemu(m.utworzono || new Date().toISOString()) === 0 && R.gdziePytanie(m.tresc);
+  }
+  function potrzebneGdzie() {
+    var w = S.wiad[S.wybrana], teraz = Date.now(), dzis = K.dzis(), lista = [];
+    Object.keys(S.gdzie).forEach(function (id) { if (S.gdzie[id].dzien !== dzis) delete S.gdzie[id]; });      // po północy wczorajsze odpowiedzi znikają z pamięci
+    if (!S.gdzieOk || !gdzieWRozmowie(S.wybrana) || !w || document.hidden) return lista;
+    w.lista.slice(-150).forEach(function (m) {
+      if (typeof m.id !== 'number' || !gdziePytanieTu(m)) return;
+      var g = S.gdzie[m.id];
+      if (!g || teraz - g.kiedy >= (GDZIE_CO || (g.blad ? 10000 : R.gdzieKiedy(g.karty)))) lista.push(m.id);
+    });
+    return lista.slice(-30);
+  }
+  var gdziePraca = false, GDZIE_CO = KONF.gdzieCo || 0;      // GDZIE_CO — tylko testy: stały, krótki odstęp odświeżania kart
+  async function dociagnijGdzie() {
+    if (gdziePraca || S.etap !== 'app') return;
+    var lista = potrzebneGdzie(), rozm = S.wybrana;
+    if (!lista.length) return;
+    gdziePraca = true;
+    var teraz = Date.now(), dzis = K.dzis(), zmiana = false;
+    try {
+      var odp = await baza.rpc('zdzislaw_gdzie', { p_wiadomosci: lista }), jest = {};
+      ((odp && odp.pytania) || []).forEach(function (p) { jest[p.wiadomosc] = p.karty || []; });
+      if (S.etap !== 'app') { gdziePraca = false; return; }
+      lista.forEach(function (id) {
+        var g = S.gdzie[id], karty = jest[id] || null;
+        if (JSON.stringify((g && g.karty) || null) !== JSON.stringify(karty)) zmiana = true;
+        S.gdzie[id] = { karty: karty, kiedy: teraz, dzien: dzis, rozmowa: rozm };
+      });
+    } catch (e) {
+      gdziePraca = false;
+      if (koniecSesji(e)) return;
+      if (brakFunkcji(e)) S.gdzieOk = false;                                       // baza bez migracji 017: nie pytam dalej
+      else lista.forEach(function (id) {                                           // brak połączenia: karta zostaje, następna próba po 10 s
+        var g = S.gdzie[id];
+        if (g) { g.kiedy = teraz; g.blad = true; } else S.gdzie[id] = { karty: null, kiedy: teraz, dzien: dzis, rozmowa: rozm, blad: true };
+      });
+      return;
+    }
+    gdziePraca = false;
+    if (S.etap === 'app' && zmiana) render('auto');
+  }
+
   /* ───────────── ZDZISŁAW: rozmowa tylko na ekranie + karta klienta ───────────── */
   var nrZdz = 0;
   function zdzDodaj(p) { p.lid = ++nrZdz; p.czas = R.czasKrotki(new Date().toISOString()); S.zdz.push(p); return p; }
@@ -6304,8 +6455,8 @@ window.ZdzWiesci = W;
   /* ───────────── grupy: ustawienia (Architekt) ───────────── */
   function otworzGrupe(r) {
     S.karta = null; S.odczyt = null;
-    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, blad: '', praca: false, pewny: false }
-      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, blad: '', praca: false, pewny: false };
+    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, gdzie: r.gdzie === true, blad: '', praca: false, pewny: false }
+      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, gdzie: false, blad: '', praca: false, pewny: false };
     S.widok = 'panel';
     render();
     var p = $('#zd-g-nazwa');
@@ -6322,6 +6473,10 @@ window.ZdzWiesci = W;
       if (baza006() && ((r.kolor || null) !== kolor || (r.emoji || null) !== (g.emoji || null))) {
         g.id = r.id;                                                          // grupa już jest: przy błędzie wyglądu drugi zapis jej nie zdubluje
         await baza.rpc('zdzislaw_grupa_wyglad', { p_id: r.id, p_kolor: kolor, p_emoji: g.emoji || null });
+      }
+      if (baza017() && (r.gdzie === true) !== !!g.gdzie) {                    // pytanie „gdzie” w tej grupie (wersja 0.16)
+        g.id = r.id;
+        await baza.rpc('zdzislaw_grupa_gdzie', { p_id: r.id, p_wlacz: !!g.gdzie });
       }
       S.grupa = null;
       await wczytajStart();
@@ -6782,9 +6937,23 @@ window.ZdzWiesci = W;
       (o.kwota || o.platnosc ? '<div class="zd-zam-2">' + (o.kwota ? '<b>' + esc(o.kwota) + '</b>' : '') + (o.kwota && o.platnosc ? ' · ' : '') + esc(o.platnosc) + '</div>' : '') +
       (o.pozycje ? '<div class="zd-zam-3">' + esc(o.pozycje) + '</div>' : '') + '</div>';
   }
+  // odpowiedź na pytanie „gdzie” (wersja 0.16): wiersze „nazwa — wartość” w dwóch wyrównanych kolumnach; numer kierowcy to odnośnik do telefonu
+  function htmlGdzie(k) {
+    var d = new Date(), o = R.opisGdzie(k, K.dzis(), d.getHours() * 60 + d.getMinutes());
+    return '<div class="zd-zam zd-gdz" data-test="gdzie" data-kod="' + esc(o.kod) + '" data-widok="' + esc(k.widok || '') + '"><div class="zd-zam-1"><span class="zd-zam-kod">' + esc(o.kod) + '</span>' +
+      (o.znaczek ? '<span class="zd-znaczek zd-' + o.znaczek.rodzaj + '">' + esc(o.znaczek.tekst) + '</span>' : '') + '</div>' +
+      '<dl class="zd-gdz-w">' + o.wiersze.map(function (x) {
+        var w = (x.mocne ? '<b>' + esc(x.mocne) + '</b>' + (x.w ? ' · ' : '') : '') + (x.czeka ? '<span class="zd-gdz-cz">' + esc(x.w) + '</span>' : esc(x.w || ''));
+        if (x.tel) w += ' · ' + (x.tel.href ? '<a class="zd-gdz-tel" href="' + esc(x.tel.href) + '" aria-label="Zadzwoń: ' + esc(x.w) + ', ' + esc(x.tel.napis) + '" data-test="gdzie-tel">' + esc(x.tel.napis) + '</a>' : esc(x.tel.napis));
+        return '<dt>' + esc(x.n) + '</dt><dd data-test="gdzie-' + esc(x.k) + '">' + w + '</dd>';
+      }).join('') + '</dl>' +
+      (o.dopisek ? '<p class="zd-gdz-d" data-test="gdzie-dopisek">' + esc(o.dopisek) + '</p>' : '') + '</div>';
+  }
   function htmlZamowienia(m) {
-    var h = '';
-    kodyWiadomosci(m).forEach(function (kl) { var c = S.zam[kl]; if (c && c.z) h += htmlZamowienie(c.z); });
+    var h = '', gk = gdzieKarty(m), ma = {};
+    if (!S.gdzie[m.id] && gdziePytanieTu(m)) return '';                              // odpowiedź na pytanie „gdzie” jest w drodze: bez mignięcia zwykłą kartą
+    if (gk) gk.forEach(function (k) { ma[k.klucz] = true; h += htmlGdzie(k); });      // karta „gdzie” zamiast zwykłej karty tego kodu
+    kodyWiadomosci(m).forEach(function (kl) { var c = S.zam[kl]; if (!ma[kl] && c && c.z) h += htmlZamowienie(c.z); });
     return h ? '<div class="zd-zam-w">' + h + '</div>' : '';
   }
   // reakcje pod dymkiem: znaczek na każdy znak (liczba od dwóch osób), mój wyróżniony; stuknięcie otwiera pasek reakcji
@@ -7349,6 +7518,14 @@ window.ZdzWiesci = W;
           return '<button type="button" class="zd-znak-e zd-emoji" data-a="g-emoji" data-v="' + z.z + '" aria-label="' + esc(z.n) + '" aria-pressed="' + (g.emoji === z.z) + '" data-test="g-emoji">' + z.z + '</button>';
         }).join('') + '</div>';
     }
+    if (baza017()) {            // pytanie „gdzie” (wersja 0.16): w tej grupie kod po słowie „gdzie” pokazuje dane dowozu z Transportu
+      h += '<span class="zd-pole-et" id="zd-g-gdzie-et">Pytanie „gdzie”</span><div class="zd-seg zd-seg-2" role="group" aria-labelledby="zd-g-gdzie-et" data-test="g-gdzie">' +
+        [['nie', 'Wyłączone'], ['tak', 'Włączone']].map(function (x) {
+          return '<button type="button" data-a="g-gdzie" data-v="' + x[0] + '" aria-pressed="' + ((g.gdzie ? 'tak' : 'nie') === x[0]) + '" data-test="g-gdzie-' + x[0] + '">' + x[1] + '</button>';
+        }).join('') + '</div>' +
+        '<p class="zd-tekst" data-test="g-gdzie-opis">' + (g.gdzie ? 'Wiadomość „gdzie” z\u00a0kodem zamówienia pokazuje każdemu w\u00a0tej grupie adres dowozu oraz kierowcę i\u00a0jego numer.'
+          : 'Kod zamówienia pokazuje w\u00a0tej grupie zwykłą kartę — bez adresu i\u00a0kierowcy.') + '</p>';
+    }
     if (g.blad) h += '<p class="zd-stan zd-zle" role="alert" data-test="grupa-blad">' + esc(g.blad) + '</p>';
     if (g.id) h += '<button type="button" class="zd-btn zd-btn-m zd-btn-zle" data-a="g-wylacz" data-test="grupa-wylacz"' + (g.praca ? ' disabled' : '') + '>' + (g.pewny ? 'Na pewno? Stuknij jeszcze raz' : 'Wyłącz grupę') + '</button>';
     return h + '</form>';
@@ -7563,6 +7740,7 @@ window.ZdzWiesci = W;
     dociagnijPliki();
     dociagnijGify();
     dociagnijZamowienia();
+    dociagnijGdzie();
     pilnujWstecz();
   }
   /* ───────────── liczba na ikonie aplikacji (wersja 0.9) ─────────────
@@ -7732,9 +7910,10 @@ window.ZdzWiesci = W;
     else if (g && a === 'g-zesp') wyborWGrupie(b, g.zespoly, v);
     else if (g && a === 'g-kolor') { g.kolor = v === 'mieta' ? null : v; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-emoji') { g.emoji = R.grupaEmoji(v) || null; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
+    else if (g && a === 'g-gdzie') { g.gdzie = v === 'tak'; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-osoba') wyborWGrupie(b, g.osoby, id);
     // przycisk zniknął przy rysowaniu (ta sama część ekranu narysowana od nowa): fokus wraca na jego następcę
-    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-wylacz' || a === 'motyw' || a === 'przyd-usun' || a === 'wn-sposob' || a === 'wn-odrzut-anuluj' || a === 'og-wycofaj' || a === 'og-wycofaj-nie')) {
+    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-gdzie' || a === 'g-wylacz' || a === 'motyw' || a === 'przyd-usun' || a === 'wn-sposob' || a === 'wn-odrzut-anuluj' || a === 'og-wycofaj' || a === 'og-wycofaj-nie')) {
       var n = root.querySelector(a === 'wn-odrzut-anuluj' ? selektor('wn-odrzuc', null, id) : a === 'og-wycofaj' ? selektor('og-wycofaj-nie') : a === 'og-wycofaj-nie' ? selektor('og-wycofaj') : selektor(a, a === 'motyw' ? null : v, id));
       if (n) n.focus({ preventScroll: true });
     }
