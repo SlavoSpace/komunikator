@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-11 23:57 · d48a4f5">
+<meta name="zdzislaw-wersja" content="2026-12-12 08:15 · e01ef79">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -750,13 +750,15 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 .zd .zd-odcz-e{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--tekst2);font-variant-numeric:tabular-nums}
 .zd .zd-odcz-w p{font-size:15px;line-height:22px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 /* wąż u ZDZISŁAWA (wersja 0.17, 11.12.2026): po słowie „snake” rozmowa ustępuje miejsca grze. Układ według szkicu Sławka
-   z 11.12.2026: górne pole — plansza, dolne — strzałki, w miejscu pola pisania przycisk KONIEC; trzy ramki tej samej
-   barwy i grubości. Plansza i pole strzałek mają wspólną szerokość (liczy ją zrodlo/waz.js: pole planszy w całych
+   z 11.12.2026: górne pole — plansza, dolne — strzałki, w miejscu pola pisania przycisk KONIEC. Od 0.17.1 bez ramek
+   (prośba Sławka z 12.12.2026, ze zrzutami: „pola gry, sterowania i napisu koniec bez ramek”): oba pola stoją samym
+   wypełnieniem, KONIEC jest samym napisem. Dawna grubość ramki (3 px) zostaje jako przezroczysty odstęp wokół
+   wypełnienia, więc układ i rachunek w zrodlo/waz.js są takie jak w 0.17. Plansza i pole strzałek mają wspólną szerokość (liczy ją zrodlo/waz.js: pole planszy w całych
    pikselach); w oknie szerokim i niskim pole strzałek staje obok planszy. Wynik i czas stoją w górnych rogach pola strzałek. Bloki ogona to „naładowane” pola baterii na tle pustych. */
 .zd .zd-wiad.zd-gra{overflow:hidden}
 .zd .zd-gra .zd-wiad-w{flex:1 1 auto;min-height:0;margin-top:0;padding:14px}
 .zd .zd-waz{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.zd .zd-waz-pole{position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--waz-szer,318px);height:var(--waz-szer,318px);padding:var(--waz-pad,6px);border:3px solid var(--akcent);border-radius:22px;background:var(--pow2);overflow:hidden}
+.zd .zd-waz-pole{position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--waz-szer,318px);height:var(--waz-szer,318px);padding:var(--waz-pad,6px);border:3px solid transparent;border-radius:22px;background:var(--pow2);background-clip:padding-box;overflow:hidden}
 .zd .zd-waz-rys{display:block;width:100%;height:100%;overflow:visible}
 .zd .zd-waz-puste{fill:var(--akcent);opacity:.07}
 .zd .zd-waz-ogon{fill:var(--akcent)}
@@ -792,7 +794,7 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
 .zd .zd-waz-n2{font-size:13px;line-height:18px;color:var(--tekst2)}
 .zd .zd-waz-nr{color:var(--bursztyn);font-weight:600}
 .zd .zd-waz-nb{width:auto;min-width:148px;margin-top:10px;pointer-events:auto;border-color:var(--akcentRamka);color:var(--akcent);background:var(--pow)}
-.zd .zd-waz-ster{position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--waz-ster-szer,318px);height:var(--waz-ster,160px);padding:4px;border:3px solid var(--akcent);border-radius:22px;background:var(--pow2);display:grid;grid-template-columns:1fr 68px 68px 68px 1fr;grid-template-rows:1fr repeat(3,minmax(44px,50px)) 1fr;touch-action:none;cursor:pointer}
+.zd .zd-waz-ster{position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--waz-ster-szer,318px);height:var(--waz-ster,160px);padding:4px;border:3px solid transparent;border-radius:22px;background:var(--pow2);background-clip:padding-box;display:grid;grid-template-columns:1fr 68px 68px 68px 1fr;grid-template-rows:1fr repeat(3,minmax(44px,50px)) 1fr;touch-action:none;cursor:pointer}
 .zd .zd-waz[data-uklad="obok"]{flex-direction:row}
 .zd .zd-waz-s{min-width:0;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--akcent);display:flex;align-items:center;justify-content:center;touch-action:none}
 .zd .zd-waz-s svg{flex:0 0 auto;width:56px;height:56px;fill:currentColor;transition:transform .08s ease-out}
@@ -806,7 +808,7 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
 .zd .zd-waz-pkt{left:14px}
 .zd .zd-waz-pkt b{font-weight:500;color:var(--tekst)}
 .zd .zd-waz-czas{right:14px}
-.zd .zd-waz-koniec{align-self:center;max-width:100%;min-height:52px;border:3px solid var(--akcent);border-radius:18px;color:var(--akcent);font-size:17px;letter-spacing:.04em}
+.zd .zd-waz-koniec{align-self:center;max-width:100%;min-height:52px;border:0;border-radius:18px;color:var(--akcent);font-size:17px;letter-spacing:.04em}
 .zd .zd-waz-koniec[hidden]{display:none}
 .zd .zd-pas-pisz.zd-gra>:not(.zd-waz-koniec){display:none}
 .zd .zd-pas-pisz.zd-gra{padding-left:14px;padding-right:14px}
@@ -4333,8 +4335,8 @@ window.ZdzWiesci = W;
      Zwykle plansza stoi nad polem strzałek (szkic Sławka). W oknie szerokim i niskim (laptop, telefon trzymany poziomo)
      plansza nad strzałkami wyszłaby mała (pole planszy poniżej 20 px), więc pole strzałek staje obok planszy — o ile
      daje to pole planszy większe co najmniej o 2 px. Plansza ma zawsze całkowitą liczbę pikseli na pole (8–32). */
-  function miara(miejsce) {                       // największe pole planszy, przy którym plansza z ramką mieści się w „miejsce” px
-    var RAMA = 3, bok, pad;
+  function miara(miejsce) {                       // największe pole planszy, przy którym plansza z odstępem mieści się w „miejsce” px
+    var RAMA = 3, bok, pad;                         // odstęp wokół wypełnienia pola: do 0.17 ramka, od 0.17.1 przezroczysty (modul.css)
     for (bok = 32; bok > 8; bok--) {
       pad = Math.max(6, Math.round(bok * 0.3));
       if (R.WAZ.k * bok + 2 * (RAMA + pad) <= miejsce) break;
