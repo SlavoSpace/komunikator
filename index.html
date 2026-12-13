@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 14:43 · dccfd87">
+<meta name="zdzislaw-wersja" content="2026-12-13 15:52 · 80bef4a">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -749,7 +749,7 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 .zd .zd-odcz-w{padding:14px 17px 6px;display:flex;flex-direction:column;gap:4px}
 .zd .zd-odcz-e{font-family:var(--mono);font-size:12px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--tekst2);font-variant-numeric:tabular-nums}
 .zd .zd-odcz-w p{font-size:15px;line-height:22px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-/* wąż u ZDZISŁAWA (wersja 0.17, 11.12.2026): po słowie „snake” rozmowa ustępuje miejsca grze. Układ według szkicu Sławka
+/* wąż u ZDZISŁAWA (wersja 0.17, 11.12.2026): po słowie „snake” (od 0.19.1: „play snake”) rozmowa ustępuje miejsca grze. Układ według szkicu Sławka
    z 11.12.2026: górne pole — plansza, dolne — strzałki, w miejscu pola pisania przycisk KONIEC. Od 0.17.1 bez ramek
    (prośba Sławka z 12.12.2026, ze zrzutami: „pola gry, sterowania i napisu koniec bez ramek”): oba pola stoją samym
    wypełnieniem, KONIEC jest samym napisem. Dawna grubość ramki (3 px) zostaje jako przezroczysty odstęp wokół
@@ -2045,15 +2045,20 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   /* ───────────── wąż u ZDZISŁAWA (wersja 0.17, 11.12.2026) ─────────────
      Prośba Sławka z 11.12.2026 (22:42): „kiedy w oknie Zdzisław napiszesz „snake” to będziesz mógł zagrać w węża” — głowa
      ZDZISŁAWA zbiera znaki promieniowania, za głową rośnie ogon z bloków jak w pasku baterii starego telefonu.
-     Decyzja Sławka z 11.12.2026 (23:34): grę uruchamia tylko słowo „snake”.
+     Decyzja Sławka z 11.12.2026 (23:34): grę uruchamia tylko słowo „snake”; od wersji 0.19.1 (13.12.2026, 15:42) — zwrot
+     „play snake” (zwroty wszystkich gier: zwrotGry niżej).
      Tu same zasady gry, bez ekranu i bez zegara (ekran: zrodlo/waz.js). Plansza i tempo są jedne dla wszystkich urządzeń,
      więc wyniki dają się porównać. Zasady klasyczne: głowa stale idzie naprzód, każda pastylka wydłuża węża o jeden blok,
      zderzenie ze ścianą albo z własnym ogonem kończy grę. */
   var WAZ = { k: 15, w: 15, start: 200, szybciej: 4, min: 100 };      // plansza 15 × 15; ms na ruch = max(min, start − szybciej × punkty)
   var WAZ_RUCH = { g: [0, -1], d: [0, 1], l: [-1, 0], p: [1, 0] }, WAZ_ODWROT = { g: 'd', d: 'g', l: 'p', p: 'l' };
-  /** polecenie w oknie ZDZISŁAWA: samo słowo „snake” (wielkość liter i końcowa kropka albo wykrzyknik bez znaczenia —
-      klawiatura telefonu zaczyna wielką literą i lubi dopisać kropkę) */
-  function wazPolecenie(tekst) { return /^\s*snake\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** zwrot uruchamiający grę w oknie ZDZISŁAWA (wersja 0.19.1, decyzja Sławka z 13.12.2026, 15:42): „play” i nazwa gry —
+      „play snake”, „play radioactive”, „play street”, „play dragonfly”; nic więcej w wiadomości. Wielkość liter, odstępy
+      i końcowa kropka albo wykrzyknik bez znaczenia (klawiatura telefonu zaczyna wielką literą i lubi dopisać kropkę).
+      Same słowa z wersji 0.17–0.19 („snake”, „radioactive”, „streets”, „dragonfly”) gry już nie uruchamiają. */
+  function zwrotGry(slowo, tekst) { return new RegExp('^\\s*play\\s+' + slowo + '\\s*[.!]?\\s*$', 'i').test(String(tekst == null ? '' : tekst)); }
+  /** polecenie w oknie ZDZISŁAWA: zwrot „play snake” */
+  function wazPolecenie(tekst) { return zwrotGry('snake', tekst); }
   /** wolne pole dla pastylki: równo spośród wszystkich pól bez węża (los — funkcja dająca liczbę 0…1); null — plansza pełna */
   function wazPastylka(s, los) {
     var zajete = {}, wolne = [], x, y;
@@ -2142,7 +2147,8 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
      Prośba Sławka z 13.12.2026 (0:54): komunikator ma trzy gry retro na przerwy. Wybór z 1:38 (ustalenia nr 365–366): gra
      nr 2 „Radioactive” — pastylki promieniowania (znak z pleców ZDZISŁAWA; zamiast krewetek ze szkicu, prośba z 1:29)
      schodzą szykiem, a ZDZISŁAW na dole zamraża je promieniem z anteny. Zasady jak na filmie „Radioactive - rozgrywka”
-     (13.12.2026) — do potwierdzenia przez Sławka; słowo uruchamiające jak u węża: samo „radioactive”.
+     (13.12.2026), potwierdzone przez Sławka 13.12.2026 (9:23). Zwrot uruchamiający od 0.19.1: „play radioactive”; na
+     wizytówce gra nazywa się „Obrona” (decyzja z 15:42).
      Tu same zasady gry, bez ekranu i bez zegara (ekran: zrodlo/radio.js, wspólna rama gier: zrodlo/gra.js); czas płynie
      krokami, które podaje ekran (radioKrok, w ms). Plansza 15 × 15 pól jak u węża; promień i iskry liczone w jednostkach
      rysunku (10 na pole). Wynik, czas i rekord jak u węża: wazWynik, wazCzas, wazLepszy.
@@ -2158,8 +2164,8 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     krok: 220, krokZywe: 330, krokFala: 0.85, krokMin: 120, przerwa: 900, lod: 800,
     antena: 127.6, promien: 125, iskra: 62, iskraCo: 1400, iskraLos: 1000, iskraFala: 0.9, iskraMin: 600,
     iskraPierwsza: 2000, iskraPoFali: 1500, iskryNaraz: 3, powtorzPo: 220, powtorzCo: 110, chwila: 8 };
-  /** polecenie w oknie ZDZISŁAWA: samo słowo „radioactive” (wielkość liter i końcowa kropka albo wykrzyknik bez znaczenia) */
-  function radioPolecenie(tekst) { return /^\s*radioactive\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** polecenie w oknie ZDZISŁAWA: zwrot „play radioactive” (zasady zwrotu: zwrotGry) */
+  function radioPolecenie(tekst) { return zwrotGry('radioactive', tekst); }
   function radioSzyk(s) {                         // nowa fala: szyk u góry planszy, rusza w prawo
     s.pastylki = [];
     RADIO.wiersze.forEach(function (r) { RADIO.kolumny.forEach(function (c) { s.pastylki.push({ id: ++s.nr, c: c, r: r, traf: null }); }); });
@@ -2282,7 +2288,8 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   /* ───────────── Streets u ZDZISŁAWA (wersja 0.18, 13.12.2026) ─────────────
      Wybór Sławka z 13.12.2026, 1:38 (ustalenie nr 367): gra nr 3 „Streets” — ZDZISŁAW przeprowadza zestaw przez ulice
      z autami, autobusami i tramwajami do drzwi klientów. Zasady jak na filmie „Streets - rozgrywka” (13.12.2026) — do
-     potwierdzenia przez Sławka; słowo uruchamiające: samo „streets”.
+     potwierdzenia przez Sławka (potwierdzone 9:23). Zwrot uruchamiający od 0.19.1: „play street” (bez „s”, jak w decyzji
+     Sławka z 15:42); na wizytówce gra nazywa się „Droga”.
      Tu same zasady, bez ekranu i bez zegara (ekran: zrodlo/ulice.js). Plansza 15 × 15: wiersz 0 — pięcioro drzwi klientów
      (kolumny 1, 4, 7, 10, 13), 1 — chodnik, 2–6 — pięć pasów ruchu, 7 — pas zieleni, 8–13 — sześć pasów, 14 — start.
      • Każda strzałka to skok o jedno pole; poza planszę i w ścianę między drzwiami skoku nie ma.
@@ -2307,8 +2314,8 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
       { w: 13, kier: -1, v: 2.1, pojazdy: [['auto', 1, 'morski'], ['auto', 6, 'nieb']] }
     ] };
   var ULICE_RUCH = { g: [0, -1], d: [0, 1], l: [-1, 0], p: [1, 0] };
-  /** polecenie w oknie ZDZISŁAWA: samo słowo „streets” (wielkość liter i końcowa kropka albo wykrzyknik bez znaczenia) */
-  function ulicePolecenie(tekst) { return /^\s*streets\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** polecenie w oknie ZDZISŁAWA: zwrot „play street” (zasady zwrotu: zwrotGry) */
+  function ulicePolecenie(tekst) { return zwrotGry('street', tekst); }
   function uliceMod(x) { return ((x % ULICE.petla) + ULICE.petla) % ULICE.petla; }
   /** nowa gra: ZDZISŁAW na starcie (kolumna 7, wiersz 14), drzwi wolne, ruch w losowym miejscu pętli (los — funkcja 0…1) */
   function uliceNowa(los) {
@@ -2388,7 +2395,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   /* ───────────── Dragonfly u ZDZISŁAWA (wersja 0.19, 13.12.2026) ─────────────
      Prośba Sławka z 13.12.2026 (13:12): gra jak Simon na symbolu ważki — ważka ma cztery skrzydła; to ważka, która towarzyszy
      ZDZISŁAWOWI; widać ją z góry, a ona zapala skrzydła po kolei. Szkic z 13:22 (płótno gier, drugi rząd); słowo „dragonfly”
-     i „Zrób grę” — 14:09. Zasady:
+     i „Zrób grę” — 14:09. Od 0.19.1 zwrot uruchamiający „play dragonfly”, a na wizytówce gra nazywa się „Ważka” (15:42). Zasady:
      • Ważka pokazuje serię: zapala skrzydła po kolei (lp, pp — przednie, lt, pt — tylne; l — lewe, p — prawe), potem gracz
        dotyka skrzydeł w tej samej kolejności. Seria powtórzona w całości = punkt; następna seria to ta sama z jednym losowym
        skrzydłem więcej. Jedna pomyłka kończy grę. Wynik = liczba powtórzonych serii (rekord jak w innych grach: punkty, czas).
@@ -2403,7 +2410,8 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
      Funkcje czyste, bez ekranu; los — funkcja 0…1 (testy). */
   var WAZKA = { skrzydla: ['lp', 'pp', 'lt', 'pt'], k: 15, w: 15, oddech: 700, zaliczona: 800, dotyk: 240,
     swiec: [620, 30, 280], przerwa: [260, 12, 130], os: 75, nasada: 58, cialo: 7, naPunkt: 1210, max: 9999 };
-  function wazkaPolecenie(tekst) { return /^\s*dragonfly\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** polecenie w oknie ZDZISŁAWA: zwrot „play dragonfly” (zasady zwrotu: zwrotGry) */
+  function wazkaPolecenie(tekst) { return zwrotGry('dragonfly', tekst); }
   /** tempo pokazu serii n skrzydeł: { swieci, przerwa } w ms */
   function wazkaTempo(n) {
     n = Math.max(1, Math.floor(Number(n)) || 1);
@@ -3135,7 +3143,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
-    WAZ: WAZ, wazPolecenie: wazPolecenie, wazNowa: wazNowa, wazPastylka: wazPastylka, wazSkrec: wazSkrec, wazKrok: wazKrok,
+    WAZ: WAZ, zwrotGry: zwrotGry, wazPolecenie: wazPolecenie, wazNowa: wazNowa, wazPastylka: wazPastylka, wazSkrec: wazSkrec, wazKrok: wazKrok,
     wazTempo: wazTempo, wazCzas: wazCzas, wazWynik: wazWynik, wazLepszy: wazLepszy, wazPodsumowanie: wazPodsumowanie, wazRekordyMapa: wazRekordyMapa,
     RADIO: RADIO, radioPolecenie: radioPolecenie, radioNowa: radioNowa, radioZywe: radioZywe, radioTempo: radioTempo, radioWcisnij: radioWcisnij,
     radioPusc: radioPusc, radioKrok: radioKrok,
@@ -4702,7 +4710,7 @@ window.ZdzWiesci = W;
 </script>
 <script>
 /* zdzislaw.dysza.app — wąż u ZDZISŁAWA: ekran gry (wersja 0.17, S40, 11.12.2026).
-   Prośba Sławka z 11.12.2026: po słowie „snake” w oknie ZDZISŁAWA gra w węża — głowa ZDZISŁAWA zbiera znaki promieniowania
+   Prośba Sławka z 11.12.2026: po słowie „snake” (od 0.19.1: zwrot „play snake”) w oknie ZDZISŁAWA gra w węża — głowa ZDZISŁAWA zbiera znaki promieniowania
    (jak na jego plecach), po każdej pastylce rozbłyska lampka na czułku, a za głową rośnie ogon z bloków jak w pasku
    baterii starego telefonu. Górne pole to plansza, dolne — strzałki dla ekranów dotykowych; na komputerze sterują
    klawisze strzałek (strzałki na ekranie też działają, pod myszą).
@@ -4977,7 +4985,7 @@ window.ZdzWiesci = W;
 
   /* ───────────── API ───────────── */
   function ustaw(miejsce, opcje) {
-    if (!miejsce) {                               // gra zamknięta: stan znika, następne „snake” zaczyna od zera
+    if (!miejsce) {                               // gra zamknięta: stan znika, następne „play snake” zaczyna od zera
       if (el) zdejmij();
       s = null; ekran = 'gotowy'; ms = 0; rekord = null; ostatni = null; najlepszy = null; nowyRekord = false; pobity = false; op = {};
       return;
@@ -5349,7 +5357,8 @@ window.ZdzWiesci = W;
 </script>
 <script>
 /* zdzislaw.dysza.app — Radioactive u ZDZISŁAWA: ekran gry (wersja 0.18, S40, 13.12.2026).
-   Gra nr 2 komunikatora (ustalenia nr 365–366, wybór Sławka z 13.12.2026, 1:38): po słowie „radioactive” w oknie ZDZISŁAWA
+   Gra nr 2 komunikatora (ustalenia nr 365–366, wybór Sławka z 13.12.2026, 1:38): po zwrocie „play radioactive” w oknie
+   ZDZISŁAWA (od 0.19.1; na wizytówce „Obrona”)
    pastylki promieniowania (znak z pleców ZDZISŁAWA, jak w wężu) schodzą szykiem, a ZDZISŁAW na dole unosi się na błękitnej
    poświacie i zamraża je promieniem z anteny — trafiona pastylka zamarza w kostce lodu i pęka. Pastylki zrzucają iskry.
    Wygląd jak na filmie „Radioactive - rozgrywka” (13.12.2026) i na płótnie szkiców (ekran „Krewetki” z pastylkami).
@@ -5497,7 +5506,8 @@ window.ZdzWiesci = W;
 </script>
 <script>
 /* zdzislaw.dysza.app — Streets u ZDZISŁAWA: ekran gry (wersja 0.18, S40, 13.12.2026).
-   Gra nr 3 komunikatora (ustalenie nr 367, wybór Sławka z 13.12.2026, 1:38): po słowie „streets” w oknie ZDZISŁAWA
+   Gra nr 3 komunikatora (ustalenie nr 367, wybór Sławka z 13.12.2026, 1:38): po zwrocie „play street” w oknie ZDZISŁAWA
+   (od 0.19.1; na wizytówce „Droga”)
    ZDZISŁAW przeprowadza zestaw przez ulice — auta, autobusy i żółto-czerwone tramwaje — do pięciorga drzwi klientów
    u góry planszy. Jasne pasy to chodnik przy drzwiach, pas zieleni w połowie drogi i start. Drzwi z dostawą dostają
    znaczek. Wygląd jak na filmie „Streets - rozgrywka” (13.12.2026) i na płótnie szkiców (ekran „Dowóz”).
@@ -5602,7 +5612,8 @@ window.ZdzWiesci = W;
 </script>
 <script>
 /* zdzislaw.dysza.app — Dragonfly u ZDZISŁAWA: ekran gry (wersja 0.19, S40, 13.12.2026).
-   Gra nr 4 komunikatora (prośba Sławka z 13.12.2026, 13:12; słowo „dragonfly” i „Zrób grę” — 14:09): ważka, która towarzyszy
+   Gra nr 4 komunikatora (prośba Sławka z 13.12.2026, 13:12; słowo „dragonfly” i „Zrób grę” — 14:09; od 0.19.1 zwrot
+   „play dragonfly”, na wizytówce „Ważka”): ważka, która towarzyszy
    ZDZISŁAWOWI, widziana z góry, zapala swoje cztery skrzydła po kolei, a gracz powtarza kolejność dotykiem. Wygląd jak na
    szkicu z 13:22 (płótno gier, drugi rząd „Gra nr 4 — Ważka”): kształt znaku B „Szczeliny” z tyłu głowy ZDZISŁAWA
    (wizerunek/film/ruch.py, wazka_szczeliny) — czarne ciało z miętowym obrysem, skrzydła szersze, żeby trafić palcem; oczy
@@ -7362,19 +7373,21 @@ window.ZdzWiesci = W;
   // ostatnie pytanie nie dało karty (nieznany numer, kłopot): w kąciku nie zostaje karta poprzedniego klienta
   function bezKartyZDymka() { if (S.karta && S.karta.skad === 'z') S.karta = null; }
   /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18), Dragonfly (wersja 0.19) ─────────────
-     „snake”, „radioactive”, „streets” albo „dragonfly” w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js;
+     Od wersji 0.19.1 (decyzja Sławka z 13.12.2026, 15:42) grę uruchamia zwrot „play snake”, „play radioactive”, „play street”
+     albo „play dragonfly” (R.zwrotGry), a na wizytówce gry nazywają się „Wąż”, „Obrona”, „Droga” i „Ważka”.
+     Zwrot w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js;
      zrodlo/gra.js z zrodlo/radio.js, zrodlo/ulice.js i zrodlo/wazka.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC.
      KONIEC, „Wstecz” i zmiana rozmowy zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Cztery gry mają to samo API (ustaw, zakoncz,
      stan), ten sam układ i te same słowa ZDZISŁAWA po grze (R.wazPodsumowanie). S.gra — trwająca gra
      { id: 'waz' | 'radio' | 'ulice' | 'wazka', od } albo null.
      Gry działają bez sieci i bez bazy. Baza trzyma tylko rekordy osób: węża — migracja 018 (zdzislaw_waz), Radioactive i Streets —
      migracja 019 (zdzislaw_gry). Strona zapisuje rekord po skończonej grze, gdy jest lepszy od znanego (więcej punktów, przy tylu
-     samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Radioactive”, „Streets”,
-     „Dragonfly” pod stanowiskiem). Wąż: S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry); S.wazRekordy — rekordy z bazy po
+     samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Obrona”, „Droga”,
+     „Ważka” pod stanowiskiem). Wąż: S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry); S.wazRekordy — rekordy z bazy po
      numerze osoby; S.wazBaza — czy baza zna rekordy (null: jeszcze nie wiem; false: baza bez migracji 018 — gra działa, rekord
      żyje tylko na ekranie); S.wazZapis — ostatni zapis rekordu { stan, w, rekord }. Radioactive i Streets tak samo, po grze:
      S.gryRekord[gra], S.gryRekordy[gra][osoba], S.gryZapis[gra]; wspólne S.gryBaza (false: baza bez migracji 019) i S.gryKiedy.
-     Od wersji 0.19 czwarta gra — Dragonfly (słowo „dragonfly”, gra 'wazka', rekordy w tej samej tabeli, migracja 020). Baza bez
+     Od wersji 0.19 czwarta gra — Dragonfly (zwrot „play dragonfly”, gra 'wazka', rekordy w tej samej tabeli, migracja 020). Baza bez
      migracji 020 odpowiada na zapis rekordu Dragonfly odmową ZLA_WARTOSC:gra: wtedy S.gryBez.wazka — rekord tej gry żyje tylko na
      ekranie (jak gry przy bazie bez 019), a Radioactive i Streets zapisują się dalej. */
   var GRY = {
@@ -7515,7 +7528,7 @@ window.ZdzWiesci = W;
   }
   async function pytanieDoZdzislawa(tekst) {
     zdzDodaj({ od: 'ja', tekst: tekst });
-    var gra = graPolecenie(tekst);                                     // „snake”, „radioactive”, „streets”, „dragonfly” — gra w oknie ZDZISŁAWA
+    var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
@@ -9371,9 +9384,9 @@ window.ZdzWiesci = W;
     return { tytul: 'Wizytówka', prawa: zamknij, test: 'osoba', dol: wersjaStopka(),
       tresc: o ? '<div class="zd-wiz" data-test="wizytowka">' + fakt('Imię i nazwisko', o.pelne) + fakt('Przydomek', o.przydomek) + fakt('Zespół', R.ZESPOLY[o.zespol]) + fakt('Stanowisko', o.stanowisko) +
         (S.wazRekordy[o.id] ? '<div class="zd-fakt" data-test="wiz-waz"><span>Wąż</span><b>' + esc(R.wazWynik(S.wazRekordy[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Radioactive</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Streets</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Dragonfly</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') + '</div>' +
+        (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Obrona</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Droga</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
 
