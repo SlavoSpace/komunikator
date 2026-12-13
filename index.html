@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 16:52 · 6ef126c">
+<meta name="zdzislaw-wersja" content="2026-12-13 20:08 · efd4355">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -197,6 +197,53 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 /* ta sama informacja w odpowiedzi ZDZISŁAWA: bez własnej ramki, w jego dymku */
 .zd .zd-dymek.zd-dymek-z{white-space:normal}
 .zd .zd-dymek-z .zd-zam{max-width:none;padding:0;border:0;background:transparent;font-size:14px;line-height:20px}
+/* utarg u ZDZISŁAWA („Sprzedano i przyjęto” po słowie „utarg”, wersja 0.20): karta w dymku ZDZISŁAWA. Trzy kolumny na
+   wspólnych liniach — godzina od lewej, dwie kolumny kwot równej szerokości, do prawej; liczby krojem godzin (IBM Plex Mono),
+   odstęp tysięcy zwężony (word-spacing), żeby kwota była jednym słowem. Sprzedano — barwa akcentu, Przyjęto — barwa „czeka”
+   (bursztyn), wiersz bieżącej godziny — pole w barwie tła kafla i słowo „teraz”. Bez ramek; dwie cienkie linie oddzielają
+   Razem i Razem dnia. Na telefonie karta sięga prawej krawędzi pola pisania (kolumny potrzebują szerokości), na komputerze ma 348 px. */
+.zd .zd-dymek-u{width:348px;padding:12px 16px 14px;white-space:normal}
+.zd .zd-ut{display:flex;flex-direction:column;min-width:0}
+.zd .zd-ut-n{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:22px;margin-bottom:8px}
+.zd .zd-ut-n b{font-size:15px;line-height:22px;font-weight:600}
+.zd .zd-ut-n span{flex:0 0 auto;font-family:var(--mono);font-size:12px;line-height:16px;color:var(--tekst2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.zd .zd-ut-t{display:flex;flex-direction:column}
+.zd .zd-ut-w,.zd .zd-ut-d{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center;min-height:40px;margin:0 -8px;padding:2px 8px;border-radius:10px}
+.zd .zd-ut-g{min-height:24px;font-size:11px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tekst2);white-space:nowrap}
+.zd .zd-ut-g .zd-ut-s,.zd .zd-ut-g .zd-ut-p{text-align:right}
+.zd .zd-ut-g .zd-ut-s{color:var(--akcent)}
+.zd .zd-ut-g .zd-ut-p{color:var(--bursztyn)}
+.zd .zd-ut-h{display:flex;flex-direction:column;min-width:0;font-family:var(--mono);font-size:13px;line-height:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zd .zd-ut-h small{font-size:11px;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--tekst2)}
+.zd .zd-ut-k{display:flex;flex-direction:column;align-items:flex-end;min-width:0;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;word-spacing:-.32em}
+.zd .zd-ut-k b{font-size:14px;line-height:20px;font-weight:500}
+.zd .zd-ut-k small{font-size:11px;line-height:16px;color:var(--tekst2)}
+.zd .zd-ut-k i{font-style:normal;font-size:14px;line-height:20px;color:var(--tekst2)}
+.zd .zd-ut-s b{color:var(--akcent)}
+.zd .zd-ut-p b{color:var(--bursztyn)}
+.zd .zd-ut-teraz{background:var(--pow)}
+.zd .zd-ut-r,.zd .zd-ut-d{position:relative;margin-top:9px}
+.zd .zd-ut-r::before,.zd .zd-ut-d::before{content:"";position:absolute;left:8px;right:8px;top:-5px;height:1px;background:var(--ramka)}
+.zd .zd-ut-r .zd-ut-h,.zd .zd-ut-d .zd-ut-h{font-family:inherit;white-space:normal}
+.zd .zd-ut-r .zd-ut-h,.zd .zd-ut-d .zd-ut-h b{font-size:14px;line-height:20px;font-weight:600}
+.zd .zd-ut-d{grid-template-columns:minmax(0,1fr) auto;min-height:50px}
+.zd .zd-ut-d .zd-ut-h small{letter-spacing:0;text-transform:none;font-size:12px}
+.zd .zd-ut-d .zd-ut-k b{font-size:20px;line-height:26px;color:var(--tekst)}
+.zd .zd-ut-u{margin-top:8px;font-size:12px;line-height:18px;color:var(--bursztyn)}
+@media (max-width:719px){
+  .zd .zd-dymek.zd-dymek-u{flex:1 1 0;width:auto;max-width:none;padding:12px 14px 14px}
+}
+@media (max-width:359px){
+  .zd .zd-dymek.zd-dymek-u{padding:10px 10px 12px}
+  .zd .zd-ut-w,.zd .zd-ut-d{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr);column-gap:4px;margin:0 -6px;padding:2px 6px}
+  .zd .zd-ut-d{grid-template-columns:minmax(0,1fr) auto}
+  .zd .zd-ut-h{font-size:11px}
+  .zd .zd-ut-g{font-size:10px;letter-spacing:.02em}
+  .zd .zd-ut-k b,.zd .zd-ut-k i{font-size:12px}
+  .zd .zd-ut-k small,.zd .zd-ut-h small{font-size:10px}
+  .zd .zd-ut-d .zd-ut-k b{font-size:17px;line-height:24px}
+  .zd .zd-ut-r::before,.zd .zd-ut-d::before{left:6px;right:6px}
+}
 /* powiększone zdjęcie: na całym ekranie, zamknięcie przyciskiem, Esc albo stuknięciem obok */
 .zd .zd-podglad{position:fixed;inset:0;z-index:2200;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(6,9,8,.94);display:flex;align-items:center;justify-content:center}
 .zd .zd-podglad[hidden]{display:none}
@@ -3123,6 +3170,66 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     return komunikat(e);
   }
 
+  /* ───────────── utarg u ZDZISŁAWA: „Sprzedano i przyjęto” na żądanie (wersja 0.20, 13.12.2026) ─────────────
+     Prośba Sławka z 13.12.2026, 19:10: informację z cogodzinnego maila „Sprzedano i przyjęto” (sprawa S16) osoba z rolą
+     „utarg” dostaje u ZDZISŁAWA po słowie „utarg”. Tabela liczy się tak samo jak w mailu (zasady: projekt pSushi,
+     claude/sprzedaz-co-godzine.md; wzorzec liczenia — program awaryjny.py z polecenia zadania maila):
+       • wiersz „do H:00” = godzina (H−1):00–H:00: dowozy i odbiory z przedziału H−1 oraz rachunki sali otwarte w tej godzinie;
+         pierwszy wiersz zbiera też wcześniejsze godziny, ostatni — późniejsze (gdy coś jest od ostatniej godziny, dochodzi wiersz);
+       • Sprzedano = zamknięte rachunki sali + dowozy z przedziałów, które już ruszyły; Przyjęto = dowozy na przedziały, które
+         jeszcze nie ruszyły + otwarte stoliki w wierszu bieżącej godziny (przed pierwszym wierszem — w pierwszym, po ostatnim — w ostatnim);
+       • kwoty w pełnych złotych (połówki w górę); „Razem dnia” = zaokrąglone Razem sprzedano + zaokrąglone Razem przyjęto.
+     Migawka z bazy (kwoty w groszach, czas warszawski policzony przez bazę — strona nie zgaduje strefy):
+       { dzien: 'RRRR-MM-DD' (doba pracy: do 4:00 miniony dzień), dt: 1–7 (poniedziałek = 1), mi: minuty od północy tego dnia
+         (po północy ponad 1440), dowozy: { '12': [zamówień, grosze], … }, sala: { '12': [rachunków, grosze], … },
+         otwarte: [stolików, grosze], stare: 'GG:MM' albo 'brak' — tylko gdy automaty nie odświeżyły danych }
+     Od wersji 0.20 migawkę oddaje baza (migracja 021, zdzislaw_utarg): liczby z tabel, które DYSZA zasila co minutę — bez AI. */
+  /** polecenie w oknie ZDZISŁAWA: samo słowo „utarg” (wielkość liter dowolna, może mieć znak na końcu: „Utarg?”) */
+  function utargPolecenie(tekst) { return /^\s*utarg\s*[?!.]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** grosze → pełne złote, połówki w górę (jak w mailu) */
+  function utargZlote(g) { return Math.floor((Math.round(Number(g) || 0) + 50) / 100); }
+  /** pełne złote → „12 345 zł” (twarde spacje) */
+  function utargZl(z) { return String(z).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' zł'; }
+  /** migawka → { wiersze: [{ h, teraz, s: [ile, zł], p: [ile, zł] }], razem: { s, p }, dnia: [ile, zł] } — s i p to pary
+      [liczba zamówień, pełne złote]; pusta para ([0, 0]) rysuje się jako „—” */
+  function utargTabela(d) {
+    d = d || {};
+    var mi = Number(d.mi) || 0, sobota = Number(d.dt) === 6, P = sobota ? 13 : 12, K = sobota ? 23 : 22, L, w = {}, k, b = null, o, cel;
+    var pary = function (m) {
+      var r = [], x;
+      for (x in (m || {})) if (/^\d{1,2}$/.test(x) && m[x] && m[x].length === 2) r.push([Number(x), Math.round(Number(m[x][0]) || 0), Math.round(Number(m[x][1]) || 0)]);
+      return r;
+    };
+    var dow = pary(d.dowozy), sala = pary(d.sala);
+    L = dow.concat(sala).some(function (x) { return x[0] >= K && x[1] > 0; }) ? K + 1 : K;
+    for (k = P; k <= L; k++) w[k] = [[0, 0], [0, 0]];
+    var wiersz = function (h) { return Math.min(Math.max(h + 1, P), L); };
+    dow.forEach(function (x) { var c = w[wiersz(x[0])][mi >= x[0] * 60 ? 0 : 1]; c[0] += x[1]; c[1] += x[2]; });
+    sala.forEach(function (x) { var c = w[wiersz(x[0])][0]; c[0] += x[1]; c[1] += x[2]; });
+    for (k = P; k <= L; k++) if ((k - 1) * 60 <= mi && mi < k * 60) { b = k; break; }
+    o = d.otwarte && d.otwarte.length === 2 ? [Math.round(Number(d.otwarte[0]) || 0), Math.round(Number(d.otwarte[1]) || 0)] : [0, 0];
+    if (o[0] || o[1]) { cel = b !== null ? b : (mi < (P - 1) * 60 ? P : L); w[cel][1][0] += o[0]; w[cel][1][1] += o[1]; }
+    var wiersze = [], S = [0, 0], Pr = [0, 0];
+    for (k = P; k <= L; k++) {
+      S[0] += w[k][0][0]; S[1] += w[k][0][1]; Pr[0] += w[k][1][0]; Pr[1] += w[k][1][1];
+      wiersze.push({ h: k, teraz: k === b, s: [w[k][0][0], utargZlote(w[k][0][1])], p: [w[k][1][0], utargZlote(w[k][1][1])] });
+    }
+    var s = utargZlote(S[1]), p = utargZlote(Pr[1]);
+    return { wiersze: wiersze, razem: { s: [S[0], s], p: [Pr[0], p] }, dnia: [S[0] + Pr[0], s + p] };
+  }
+  /** nagłówek karty: „niedz. 13.12 · 19:00” z migawki (dzień doby pracy i godzina zegara; po północy, do 4:00, „niedz. 13.12 · 0:30”) */
+  function utargKiedy(d) {
+    var p = String((d && d.dzien) || '').split('-').map(Number), mi = Number(d && d.mi) || 0;
+    if (p.length !== 3 || !p[2]) return '';
+    return DNI_KR[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2] + '.' + dwa(p[1]) + ' · ' + (Math.floor(mi / 60) % 24) + ':' + dwa(mi % 60);
+  }
+  /** notka pod tabelą, gdy baza mówi, że automaty nie odświeżyły danych („stare”: godzina ostatniego odświeżenia albo „brak”); inaczej '' */
+  function utargStare(d) {
+    var s = d && d.stare ? String(d.stare) : '';
+    if (!s) return '';
+    return s === 'brak' ? 'Dane z DYSZY jeszcze nie doszły.' : 'Dane z DYSZY z ' + s + ' — od tej pory bez odświeżenia.';
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -3146,6 +3253,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     imieDoPochwaly: imieDoPochwaly, pierwszeSlowo: pierwszeSlowo, zamienImie: zamienImie, pamiecPochwal: pamiecPochwal,
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
     ogPolecenie: ogPolecenie, ogKolor: ogKolor, ogCzas: ogCzas, ogDoNapis: ogDoNapis, ogDoKiedy: ogDoKiedy, ogMinelo: ogMinelo, ogCzeka: ogCzeka,
+    utargPolecenie: utargPolecenie, utargZlote: utargZlote, utargZl: utargZl, utargTabela: utargTabela, utargKiedy: utargKiedy, utargStare: utargStare,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
@@ -5789,7 +5897,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -6007,7 +6115,7 @@ window.ZdzWiesci = W;
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
-    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false;
+    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null;
     S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {}, wazka: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
@@ -6064,7 +6172,7 @@ window.ZdzWiesci = W;
     if (S.d && S.d.ja && S.d.ja.id !== j.id) wyczysc();
     S.etap = 'app';
     okno.ukryj();
-    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), wczytajPlatnosci()]);
+    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), wczytajPlatnosci()]);
     if (S.etap !== 'app') return;
     render();
     var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia, doZdz = R.zdzislawZAdresu(location.search) || doZdzislawa;
@@ -6229,6 +6337,15 @@ window.ZdzWiesci = W;
   async function sprawdzKarty() {
     try { var k = await baza.rpc('klient_ja', {}); S.karty = !!(k && k.rola); }
     catch (e) { S.karty = false; }
+  }
+  // utarg u ZDZISŁAWA („Sprzedano i przyjęto” po słowie „utarg”, wersja 0.20): rolę „Utarg” sprawdza baza (zdzislaw_utarg_ja) —
+  // przy starcie, a u osoby bez roli jeszcze raz, gdy napisze „utarg” (rola nadana w Managerze działa bez ponownego logowania).
+  // Bez roli słowo „utarg” jest zwykłym tekstem i ZDZISŁAW o utargu nie wspomina. Baza bez migracji 021: S.utargBaza = false
+  // i strona więcej nie pyta.
+  async function sprawdzUtarg() {
+    if (S.utargBaza === false) return;
+    try { var u = await baza.rpc('zdzislaw_utarg_ja', {}); S.utarg = !!(u && u.wolno); S.utargBaza = true; }
+    catch (e) { S.utarg = false; if (brakFunkcji(e)) S.utargBaza = false; }
   }
   function nieprzeczytane() {
     return ((S.start && S.start.rozmowy) || []).reduce(function (s, r) { return s + (r.nowe || 0) + (r.blokada ? r.ukryte || 0 : 0); }, 0);
@@ -7536,6 +7653,11 @@ window.ZdzWiesci = W;
     zdzDodaj({ od: 'ja', tekst: tekst });
     var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
+    if (R.utargPolecenie(tekst)) {                                     // „utarg” — sprzedane i przyjęte według godzin (rola „Utarg”)
+      if (!S.utarg) await sprawdzUtarg();
+      if (S.etap !== 'app') return;
+      if (S.utarg) { await utargOdZdzislawa(); return; }
+    }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
     var zm = S.wn.ok ? R.zmianaPolecenie(tekst) : null;                // „Zmiana Ab12-Cd34”, „Ab12-Cd34 na gotówkę poproszę”
@@ -7565,6 +7687,24 @@ window.ZdzWiesci = W;
     } catch (e) {
       if (koniecSesji(e)) return;
       p.typ = 'blad'; p.tekst = R.komunikatKarty(e); bezKartyZDymka();
+    }
+    if (S.etap === 'app') render('dol');
+  }
+  // słowo „utarg” u ZDZISŁAWA: tabela „Sprzedano i przyjęto” jak w cogodzinnym mailu — tylko na ekranie pytającego, dla osób z rolą
+  // „Utarg” (sprawdza ją baza przy każdym pytaniu). Baza oddaje migawkę dnia (zdzislaw_utarg, migracja 021: same sumy według
+  // godzin z tabel, które DYSZA zasila co minutę), wiersze liczy R.utargTabela. Nic nie trafia do rozmów ani do powiadomień.
+  async function utargOdZdzislawa() {
+    var p = zdzDodaj({ od: 'z', typ: 'utarg-liczy' });
+    render('dol');
+    try {
+      var odp = await baza.rpc('zdzislaw_utarg', {});
+      if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;          // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
+      if (odp && odp.wolno !== false && odp.migawka) { p.typ = 'utarg'; p.u = odp.migawka; }
+      else if (odp && odp.wolno === false) { S.utarg = false; p.typ = 'tekst'; p.tekst = 'Utarg pokazuję osobom z rolą „Utarg”.'; }      // rola zdjęta w trakcie pracy
+      else { p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.'; }
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.';
     }
     if (S.etap === 'app') render('dol');
   }
@@ -8905,10 +9045,29 @@ window.ZdzWiesci = W;
     }
     return h + '<button type="button" class="zd-btn zd-btn-m" data-a="karta-z" data-id="' + p.lid + '" data-test="cala-historia">' + (k.zamowienia.length ? 'Cała historia' : 'Cała karta') + '</button></div>';
   }
+  // karta „Sprzedano i przyjęto” (słowo „utarg”): godziny dnia w trzech kolumnach — Godzina, Sprzedano, Przyjęto — potem Razem
+  // i Razem dnia. m — migawka z bazy; wiersze liczy R.utargTabela (te same zasady co w cogodzinnym mailu).
+  function htmlUtarg(m) {
+    var t = R.utargTabela(m), k = function (x, klasa) {
+      return '<span class="zd-ut-k ' + klasa + '" role="cell">' + (x[0] || x[1] ? '<b>' + esc(R.utargZl(x[1])) + '</b><small>' + x[0] + ' zam.</small>' : '<i>—</i>') + '</span>';
+    };
+    var h = '<div class="zd-ut" data-test="utarg"><div class="zd-ut-n"><b>Utarg</b><span data-test="utarg-kiedy">' + esc(R.utargKiedy(m)) + '</span></div>' +
+      '<div class="zd-ut-t" role="table" aria-label="Sprzedano i przyjęto według godzin"><div class="zd-ut-w zd-ut-g" role="row"><span role="columnheader">Godzina</span>' +
+      '<span class="zd-ut-s" role="columnheader">Sprzedano</span><span class="zd-ut-p" role="columnheader">Przyjęto</span></div>';
+    t.wiersze.forEach(function (w) {
+      h += '<div class="zd-ut-w' + (w.teraz ? ' zd-ut-teraz' : '') + '" role="row" data-test="utarg-wiersz" data-h="' + w.h + '"><span class="zd-ut-h" role="rowheader">do ' + w.h + ':00' +
+        (w.teraz ? '<small data-test="utarg-teraz">teraz</small>' : '') + '</span>' + k(w.s, 'zd-ut-s') + k(w.p, 'zd-ut-p') + '</div>';
+    });
+    return h + '<div class="zd-ut-w zd-ut-r" role="row" data-test="utarg-razem"><span class="zd-ut-h" role="rowheader">Razem</span>' + k(t.razem.s, 'zd-ut-s') + k(t.razem.p, 'zd-ut-p') + '</div></div>' +
+      '<div class="zd-ut-d" data-test="utarg-dnia"><span class="zd-ut-h"><b>Razem dnia</b><small>sprzedano + przyjęto</small></span>' +
+      '<span class="zd-ut-k"><b>' + esc(R.utargZl(t.dnia[1])) + '</b><small>' + t.dnia[0] + ' zam.</small></span></div>' +
+      (R.utargStare(m) ? '<p class="zd-ut-u" data-test="utarg-stare">' + esc(R.utargStare(m)) + '</p>' : '') + '</div>';
+  }
   function htmlZdzislaw() {
     var j = ja(), kodem = S.zamOk ? ' Wpisz kod zamówienia z DYSZY (na przykład Ab12-Cd34), a pokażę zamówienie.' : '';
     var zmiana = S.wn.wnioskuje ? ' Napisz „Zmiana” i kod zamówienia, a przygotuję wniosek o zmianę płatności dowozu' + (S.wn.grupa ? ' — trafi do grupy ' + esc(S.wn.grupa.nazwa) : '') + '.' : '';
     if (baza015() && mojeGrupy().length) zmiana += ' Napisz „Ogłoszenie”, a przygotuję kartkę z ogłoszeniem dla grupy.';
+    if (S.utarg) zmiana += ' Napisz „utarg”, a pokażę sprzedane i przyjęte według godzin.';
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -8930,6 +9089,8 @@ window.ZdzWiesci = W;
       else if (p.typ === 'szuka-zam') h += dymekZdz((p.dysza ? 'Pytam DYSZĘ o zamówienie ' : 'Szukam zamówienia ') + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'zamowienie') h += dymekZdz(htmlZamowienie(p.z) + (S.wn.wnioskuje && p.z.rodzaj === 'zamowienie' && p.z.odbior === false
         ? '<button type="button" class="zd-btn zd-btn-m zd-wn-b" data-a="wn-zmiana" data-kod="' + esc(p.z.kod) + '" data-test="wn-zmiana">Zmień płatność</button>' : ''), 'zdz-zamowienie', 'zd-dymek-z');
+      else if (p.typ === 'utarg-liczy') h += dymekZdz('Liczę utarg…', 'zdz-szuka');
+      else if (p.typ === 'utarg') h += dymekZdz(htmlUtarg(p.u), 'zdz-utarg', 'zd-dymek-u');
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
