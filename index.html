@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 20:08 · efd4355">
+<meta name="zdzislaw-wersja" content="2026-12-13 22:40 · 8f6438b">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -3229,6 +3229,18 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     if (!s) return '';
     return s === 'brak' ? 'Dane z DYSZY jeszcze nie doszły.' : 'Dane z DYSZY z ' + s + ' — od tej pory bez odświeżenia.';
   }
+  /** karta „Utarg” żyje minutę (wersja 0.20.1): potem znika z rozmowy razem ze słowem „utarg”, którym ją wywołano */
+  var UTARG_ZYJE = 60000;
+  /** wpisy rozmowy ze ZDZISŁAWEM żywe o chwili `teraz` (ms zegara urządzenia): wpis z polem `znika` odpada, gdy ta chwila minie */
+  function utargZywe(lista, teraz) {
+    return (lista || []).filter(function (p) { return !(p && p.znika && p.znika <= teraz); });
+  }
+  /** najbliższa chwila zniknięcia wśród wpisów (ms) albo 0, gdy żaden wpis nie znika */
+  function utargBudzik(lista) {
+    var b = 0;
+    (lista || []).forEach(function (p) { if (p && p.znika && (!b || p.znika < b)) b = p.znika; });
+    return b;
+  }
 
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
@@ -3254,6 +3266,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
     ogPolecenie: ogPolecenie, ogKolor: ogKolor, ogCzas: ogCzas, ogDoNapis: ogDoNapis, ogDoKiedy: ogDoKiedy, ogMinelo: ogMinelo, ogCzeka: ogCzeka,
     utargPolecenie: utargPolecenie, utargZlote: utargZlote, utargZl: utargZl, utargTabela: utargTabela, utargKiedy: utargKiedy, utargStare: utargStare,
+    UTARG_ZYJE: UTARG_ZYJE, utargZywe: utargZywe, utargBudzik: utargBudzik,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
@@ -6230,6 +6243,7 @@ window.ZdzWiesci = W;
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.etap === 'app') {
+      utargMinelo();                                     // karta „Utarg”, której minuta minęła w tle, znika od razu po powrocie
       pilnujPlakietki();                                 // w tle liczbę na ikonie mógł postawić program w tle — strona stawia swoją od nowa
       odczytajPush().then(render); planuj(400); planujNowe(200);
       if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);     // wiadomości, które przyszły do otwartej rozmowy, gdy karta była w tle
@@ -7650,13 +7664,13 @@ window.ZdzWiesci = W;
     if (S.gryBaza !== false) gryWczytaj(nowa ? Date.now() - S.gryKiedy > 3000 : false);
   }
   async function pytanieDoZdzislawa(tekst) {
-    zdzDodaj({ od: 'ja', tekst: tekst });
+    var pyt = zdzDodaj({ od: 'ja', tekst: tekst });
     var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
     if (R.utargPolecenie(tekst)) {                                     // „utarg” — sprzedane i przyjęte według godzin (rola „Utarg”)
       if (!S.utarg) await sprawdzUtarg();
       if (S.etap !== 'app') return;
-      if (S.utarg) { await utargOdZdzislawa(); return; }
+      if (S.utarg) { await utargOdZdzislawa(pyt); return; }
     }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
@@ -7693,13 +7707,21 @@ window.ZdzWiesci = W;
   // słowo „utarg” u ZDZISŁAWA: tabela „Sprzedano i przyjęto” jak w cogodzinnym mailu — tylko na ekranie pytającego, dla osób z rolą
   // „Utarg” (sprawdza ją baza przy każdym pytaniu). Baza oddaje migawkę dnia (zdzislaw_utarg, migracja 021: same sumy według
   // godzin z tabel, które DYSZA zasila co minutę), wiersze liczy R.utargTabela. Nic nie trafia do rozmów ani do powiadomień.
-  async function utargOdZdzislawa() {
+  // Od wersji 0.20.1 karta żyje minutę: potem znika z rozmowy razem ze słowem, którym ją wywołano (pyt — wpis z tym słowem).
+  // Nowe „utarg” przed upływem minuty zastępuje poprzednią kartę — na ekranie jest najwyżej jedna, z minutą liczoną od nowa.
+  async function utargOdZdzislawa(pyt) {
     var p = zdzDodaj({ od: 'z', typ: 'utarg-liczy' });
     render('dol');
     try {
       var odp = await baza.rpc('zdzislaw_utarg', {});
       if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;          // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
-      if (odp && odp.wolno !== false && odp.migawka) { p.typ = 'utarg'; p.u = odp.migawka; }
+      if (odp && odp.wolno !== false && odp.migawka) {
+        S.zdz = S.zdz.filter(function (x) { return !x.znika; });     // poprzednia karta i jej słowo ustępują nowej
+        p.typ = 'utarg'; p.u = odp.migawka;
+        p.znika = Date.now() + R.UTARG_ZYJE;
+        if (pyt) pyt.znika = p.znika;
+        utargSprzatnij();                                             // ustawia budzik na chwilę zniknięcia
+      }
       else if (odp && odp.wolno === false) { S.utarg = false; p.typ = 'tekst'; p.tekst = 'Utarg pokazuję osobom z rolą „Utarg”.'; }      // rola zdjęta w trakcie pracy
       else { p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.'; }
     } catch (e) {
@@ -7707,6 +7729,35 @@ window.ZdzWiesci = W;
       p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.';
     }
     if (S.etap === 'app') render('dol');
+  }
+  // Minuta karty „Utarg”. Chwilę zniknięcia niesie wpis rozmowy (pole `znika`, zegar urządzenia), więc minuta liczy się także
+  // wtedy, gdy strona stała w tle albo urządzenie spało: sprzątam, gdy przyjdzie pora (budzik), przy powrocie strony na ekran,
+  // a wpisu, któremu minął czas, rozmowa już nie rysuje. true — coś zniknęło.
+  var utargCzas = 0;
+  function utargSprzatnij() {
+    var zywe = R.utargZywe(S.zdz, Date.now()), bylo = zywe.length !== S.zdz.length;
+    if (bylo) S.zdz = zywe;
+    clearTimeout(utargCzas);
+    var budzik = R.utargBudzik(S.zdz);
+    utargCzas = budzik ? setTimeout(utargMinelo, Math.max(30, budzik - Date.now() + 15)) : 0;
+    return bylo;
+  }
+  function utargMinelo() {
+    if (!utargSprzatnij() || S.etap !== 'app') return;
+    render('zostan');                                                 // to, co stoi pod kartą, zostaje na swoim miejscu
+    utargZEkranu();
+  }
+  // Rysowanie rozmowy czeka, dopóki osoba pisze w polu formularza (wniosek, ogłoszenie) — wtedy kartę i słowo zdejmuję
+  // z ekranu wprost; formularz i klawiatura zostają nietknięte, a rozmowa narysuje się od nowa po wyjściu z pola.
+  function utargZEkranu() {
+    var zwoj = $('#zd-wiad'), zywe = {}, bylo = false;
+    if (!zwoj) return;
+    S.zdz.forEach(function (p) { if (p.znika) zywe[p.lid] = true; });
+    var odDolu = zwoj.scrollHeight - zwoj.scrollTop - zwoj.clientHeight;
+    [].forEach.call(zwoj.querySelectorAll('[data-zn]'), function (el) {
+      if (!zywe[el.getAttribute('data-zn')] && el.parentNode) { el.parentNode.removeChild(el); bylo = true; }
+    });
+    if (bylo) zwoj.scrollTop = Math.max(0, zwoj.scrollHeight - zwoj.clientHeight - odDolu);
   }
   // jedno pytanie o kod: { z: karta albo null, stan: 'jest' | 'szukam' (pytanie do DYSZY czeka albo trwa) | 'brak' (DYSZA nie zna)
   // | 'pozniej' (limit pytań) | 'nieznane' (baza bez migracji 013 albo to nie kod) }
@@ -9017,8 +9068,8 @@ window.ZdzWiesci = W;
       (p.blad ? '<p class="zd-wn-u zd-zle" role="alert" data-test="wn-blad">' + esc(p.blad) + '</p>' : '') + '</form>';
     return h + '</div>';
   }
-  function dymekZdz(wnetrze, test, klasa) {
-    return '<div class="zd-gr" data-test="' + (test || 'od-zdzislawa') + '"><div class="zd-linia"><span class="zd-kto">ZDZISŁAW</span></div><div class="zd-rz">' + znakZdz(true) +
+  function dymekZdz(wnetrze, test, klasa, atr) {
+    return '<div class="zd-gr"' + (atr || '') + ' data-test="' + (test || 'od-zdzislawa') + '"><div class="zd-linia"><span class="zd-kto">ZDZISŁAW</span></div><div class="zd-rz">' + znakZdz(true) +
       '<div class="zd-dymek' + (klasa ? ' ' + klasa : '') + '">' + wnetrze + '</div></div></div>';
   }
   // znaczek Top 100 (moduł Klient, migracja klient_005): miejsce szukanego numeru wśród 100 klientów z największą liczbą
@@ -9067,7 +9118,7 @@ window.ZdzWiesci = W;
     var j = ja(), kodem = S.zamOk ? ' Wpisz kod zamówienia z DYSZY (na przykład Ab12-Cd34), a pokażę zamówienie.' : '';
     var zmiana = S.wn.wnioskuje ? ' Napisz „Zmiana” i kod zamówienia, a przygotuję wniosek o zmianę płatności dowozu' + (S.wn.grupa ? ' — trafi do grupy ' + esc(S.wn.grupa.nazwa) : '') + '.' : '';
     if (baza015() && mojeGrupy().length) zmiana += ' Napisz „Ogłoszenie”, a przygotuję kartkę z ogłoszeniem dla grupy.';
-    if (S.utarg) zmiana += ' Napisz „utarg”, a pokażę sprzedane i przyjęte według godzin.';
+    if (S.utarg) zmiana += ' Napisz „utarg”, a na minutę pokażę sprzedane i przyjęte według godzin.';
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -9080,9 +9131,14 @@ window.ZdzWiesci = W;
     var wDymkach = {};
     S.zdz.forEach(function (p) { if (p.typ === 'wniosek') wDymkach[p.wid] = true; });
     S.wn.moje.forEach(function (id) { var w = S.wn.lista[id]; if (w && !wDymkach[id]) h += dymekZdz(htmlWniosek(w, 'zdz'), 'zdz-wniosek', 'zd-dymek-w'); });
+    // wpis z polem `znika` (karta „Utarg” i słowo, którym ją wywołano) żyje do tej chwili; data-zn — po tym znaku
+    // utargZEkranu() zdejmuje go z ekranu, gdy rysowanie rozmowy czeka
+    var teraz = Date.now();
     S.zdz.forEach(function (p) {
+      var zn = p.znika ? ' data-zn="' + p.lid + '"' : '';
+      if (p.znika && p.znika <= teraz) return;
       if (p.od === 'ja') {
-        h += '<div class="zd-gr zd-moja" data-test="moje"><div class="zd-linia"><span class="zd-czas">' + esc(p.czas) + '</span></div><div class="zd-rz"><div class="zd-dymek" data-test="dymek">' + esc(p.tekst) + '</div><span class="zd-puste" aria-hidden="true"></span></div></div>';
+        h += '<div class="zd-gr zd-moja"' + zn + ' data-test="moje"><div class="zd-linia"><span class="zd-czas">' + esc(p.czas) + '</span></div><div class="zd-rz"><div class="zd-dymek" data-test="dymek">' + esc(p.tekst) + '</div><span class="zd-puste" aria-hidden="true"></span></div></div>';
       } else if (p.typ === 'laduje') h += dymekZdz('Szukam numeru ' + esc(N.nrTxt(p.numer)) + '…', 'zdz-szuka');
       else if (p.typ === 'karta') h += dymekZdz(htmlSkrotKarty(p), 'zdz-karta', 'zd-dymek-k');
       else if (p.typ === 'nieznany') h += dymekZdz('<strong>Nie znam numeru ' + esc(N.nrTxt(p.numer)) + '.</strong> ' + esc(p.zakres || ''), 'zdz-nieznany');
@@ -9090,7 +9146,7 @@ window.ZdzWiesci = W;
       else if (p.typ === 'zamowienie') h += dymekZdz(htmlZamowienie(p.z) + (S.wn.wnioskuje && p.z.rodzaj === 'zamowienie' && p.z.odbior === false
         ? '<button type="button" class="zd-btn zd-btn-m zd-wn-b" data-a="wn-zmiana" data-kod="' + esc(p.z.kod) + '" data-test="wn-zmiana">Zmień płatność</button>' : ''), 'zdz-zamowienie', 'zd-dymek-z');
       else if (p.typ === 'utarg-liczy') h += dymekZdz('Liczę utarg…', 'zdz-szuka');
-      else if (p.typ === 'utarg') h += dymekZdz(htmlUtarg(p.u), 'zdz-utarg', 'zd-dymek-u');
+      else if (p.typ === 'utarg') h += dymekZdz(htmlUtarg(p.u), 'zdz-utarg', 'zd-dymek-u', zn);
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');

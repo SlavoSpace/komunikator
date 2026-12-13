@@ -69,4 +69,4 @@ Powiadomienia wysyła funkcja `zdzislaw-push`: do przeglądarek drogą Web Push 
 do aplikacji na iPhone'a i iPada drogą Apple — w obu tylko „kto pisze i gdzie”, bez treści wiadomości.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-13 20:08 · efd4355
+Wersja 2026-12-13 22:40 · 8f6438b
