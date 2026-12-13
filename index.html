@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-12 08:15 · e01ef79">
+<meta name="zdzislaw-wersja" content="2026-12-13 09:37 · b62acd5">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -817,6 +817,60 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
 @media (prefers-reduced-motion:reduce){
   .zd .zd-waz-tetno,.zd .zd-waz-ogon.zd-waz-laduje,.zd .zd-waz-je .zd-waz-blysk{animation:none}
   .zd .zd-waz-s svg{transition:none}
+}
+/* gry Radioactive i Streets (wersja 0.18, 13.12.2026): rama gry — pole planszy, pole strzałek, napisy, KONIEC i głowa
+   ZDZISŁAWA — to klasy węża zd-waz-* powyżej (zrodlo/gra.js buduje te same elementy), więc trzy gry wyglądają i układają
+   się tak samo. Tu tylko to, co swoje: napis startu i pauzy na środku planszy (na dole stoi ZDZISŁAW), wygaszona strzałka,
+   której gra nie używa, rysunki gier. Barwy promienia, lodu, iskier i pojazdów mają swoje odpowiedniki w motywie jasnym. */
+html.zd{--ra-promien:#A8DCFF;--ra-promien2:#DDF3FF;--ra-iskra:#E2A54E;--ra-iskra2:#FFE08A;--ra-poswiata:#8FB8F5;--ra-poswiata2:#E3F0FF;--ul-amber:#E2A54E;--ul-nieb:#8FB8F5;--ul-grafit:#B8C4BD;--ul-fiolet:#B9A4F2;--ul-morski:#6FD3D0;--ul-tram:#FFD27A;--ul-tram2:#E25A4C;--ul-sw:#FFF8D8}
+html.zd.zd-jasny{--ra-promien:#4F9BDD;--ra-promien2:#1D6CB3;--ra-iskra:#C77A1C;--ra-iskra2:#E59A2F;--ra-poswiata:#5B8FDB;--ra-poswiata2:#A9C8F5;--ul-amber:#D9952F;--ul-nieb:#5E8FDA;--ul-grafit:#7F8D86;--ul-fiolet:#8F75D6;--ul-morski:#2FA8A3;--ul-tram:#F0BC3E;--ul-tram2:#D24636;--ul-sw:#FFF3C4}
+.zd .zd-waz.zd-radio[data-stan="gotowy"] .zd-waz-napis,.zd .zd-waz.zd-radio[data-stan="pauza"] .zd-waz-napis,.zd .zd-waz.zd-ulice[data-stan="gotowy"] .zd-waz-napis,.zd .zd-waz.zd-ulice[data-stan="pauza"] .zd-waz-napis{justify-content:center;padding-bottom:14px}
+.zd .zd-waz-s.zd-waz-s-off{opacity:.25;cursor:default}
+/* Radioactive: szyk pastylek, promień z anteny, lód, iskry, poświata pod ZDZISŁAWEM */
+.zd .zd-radio-zam .zd-waz-tetno{animation:none}
+.zd .zd-radio-lod1{fill:var(--ra-promien);fill-opacity:.4;stroke:var(--ra-promien);stroke-width:.5}
+.zd .zd-radio-lod2{fill:none;stroke:#FFFFFF;stroke-opacity:.75;stroke-width:.45;stroke-linecap:round}
+.zd .zd-radio-lod3{fill:none;stroke:var(--ra-promien2);stroke-width:.35;stroke-linecap:round}
+.zd .zd-radio-okr{fill:var(--ra-promien);fill-opacity:.55;stroke:var(--ra-promien2);stroke-width:.3}
+.zd .zd-radio-pr1{fill:none;stroke:var(--ra-promien);stroke-opacity:.42;stroke-width:2.6;stroke-linecap:round}
+.zd .zd-radio-pr2{fill:none;stroke:var(--ra-promien2);stroke-width:.9;stroke-linecap:round}
+.zd .zd-radio-kolo{fill:none;stroke:var(--ra-promien2);stroke-width:.6}
+.zd .zd-radio-is1{fill:none;stroke:var(--ra-iskra);stroke-opacity:.4;stroke-width:1;stroke-linecap:round}
+.zd .zd-radio-is2{fill:var(--ra-iskra);fill-opacity:.32}
+.zd .zd-radio-is3{fill:var(--ra-iskra2)}
+.zd .zd-radio-po1{fill:none;stroke:var(--ra-poswiata);stroke-opacity:.45;stroke-width:.4}
+.zd .zd-radio-po2{fill:var(--ra-poswiata);fill-opacity:.6}
+.zd .zd-radio-po3{fill:var(--ra-poswiata2);fill-opacity:.95}
+.zd .zd-radio-poswiata{animation:zd-radio-poswiata 1.1s ease-in-out infinite}
+.zd .zd-waz[data-stan="koniec"] .zd-radio-poswiata,.zd .zd-waz[data-stan="pauza"] .zd-radio-poswiata{animation:none;opacity:.4}
+.zd .zd-radio-strzal .zd-waz-lampka{fill:#E8F7FF}
+.zd .zd-radio-strzal .zd-waz-blysk{fill:var(--ra-promien);animation:zd-radio-blysk .3s ease-out}
+.zd .zd-radio-fala,.zd .zd-ulice-runda{font-family:var(--mono);font-size:7px;font-weight:500;fill:var(--tekst2);text-anchor:middle;dominant-baseline:central;letter-spacing:.04em}
+@keyframes zd-radio-poswiata{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes zd-radio-blysk{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+/* Streets: jasne pasy (chodnik przy drzwiach, pas zieleni, start), drzwi klientów, pojazdy */
+.zd .zd-ulice-ch{fill:var(--akcent);opacity:.12}
+.zd .zd-ulice-dr1{fill:none;stroke:var(--tekst2);stroke-width:.7;transition:opacity .2s}
+.zd .zd-ulice-dr2{fill:var(--tekst2);transition:opacity .2s}
+.zd .zd-ulice-dr3{fill:var(--akcent);opacity:0;transition:opacity .2s}
+.zd .zd-ulice-dr4{fill:none;stroke:var(--naAkcencie);stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}
+.zd .zd-ulice-ok .zd-ulice-dr3,.zd .zd-ulice-ok .zd-ulice-dr4{opacity:1}
+.zd .zd-ulice-ok .zd-ulice-dr1,.zd .zd-ulice-ok .zd-ulice-dr2{opacity:0}
+.zd .zd-ulice-amber{fill:var(--ul-amber)}
+.zd .zd-ulice-nieb{fill:var(--ul-nieb)}
+.zd .zd-ulice-grafit{fill:var(--ul-grafit)}
+.zd .zd-ulice-fiolet{fill:var(--ul-fiolet)}
+.zd .zd-ulice-morski{fill:var(--ul-morski)}
+.zd .zd-ulice-tram{fill:var(--ul-tram)}
+.zd .zd-ulice-tram2{fill:var(--ul-tram2)}
+.zd .zd-ulice-okno{fill:#1C2A23;fill-opacity:.5}
+.zd .zd-ulice-okno2,.zd .zd-ulice-okna{fill:#1C2A23;fill-opacity:.3}
+.zd .zd-ulice-pas{fill:none;stroke:#1C2A23;stroke-opacity:.28;stroke-width:.9;stroke-linecap:round}
+.zd .zd-ulice-pant{fill:none;stroke:#1C2A23;stroke-opacity:.5;stroke-width:.5}
+.zd .zd-ulice-sw{fill:var(--ul-sw)}
+@media (prefers-reduced-motion:reduce){
+  .zd .zd-radio-poswiata,.zd .zd-radio-strzal .zd-waz-blysk{animation:none}
+  .zd .zd-ulice-dr1,.zd .zd-ulice-dr2,.zd .zd-ulice-dr3,.zd .zd-ulice-dr4{transition:none}
 }
 
 </style>
@@ -2030,6 +2084,253 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
     return m;
   }
 
+  /* ───────────── Radioactive u ZDZISŁAWA (wersja 0.18, 13.12.2026) ─────────────
+     Prośba Sławka z 13.12.2026 (0:54): komunikator ma trzy gry retro na przerwy. Wybór z 1:38 (ustalenia nr 365–366): gra
+     nr 2 „Radioactive” — pastylki promieniowania (znak z pleców ZDZISŁAWA; zamiast krewetek ze szkicu, prośba z 1:29)
+     schodzą szykiem, a ZDZISŁAW na dole zamraża je promieniem z anteny. Zasady jak na filmie „Radioactive - rozgrywka”
+     (13.12.2026) — do potwierdzenia przez Sławka; słowo uruchamiające jak u węża: samo „radioactive”.
+     Tu same zasady gry, bez ekranu i bez zegara (ekran: zrodlo/radio.js, wspólna rama gier: zrodlo/gra.js); czas płynie
+     krokami, które podaje ekran (radioKrok, w ms). Plansza 15 × 15 pól jak u węża; promień i iskry liczone w jednostkach
+     rysunku (10 na pole). Wynik, czas i rekord jak u węża: wazWynik, wazCzas, wazLepszy.
+     • Szyk: 15 pastylek (3 rzędy po 5, co drugie pole) idzie krokiem w bok; gdy skrajna pastylka stoi przy ścianie, szyk
+       schodzi rząd niżej i zawraca. Krok co 220 + 330 × (żywe ÷ 15) ms — im mniej pastylek, tym szybciej.
+     • ZDZISŁAW chodzi po wierszu 13: ← → o jedno pole, przytrzymana strzałka idzie dalej (po 220 ms co 110 ms). ↑ wypuszcza
+       promień z anteny: jeden naraz, 12,5 pola na sekundę; przytrzymana ↑ strzela sama, gdy promień wolny. ↓ nic nie robi.
+     • Promień zamraża pierwszą pastylkę na swojej drodze: 1 punkt. Zamrożona pastylka znika po 0,8 s (lód, potem rozpad).
+     • Iskry: co 1,4–2,4 s pastylka z dołu szyku zrzuca iskrę — co druga w kolumnie ZDZISŁAWA, o ile nad nim jest pastylka;
+       najwyżej 3 iskry naraz, 6,2 pola na sekundę. Iskra w ZDZISŁAWA kończy grę, tak samo szyk, który zejdzie do jego wiersza.
+     • Cały szyk zamrożony: po 0,9 s następna fala od góry, szybsza — krok szyku × 0,85, odstęp iskier × 0,9 na falę. */
+  var RADIO = { k: 15, w: 15, wiersz: 13, start: 7, kolumny: [3, 5, 7, 9, 11], wiersze: [1, 3, 5],
+    krok: 220, krokZywe: 330, krokFala: 0.85, krokMin: 120, przerwa: 900, lod: 800,
+    antena: 127.6, promien: 125, iskra: 62, iskraCo: 1400, iskraLos: 1000, iskraFala: 0.9, iskraMin: 600,
+    iskraPierwsza: 2000, iskraPoFali: 1500, iskryNaraz: 3, powtorzPo: 220, powtorzCo: 110, chwila: 8 };
+  /** polecenie w oknie ZDZISŁAWA: samo słowo „radioactive” (wielkość liter i końcowa kropka albo wykrzyknik bez znaczenia) */
+  function radioPolecenie(tekst) { return /^\s*radioactive\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  function radioSzyk(s) {                         // nowa fala: szyk u góry planszy, rusza w prawo
+    s.pastylki = [];
+    RADIO.wiersze.forEach(function (r) { RADIO.kolumny.forEach(function (c) { s.pastylki.push({ id: ++s.nr, c: c, r: r, traf: null }); }); });
+    s.dx = 0; s.dy = 0; s.kier = 1; s.przerwa = null;
+    s.doKroku = radioTempo(s);
+  }
+  /** nowa gra: ZDZISŁAW na środku wiersza 13, szyk u góry; stoi (stan 'gotowy') do pierwszej przyjętej strzałki */
+  function radioNowa() {
+    var s = { k: RADIO.k, w: RADIO.w, ms: 0, stan: 'gotowy', powod: null, punkty: 0, fala: 1, x: RADIO.start, ruch: null, ost: null,
+      pastylki: [], nr: 0, dx: 0, dy: 0, kier: 1, doKroku: 0, przerwa: null, promien: null, trafienie: null, strzaly: 0, strzal: null,
+      iskry: [], doIskry: RADIO.iskraPierwsza, iskraKonca: null, trzyma: { l: false, p: false, g: false }, powt: { l: 0, p: 0 } };
+    radioSzyk(s);
+    return s;
+  }
+  function radioZywe(s) { return s.pastylki.filter(function (q) { return q.traf === null; }); }
+  /** ms na krok szyku: 220 + 330 × (żywe ÷ 15), w każdej kolejnej fali × 0,85, nie mniej niż 120 */
+  function radioTempo(s, zywe) {
+    var ile = zywe == null ? radioZywe(s).length : zywe;
+    return Math.max(RADIO.krokMin, Math.round((RADIO.krok + RADIO.krokZywe * ile / 15) * Math.pow(RADIO.krokFala, Math.max(1, s.fala || 1) - 1)));
+  }
+  function radioIdz(s, d) {
+    var x = s.x + d;
+    if (x < 0 || x >= s.k) return false;
+    s.ruch = { od: s.ms, z: s.x }; s.x = x;
+    return true;
+  }
+  function radioStrzel(s) {
+    if (s.promien) return false;
+    s.promien = { x: s.x, y: RADIO.antena, od: s.ms }; s.strzaly++; s.strzal = s.ms;
+    return true;
+  }
+  /** strzałka wciśnięta: 'l', 'p' — krok, 'g' — promień; 'd' nic nie robi → czy gra ją przyjęła (pierwsza przyjęta zaczyna
+      grę). Strzałka zostaje „trzymana” do radioPusc: ← → idą dalej, ↑ strzela, gdy promień wolny. */
+  function radioWcisnij(s, k) {
+    if (!s || s.stan === 'koniec') return false;
+    var ok;
+    if (k === 'l' || k === 'p') { s.trzyma[k] = true; s.powt[k] = RADIO.powtorzPo; ok = radioIdz(s, k === 'l' ? -1 : 1); }
+    else if (k === 'g') { s.trzyma.g = true; ok = radioStrzel(s) || s.stan === 'gra'; }
+    else return false;
+    s.ost = { k: k, od: s.ms };
+    if (ok) s.stan = 'gra';
+    return ok;
+  }
+  function radioPusc(s, k) { if (s && s.trzyma && Object.prototype.hasOwnProperty.call(s.trzyma, k)) s.trzyma[k] = false; }
+  // pastylka, która zrzuca iskrę: najniższa w swojej kolumnie; co druga (los < 0,5) w kolumnie ZDZISŁAWA, jeśli tam jest
+  function radioZrodlo(s, zywe, L) {
+    var dol = {}, kol = [];
+    zywe.forEach(function (q) { var c = q.c + s.dx; if (!dol[c] || q.r > dol[c].r) dol[c] = q; });
+    Object.keys(dol).forEach(function (c) { kol.push(Number(c)); });
+    kol.sort(function (a, b) { return a - b; });
+    if (L() < 0.5 && dol[s.x]) return dol[s.x];
+    return dol[kol[Math.min(kol.length - 1, Math.max(0, Math.floor(L() * kol.length)))]];
+  }
+  function radioChwila(s, h, L, zd) {
+    var i, q, p, e, zywe;
+    s.ms += h;
+    ['l', 'p'].forEach(function (k) {             // przytrzymane ← →: następny krok po 220 ms, potem co 110 ms
+      if (!s.trzyma[k]) return;
+      s.powt[k] -= h;
+      if (s.powt[k] <= 0) { s.powt[k] += RADIO.powtorzCo; radioIdz(s, k === 'l' ? -1 : 1); }
+    });
+    if (s.trzyma.g && !s.promien && radioStrzel(s)) zd.strzal = true;      // przytrzymana ↑: strzał, gdy promień wolny
+    if (s.promien) {                              // promień leci w górę; trafia pierwszą żywą pastylkę na swojej drodze
+      p = s.promien;
+      var y0 = p.y, cel = null;
+      p.y -= RADIO.promien * h / 1000;
+      for (i = 0; i < s.pastylki.length; i++) {
+        q = s.pastylki[i];
+        if (q.traf !== null || q.c + s.dx !== p.x) continue;
+        var r = q.r + s.dy;
+        if (p.y <= r * 10 + 9.6 && y0 >= r * 10 + 0.4 && (!cel || q.r > cel.r)) cel = q;
+      }
+      if (cel) {
+        cel.traf = s.ms; s.punkty++; zd.trafione++;
+        s.trafienie = { x: p.x * 10 + 5, y: Math.max(p.y, (cel.r + s.dy) * 10 + 7.6), od: s.ms }; s.promien = null;
+      } else if (p.y < -6) s.promien = null;
+    }
+    zywe = radioZywe(s);
+    if (zywe.length) {
+      s.doKroku -= h;
+      if (s.doKroku <= 0) {                       // krok szyku: w bok, a przy ścianie rząd niżej i w drugą stronę
+        s.doKroku += radioTempo(s, zywe.length);
+        var min = s.k, max = -1, dol = -1;
+        zywe.forEach(function (z) { min = Math.min(min, z.c + s.dx); max = Math.max(max, z.c + s.dx); });
+        if ((s.kier > 0 && max >= s.k - 1) || (s.kier < 0 && min <= 0)) { s.dy++; s.kier = -s.kier; } else s.dx += s.kier;
+        zywe.forEach(function (z) { dol = Math.max(dol, z.r + s.dy); });
+        if (dol >= RADIO.wiersz) { s.stan = 'koniec'; s.powod = 'ladowanie'; return; }
+      }
+      s.doIskry -= h;
+      if (s.doIskry <= 0) {
+        s.doIskry += Math.max(RADIO.iskraMin, Math.round((RADIO.iskraCo + L() * RADIO.iskraLos) * Math.pow(RADIO.iskraFala, s.fala - 1)));
+        if (s.iskry.length < RADIO.iskryNaraz) {
+          q = radioZrodlo(s, zywe, L);
+          s.iskry.push({ id: ++s.nr, x: (q.c + s.dx) * 10 + 5, y: (q.r + s.dy) * 10 + 9.6, od: s.ms });
+        }
+      }
+    } else if (s.przerwa === null) s.przerwa = RADIO.przerwa;      // cały szyk zamrożony: chwila przerwy
+    else {
+      s.przerwa -= h;
+      if (s.przerwa <= 0) { s.fala++; radioSzyk(s); s.doIskry = RADIO.iskraPoFali; zd.fala = true; }
+    }
+    for (i = s.iskry.length - 1; i >= 0; i--) {   // iskry spadają (także w przerwie między falami)
+      e = s.iskry[i];
+      e.y += RADIO.iskra * h / 1000;
+      if (e.y >= 131 && e.y <= 140 && Math.abs(e.x - (s.x * 10 + 5)) < 4.6) { s.stan = 'koniec'; s.powod = 'iskra'; s.iskraKonca = e.id; return; }
+      if (e.y > 151) s.iskry.splice(i, 1);
+    }
+  }
+  /** czas gry o dt ms naprzód (najwyżej 1 s naraz; w środku krokami po 8 ms, więc promień i iskry nie przeskakują pastylek)
+      → { trafione, strzal, fala, koniec: null | 'iskra' | 'ladowanie' }. Poza stanem 'gra' nic się nie dzieje. */
+  function radioKrok(s, dt, los) {
+    var zd = { trafione: 0, strzal: false, fala: false, koniec: null }, reszta = Math.max(0, Math.min(Number(dt) || 0, 1000)), h;
+    if (!s || s.stan !== 'gra') return zd;
+    var L = typeof los === 'function' ? los : Math.random;
+    while (reszta > 0 && s.stan === 'gra') { h = Math.min(reszta, RADIO.chwila); reszta -= h; radioChwila(s, h, L, zd); }
+    if (s.stan === 'koniec') zd.koniec = s.powod;
+    return zd;
+  }
+
+  /* ───────────── Streets u ZDZISŁAWA (wersja 0.18, 13.12.2026) ─────────────
+     Wybór Sławka z 13.12.2026, 1:38 (ustalenie nr 367): gra nr 3 „Streets” — ZDZISŁAW przeprowadza zestaw przez ulice
+     z autami, autobusami i tramwajami do drzwi klientów. Zasady jak na filmie „Streets - rozgrywka” (13.12.2026) — do
+     potwierdzenia przez Sławka; słowo uruchamiające: samo „streets”.
+     Tu same zasady, bez ekranu i bez zegara (ekran: zrodlo/ulice.js). Plansza 15 × 15: wiersz 0 — pięcioro drzwi klientów
+     (kolumny 1, 4, 7, 10, 13), 1 — chodnik, 2–6 — pięć pasów ruchu, 7 — pas zieleni, 8–13 — sześć pasów, 14 — start.
+     • Każda strzałka to skok o jedno pole; poza planszę i w ścianę między drzwiami skoku nie ma.
+     • Wejście w drzwi to dostawa: 1 punkt, drzwi dostają znaczek i są już zamknięte, a ZDZISŁAW po 0,65 s wraca na start.
+       Po pięciu dostawach drzwi się zwalniają i zaczyna się następna runda: ruch o 15% szybszy (najwyżej 2,5 raza).
+     • Pojazdy jeżdżą w pętli 20 pól (5 poza planszą), każdy pas w swoją stronę i ze swoją prędkością (1,2–2,6 pola na
+       sekundę); każda gra zaczyna ruch w innym miejscu pętli. Zanim padnie pierwsza strzałka, pojazdy już jadą (uliceTlo;
+       czas gry stoi). Zderzenie z pojazdem kończy grę. */
+  var ULICE = { k: 15, w: 15, start: [7, 14], drzwi: [1, 4, 7, 10, 13], bezpieczne: [1, 7, 14], petla: 20, widac: 15,
+    dlugosc: { auto: 2, bus: 3, tram: 4 }, runda: 1.15, rundaMax: 2.5, powrot: 650, zapas: 0.09, cialo: [0.14, 0.86], chwila: 16,
+    pasy: [
+      { w: 2, kier: -1, v: 2.2, pojazdy: [['auto', 1, 'amber'], ['auto', 9, 'nieb']] },
+      { w: 3, kier: 1, v: 1.6, pojazdy: [['tram', 3, 'tram']] },
+      { w: 4, kier: -1, v: 1.4, pojazdy: [['auto', 0, 'grafit'], ['auto', 6, 'morski'], ['auto', 12, 'fiolet']] },
+      { w: 5, kier: 1, v: 2.6, pojazdy: [['bus', 9, 'nieb']] },
+      { w: 6, kier: -1, v: 2.0, pojazdy: [['auto', 4, 'amber'], ['auto', 11, 'grafit']] },
+      { w: 8, kier: 1, v: 1.8, pojazdy: [['auto', 2, 'fiolet'], ['auto', 10, 'amber']] },
+      { w: 9, kier: -1, v: 1.5, pojazdy: [['bus', 5, 'grafit']] },
+      { w: 10, kier: 1, v: 2.4, pojazdy: [['auto', 0, 'nieb'], ['auto', 7, 'morski'], ['auto', 13, 'amber']] },
+      { w: 11, kier: -1, v: 1.2, pojazdy: [['tram', 8, 'tram']] },
+      { w: 12, kier: 1, v: 1.7, pojazdy: [['auto', 3, 'grafit'], ['auto', 11, 'fiolet']] },
+      { w: 13, kier: -1, v: 2.1, pojazdy: [['auto', 1, 'morski'], ['auto', 6, 'nieb']] }
+    ] };
+  var ULICE_RUCH = { g: [0, -1], d: [0, 1], l: [-1, 0], p: [1, 0] };
+  /** polecenie w oknie ZDZISŁAWA: samo słowo „streets” (wielkość liter i końcowa kropka albo wykrzyknik bez znaczenia) */
+  function ulicePolecenie(tekst) { return /^\s*streets\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  function uliceMod(x) { return ((x % ULICE.petla) + ULICE.petla) % ULICE.petla; }
+  /** nowa gra: ZDZISŁAW na starcie (kolumna 7, wiersz 14), drzwi wolne, ruch w losowym miejscu pętli (los — funkcja 0…1) */
+  function uliceNowa(los) {
+    var L = typeof los === 'function' ? los : Math.random;
+    var s = { k: ULICE.k, w: ULICE.w, ms: 0, stan: 'gotowy', powod: null, punkty: 0, runda: 1, rundaOd: null, x: ULICE.start[0], y: ULICE.start[1],
+      skok: null, ost: null, skoki: 0, dostarczone: ULICE.drzwi.map(function () { return false; }), wDrzwiach: null, przes: {} };
+    ULICE.pasy.forEach(function (p) { s.przes[p.w] = uliceMod(Math.max(0, Math.min(1, Number(L()) || 0)) * ULICE.petla); });
+    return s;
+  }
+  /** mnożnik prędkości ruchu w rundzie: 1, 1,15, 1,32… najwyżej 2,5 */
+  function uliceMnoznik(s) { return Math.min(ULICE.rundaMax, Math.pow(ULICE.runda, Math.max(1, (s && s.runda) || 1) - 1)); }
+  /** pojazdy w wierszu w: [{ typ, kolor, x — lewy brzeg w polach (ujemny: wjeżdża zza lewej krawędzi), dl, kier }]; wiersz bez ruchu — [] */
+  function ulicePojazdy(s, w) {
+    var p = null, i, wynik = [];
+    for (i = 0; i < ULICE.pasy.length; i++) if (ULICE.pasy[i].w === w) p = ULICE.pasy[i];
+    if (!p) return wynik;
+    p.pojazdy.forEach(function (v) {
+      var u = uliceMod(v[1] + ((s && s.przes && s.przes[w]) || 0));
+      wynik.push({ typ: v[0], kolor: v[2], x: u > ULICE.widac ? u - ULICE.petla : u, dl: ULICE.dlugosc[v[0]], kier: p.kier });
+    });
+    return wynik;
+  }
+  /** czy pojazd zahacza o pole ZDZISŁAWA (zapas 0,09 pola na brzegach pojazdu, ZDZISŁAW zajmuje środek pola 0,14–0,86) */
+  function uliceKolizja(s) {
+    var c = s.x;
+    return ulicePojazdy(s, s.y).some(function (v) { return v.x + ULICE.zapas < c + ULICE.cialo[1] && v.x + v.dl - ULICE.zapas > c + ULICE.cialo[0]; });
+  }
+  function uliceJedz(s, h) {
+    var m = uliceMnoznik(s);
+    ULICE.pasy.forEach(function (p) { s.przes[p.w] = uliceMod((s.przes[p.w] || 0) + p.kier * p.v * m * h / 1000); });
+  }
+  /** strzałka → skok o jedno pole (true) albo nic (false: poza planszę, ściana między drzwiami, drzwi już z dostawą,
+      ZDZISŁAW właśnie wchodzi do klienta, koniec gry). Pierwszy przyjęty skok zaczyna grę. */
+  function uliceWcisnij(s, k) {
+    var r = ULICE_RUCH[k];
+    if (!s || !r || s.stan === 'koniec' || s.wDrzwiach) return false;
+    var x = s.x + r[0], y = s.y + r[1], d = -1;
+    if (x < 0 || y < 0 || x >= s.k || y >= s.w) return false;
+    if (y === 0) { d = ULICE.drzwi.indexOf(x); if (d < 0 || s.dostarczone[d]) return false; }
+    s.skok = { od: s.ms, z: [s.x, s.y] }; s.ost = { k: k, od: s.ms }; s.x = x; s.y = y; s.skoki++; s.stan = 'gra';
+    if (d >= 0) { s.punkty++; s.dostarczone[d] = true; s.wDrzwiach = { od: s.ms, drzwi: d }; }
+    else if (uliceKolizja(s)) { s.stan = 'koniec'; s.powod = 'potracenie'; }
+    return true;
+  }
+  function ulicePusc() { /* skok nie zależy od trzymania strzałki */ }
+  /** czas gry o dt ms naprzód (najwyżej 1 s; w środku krokami po 16 ms) → { powrot, runda, koniec: null | 'potracenie' } */
+  function uliceKrok(s, dt) {
+    var zd = { powrot: false, runda: false, koniec: null }, reszta = Math.max(0, Math.min(Number(dt) || 0, 1000)), h;
+    if (!s || s.stan !== 'gra') return zd;
+    while (reszta > 0 && s.stan === 'gra') {
+      h = Math.min(reszta, ULICE.chwila); reszta -= h;
+      s.ms += h; uliceJedz(s, h);
+      if (s.wDrzwiach) {
+        if (s.ms - s.wDrzwiach.od >= ULICE.powrot) {      // po dostawie ZDZISŁAW wraca na start
+          s.wDrzwiach = null; s.x = ULICE.start[0]; s.y = ULICE.start[1]; s.skok = { od: s.ms, z: null }; zd.powrot = true;
+          if (s.dostarczone.every(Boolean)) { s.runda++; s.rundaOd = s.ms; s.dostarczone = ULICE.drzwi.map(function () { return false; }); zd.runda = true; }
+        }
+      } else if (uliceKolizja(s)) { s.stan = 'koniec'; s.powod = 'potracenie'; }
+    }
+    if (s.stan === 'koniec') zd.koniec = s.powod;
+    return zd;
+  }
+  /** ruch przed startem: pojazdy jadą, czas gry stoi */
+  function uliceTlo(s, dt) { if (s && s.stan === 'gotowy') uliceJedz(s, Math.max(0, Math.min(Number(dt) || 0, 1000))); }
+  /** odpowiedź bazy z rekordami gier (zdzislaw_gry_rekordy, migracja 019) → { radio: { numer osoby: { punkty, ms } }, ulice: { … } };
+      pozycje bez osoby, z nieznaną grą albo z wynikiem spoza granic bazy (1–9999 pkt) są pomijane */
+  function graRekordyMapa(odp) {
+    var m = { radio: {}, ulice: {} };
+    ((odp && odp.rekordy) || []).forEach(function (x) {
+      if (!x || typeof x.osoba !== 'string' || !x.osoba || typeof x.gra !== 'string' || !Object.prototype.hasOwnProperty.call(m, x.gra)) return;
+      var p = Math.floor(Number(x.punkty)), ms = Math.floor(Number(x.ms));
+      if (p >= 1 && p <= 9999 && ms >= 0) m[x.gra][x.osoba] = { punkty: p, ms: ms };
+    });
+    return m;
+  }
+
   /* ───────────── reakcje na wiadomości (wersja 0.4, 2.12.2026) ───────────── */
   // Zestaw i kolejność jak w bazie (_zdzislaw_reakcje_zestaw): w bazie leży nazwa znaku, emoji rysuje strona.
   var REAKCJE = [
@@ -2679,7 +2980,12 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
     WAZ: WAZ, wazPolecenie: wazPolecenie, wazNowa: wazNowa, wazPastylka: wazPastylka, wazSkrec: wazSkrec, wazKrok: wazKrok,
-    wazTempo: wazTempo, wazCzas: wazCzas, wazWynik: wazWynik, wazLepszy: wazLepszy, wazPodsumowanie: wazPodsumowanie, wazRekordyMapa: wazRekordyMapa };
+    wazTempo: wazTempo, wazCzas: wazCzas, wazWynik: wazWynik, wazLepszy: wazLepszy, wazPodsumowanie: wazPodsumowanie, wazRekordyMapa: wazRekordyMapa,
+    RADIO: RADIO, radioPolecenie: radioPolecenie, radioNowa: radioNowa, radioZywe: radioZywe, radioTempo: radioTempo, radioWcisnij: radioWcisnij,
+    radioPusc: radioPusc, radioKrok: radioKrok,
+    ULICE: ULICE, ulicePolecenie: ulicePolecenie, uliceNowa: uliceNowa, uliceMnoznik: uliceMnoznik, ulicePojazdy: ulicePojazdy,
+    uliceKolizja: uliceKolizja, uliceWcisnij: uliceWcisnij, ulicePusc: ulicePusc, uliceKrok: uliceKrok, uliceTlo: uliceTlo,
+    graRekordyMapa: graRekordyMapa };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -4544,6 +4850,575 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
+/* zdzislaw.dysza.app — rama gier u ZDZISŁAWA: Radioactive i Streets (wersja 0.18, S40, 13.12.2026).
+   Prośba Sławka z 13.12.2026: komunikator ma trzy gry retro na przerwy — wąż („snake”, od 0.17), Radioactive i Streets
+   (ustalenia nr 365–367). Każda gra stoi w oknie ZDZISŁAWA tak jak wąż: górne pole to plansza 15 × 15, dolne — strzałki
+   dla ekranów dotykowych (na komputerze klawisze strzałek), w miejscu pola pisania przycisk KONIEC.
+   Tu jest wspólna rama nowych gier: układ, pole strzałek, klawiatura, zegar, pauza, napisy startu i końca, rekord. Rysunek
+   gry podaje jej plik (zrodlo/radio.js, zrodlo/ulice.js), a zasady liczy rdzen.js (z testami bez ekranu).
+   Rama buduje te same elementy i klasy co ekran węża (zd-waz-*: pole planszy, pole strzałek, napis, głowa ZDZISŁAWA),
+   więc trzy gry wyglądają i układają się tak samo. Wąż ma na razie własną kopię tego kodu (zrodlo/waz.js, w produkcji
+   od 12.12.2026) — przeniesienie go na tę ramę to osobny krok z pełnym testem.
+   Czym rama różni się od węża: strzałka ma wciśnięcie i puszczenie (Radioactive: przytrzymana idzie dalej albo strzela),
+   strzałka, której gra nie używa, jest wygaszona, a gra może mieć ruch przed startem (Streets: pojazdy jadą, czas stoi).
+   Gra staje (pauza), gdy okno schodzi z ekranu, traci fokus albo aplikacja zakrywa ją czymś innym. Bez sieci i bez AI.
+   API: ZdzGra.rama(gra) → { ustaw(miejsce albo null, opcje), zakoncz(), stan() } — tak samo jak ZdzWaz:
+          opcje: { rekord: { punkty, ms } | null, czynny: true | false, los: funkcja 0…1 (testy), naWynik: funkcja(wynik, czyRekord),
+                   naRozmiar: funkcja(szerokość gry w px) }
+        gra: { id (przedrostek klas i data-test), nazwa, strzalki: { g, l, p, d: opis albo null — wygaszona },
+               rysunek() → { pod, nad } (znaczniki SVG pod głową ZDZISŁAWA i nad nią), nowa(los), wcisnij(s, k) → przyjęta?,
+               pusc(s, k), krok(s, dt, los) → zdarzenia, tlo(s, dt) — ruch przed startem (opcja), rysuj(c, s, zdarzenia, ekran),
+               stan(s) — do testów (opcja) } */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen;
+  var J = 10;                                     // jednostek rysunku na jedno pole planszy
+  var NAZWY = { g: 'W górę', l: 'W lewo', p: 'W prawo', d: 'W dół' }, OBROT = { g: 0, p: 90, d: 180, l: 270 };
+  var KLAWISZE = { ArrowUp: 'g', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'p', Up: 'g', Down: 'd', Left: 'l', Right: 'p' };
+  var SRODKI = { g: [0, -1], d: [0, 1], l: [-1, 0], p: [1, 0] };     // gdzie stoją strzałki względem środka krzyża (w odstępach)
+  // głowa ZDZISŁAWA — ten sam rysunek i te same klasy co w wężu; po końcu gry oczy gasną (krzyżyki), lampka szarzeje
+  var GLOWA = '<g class="zd-waz-glowa"><circle class="zd-waz-blysk" cx="5" cy="-1" r="1.4"/><rect class="zd-waz-szyjka" x="4.6" y="-0.2" width="0.8" height="1.6"/>' +
+    '<circle class="zd-waz-lampka" cx="5" cy="-1" r="1.4"/><rect class="zd-waz-rama" x="0.3" y="1.1" width="9.4" height="8.5" rx="2.5"/>' +
+    '<rect class="zd-waz-ekran" x="1.45" y="2.25" width="7.1" height="6.2" rx="1.6"/>' +
+    '<g class="zd-waz-twarz"><circle class="zd-waz-oko" cx="3.55" cy="4.75" r="0.9"/><circle class="zd-waz-oko" cx="6.45" cy="4.75" r="0.9"/>' +
+    '<path class="zd-waz-usmiech" d="M3.7 6.45Q5 7.55 6.3 6.45"/></g>' +
+    '<path class="zd-waz-zgasl" d="M2.9 4.1l1.3 1.3m0-1.3l-1.3 1.3M5.8 4.1l1.3 1.3m0-1.3l-1.3 1.3M3.9 7H6.1"/></g>';
+
+  function teraz() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function rama(gra) {
+    var el = null, op = {}, cz = null, T = gra.id;
+    var s = null, ekran = 'gotowy';               // stan zasad (rdzen.js) i ekranu: gotowy | gra | pauza | koniec
+    var ostatnia = 0, raf = 0, koniecOd = 0;
+    var rekord = null, ostatni = null, najlepszy = null, nowyRekord = false, pobity = false;      // pobity: rekord padł od otwarcia gry
+    var wymiar = { bok: 0, szer: 0, ster: 0 }, obserwator = null, zrodla = {}, gasna = {};       // zrodla: palec albo klawisz → strzałka
+
+    /* ───────────── budowa ekranu ───────────── */
+    function strzalka(k) {
+      var off = gra.strzalki[k] == null;
+      return '<button type="button" class="zd-waz-s' + (off ? ' zd-waz-s-off' : '') + '" data-k="' + k + '" aria-label="' + esc(off ? NAZWY[k] : gra.strzalki[k]) + '"' +
+        (off ? ' aria-disabled="true" tabindex="-1"' : '') + ' data-test="' + T + '-' + k + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(' + OBROT[k] + ' 12 12)" d="M12 3L23 12.5H16.5V21H7.5V12.5H1Z"/></svg></button>';
+    }
+    function zbuduj() {
+      var k = gra.k, w = gra.w, puste = '', x, y, rys = gra.rysunek();
+      for (y = 0; y < w; y++) for (x = 0; x < k; x++) puste += '<rect x="' + (x * J + 0.9) + '" y="' + (y * J + 0.9) + '" width="8.2" height="8.2" rx="1.6"/>';
+      el.innerHTML =
+        '<div class="zd-waz-pole" data-test="' + T + '-pole">' +
+          '<svg class="zd-waz-rys" viewBox="0 0 ' + k * J + ' ' + w * J + '" role="img" aria-label="Plansza gry ' + esc(gra.nazwa) + '">' +
+            '<g class="zd-waz-puste">' + puste + '</g><g class="zd-' + T + '-pod">' + rys.pod + '</g>' + GLOWA + '<g class="zd-' + T + '-nad">' + rys.nad + '</g>' +
+          '</svg><div class="zd-waz-napis" data-test="' + T + '-napis"></div></div>' +
+        '<div class="zd-waz-ster" data-test="' + T + '-ster"><span class="zd-waz-pkt" data-test="' + T + '-punkty"></span><span class="zd-waz-czas" data-test="' + T + '-czas"></span>' +
+          strzalka('g') + strzalka('l') + strzalka('p') + strzalka('d') + '</div>' +
+        '<div class="zd-ukryte" aria-live="polite" data-test="' + T + '-glos"></div>';
+      var q = function (sel) { return el.querySelector(sel); };
+      cz = { pole: q('.zd-waz-pole'), rys: q('.zd-waz-rys'), pod: q('.zd-' + T + '-pod'), nad: q('.zd-' + T + '-nad'), glowa: q('.zd-waz-glowa'), twarz: q('.zd-waz-twarz'),
+        napis: q('.zd-waz-napis'), ster: q('.zd-waz-ster'), pkt: q('.zd-waz-pkt'), czas: q('.zd-waz-czas'), glos: q('.zd-ukryte'), s: {}, gra: {} };
+      [].forEach.call(el.querySelectorAll('.zd-waz-s'), function (b) { cz.s[b.getAttribute('data-k')] = b; });
+      cz.ster.addEventListener('pointerdown', naDotyk);
+      cz.ster.addEventListener('pointermove', naPrzesuniecie);
+      cz.ster.addEventListener('pointerup', poDotyku);
+      cz.ster.addEventListener('pointercancel', poDotyku);
+      cz.ster.addEventListener('click', function (e) {           // przycisk uruchomiony z klawiatury (Enter, spacja); dotyk i mysz obsługuje pointerdown
+        var b = e.target && e.target.closest ? e.target.closest('.zd-waz-s') : null;
+        if (b && e.detail === 0) { var k = b.getAttribute('data-k'); wcisnij('e' + k, k); pusc('e' + k); }
+      });
+      cz.napis.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-gra="jeszcze"]')) nowa(); });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); });      // długie przytrzymanie strzałki nie otwiera menu
+    }
+    function zaloz() {
+      document.addEventListener('keydown', naKlawisz);
+      document.addEventListener('keyup', naPuszczenie);
+      document.addEventListener('visibilitychange', naZejscie);
+      window.addEventListener('blur', pauza);
+      window.addEventListener('resize', dopasuj);
+      if (window.ResizeObserver) { obserwator = new ResizeObserver(dopasuj); obserwator.observe(el); }
+    }
+    function zdejmij() {
+      document.removeEventListener('keydown', naKlawisz);
+      document.removeEventListener('keyup', naPuszczenie);
+      document.removeEventListener('visibilitychange', naZejscie);
+      window.removeEventListener('blur', pauza);
+      window.removeEventListener('resize', dopasuj);
+      if (obserwator) { obserwator.disconnect(); obserwator = null; }
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      Object.keys(gasna).forEach(function (k) { clearTimeout(gasna[k]); });
+      if (el) el.classList.remove('zd-' + T);
+      gasna = {}; zrodla = {}; el = null; cz = null; wymiar = { bok: 0, szer: 0, ster: 0 };
+    }
+
+    /* ───────────── rozmiar i układ: jak u węża (plansza nad strzałkami, w oknie szerokim i niskim obok) ───────────── */
+    function miara(miejsce) {
+      var RAMA = 3, bok, pad;
+      for (bok = 32; bok > 8; bok--) {
+        pad = Math.max(6, Math.round(bok * 0.3));
+        if (gra.k * bok + 2 * (RAMA + pad) <= miejsce) break;
+      }
+      pad = Math.max(6, Math.round(bok * 0.3));
+      return { bok: bok, pad: pad, szer: gra.k * bok + 2 * (RAMA + pad) };
+    }
+    function dopasuj() {
+      if (!el || !cz) return;
+      var W = el.clientWidth, H = el.clientHeight, ODSTEP = 10, STER_MIN = 146, STER_MAX = 164, OBOK_MIN = 220, OBOK_MAX = 280;
+      if (!W || !H) return;
+      var pion = miara(Math.min(W, H - ODSTEP - STER_MIN)), poziom = miara(Math.min(H, W - ODSTEP - OBOK_MIN));
+      var obok = pion.bok < 20 && poziom.bok >= pion.bok + 2, m = obok ? poziom : pion;
+      var sterSzer = obok ? Math.max(OBOK_MIN, Math.min(OBOK_MAX, W - ODSTEP - m.szer)) : m.szer;
+      var sterWys = obok ? m.szer : Math.max(STER_MIN, Math.min(STER_MAX, H - ODSTEP - m.szer));
+      var razem = obok ? m.szer + ODSTEP + sterSzer : m.szer;
+      if (wymiar.bok === m.bok && wymiar.szer === m.szer && wymiar.ster === sterWys && wymiar.sterSzer === sterSzer && wymiar.obok === obok) return;
+      wymiar = { bok: m.bok, szer: m.szer, ster: sterWys, sterSzer: sterSzer, obok: obok, razem: razem };
+      el.setAttribute('data-uklad', obok ? 'obok' : 'pod');
+      el.style.setProperty('--waz-szer', m.szer + 'px');
+      el.style.setProperty('--waz-pad', m.pad + 'px');
+      el.style.setProperty('--waz-ster', sterWys + 'px');
+      el.style.setProperty('--waz-ster-szer', sterSzer + 'px');
+      if (typeof op.naRozmiar === 'function') { try { op.naRozmiar(razem); } catch (e) { /* */ } }      // przycisk KONIEC dostaje szerokość gry
+    }
+
+    /* ───────────── rysowanie ───────────── */
+    function rysujGre(zd) {
+      gra.rysuj(cz, s, zd || null, ekran);
+      var pkt = '<b>' + s.punkty + '</b> pkt';
+      if (cz.pkt.__h !== pkt) { cz.pkt.__h = pkt; cz.pkt.innerHTML = pkt; }
+    }
+    function rysujCzas() {
+      var t = R.wazCzas(s.ms);
+      if (cz.czas.__h !== t) { cz.czas.__h = t; cz.czas.textContent = t; }
+    }
+    function wynikTxt(w) { return R.wazWynik(w) || '0 pkt'; }
+    function rysujNapis() {
+      var h = '', rek = rekord ? '<p class="zd-waz-n2" data-test="' + T + '-rekord">Rekord: ' + esc(R.wazWynik(rekord)) + '</p>' : '';
+      if (ekran === 'gotowy') h = '<div class="zd-waz-n"><p class="zd-waz-n1">Strzałka — start</p>' + rek + '</div>';
+      else if (ekran === 'pauza') h = '<div class="zd-waz-n"><p class="zd-waz-n1">Pauza</p><p class="zd-waz-n2">Strzałka — gramy dalej</p></div>';
+      else if (ekran === 'koniec') {
+        h = '<div class="zd-waz-n"><p class="zd-waz-n1">Koniec gry</p>' +
+          '<p class="zd-waz-n0" data-test="' + T + '-wynik">' + esc(wynikTxt(ostatni)) + '</p>' +
+          (nowyRekord ? '<p class="zd-waz-n2 zd-waz-nr" data-test="' + T + '-rekord">Nowy rekord</p>' : rek) +
+          '<button type="button" class="zd-btn zd-btn-m zd-waz-nb" data-gra="jeszcze" data-test="' + T + '-jeszcze">Jeszcze raz</button></div>';
+      }
+      if (cz.napis.__h !== h) { cz.napis.__h = h; cz.napis.innerHTML = h; }
+      el.setAttribute('data-stan', ekran);
+    }
+    function rysuj() { rysujGre(null); rysujCzas(); rysujNapis(); }
+
+    /* ───────────── gra ───────────── */
+    function nowa() {
+      s = gra.nowa(op.los);
+      ekran = 'gotowy'; ostatnia = 0; nowyRekord = false; zrodla = {};
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (cz) { var rys = gra.rysunek(); cz.gra = {}; cz.pod.innerHTML = rys.pod; cz.nad.innerHTML = rys.nad; rysuj(); }      // rysunek poprzedniej gry znika
+      petla();
+    }
+    function koniecGry() {
+      ekran = 'koniec'; koniecOd = teraz(); zrodla = {};
+      ostatni = { punkty: s.punkty, ms: Math.round(s.ms) };
+      nowyRekord = R.wazLepszy(ostatni, rekord);
+      if (nowyRekord) { rekord = ostatni; pobity = true; }
+      if (R.wazLepszy(ostatni, najlepszy)) najlepszy = ostatni;
+      if (cz) { rysuj(); cz.glos.textContent = 'Koniec gry. ' + wynikTxt(ostatni).replace(/ /g, ' ') + (nowyRekord ? '. Nowy rekord.' : '.'); }
+      if (typeof op.naWynik === 'function') { try { op.naWynik(ostatni, nowyRekord); } catch (e) { /* zapis wyniku nie zatrzymuje gry */ } }
+    }
+    function klatka(t) {
+      raf = 0;
+      if (!el || !s) return;
+      if (ekran === 'gra') {
+        if (el.offsetParent === null) { pauza(); return; }      // rozmowa zeszła z ekranu (telefon: lista rozmów)
+        if (!ostatnia) ostatnia = t;
+        var dt = Math.max(0, Math.min(t - ostatnia, 250));
+        ostatnia = t;
+        var zd = gra.krok(s, dt, op.los);
+        rysujGre(zd);
+        if (s.stan === 'koniec') { koniecGry(); return; }
+        rysujCzas();
+        raf = requestAnimationFrame(klatka);
+      } else if (ekran === 'gotowy' && gra.tlo) {                 // ruch przed startem (Streets: pojazdy jadą, czas gry stoi)
+        if (el.offsetParent === null) { ostatnia = 0; return; }
+        if (!ostatnia) ostatnia = t;
+        gra.tlo(s, Math.max(0, Math.min(t - ostatnia, 250)));
+        ostatnia = t;
+        rysujGre(null);
+        raf = requestAnimationFrame(klatka);
+      }
+    }
+    function petla() { if (!raf && el && (ekran === 'gra' || (ekran === 'gotowy' && gra.tlo))) raf = requestAnimationFrame(klatka); }
+    function puscWszystko() {
+      zrodla = {};
+      if (s) ['g', 'l', 'p', 'd'].forEach(function (k) { gra.pusc(s, k); });
+    }
+    function pauza() {
+      if (!el || ekran !== 'gra') return;
+      ekran = 'pauza'; ostatnia = 0;
+      puscWszystko();                             // puszczenie strzałki w czasie pauzy mogło do strony nie dojść
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      rysujNapis();
+    }
+    function naZejscie() { if (document.hidden) pauza(); }
+    /** strzałka wciśnięta (palcem, myszą albo klawiszem) */
+    function naStrzalke(k) {
+      if (!el || !s || !SRODKI[k] || op.czynny === false || gra.strzalki[k] == null) return;
+      zaznacz(k);
+      if (ekran === 'koniec') { if (teraz() - koniecOd >= 600) nowa(); return; }      // chwila oddechu: ostatni nerwowy ruch nie zaczyna nowej gry
+      if (ekran === 'gotowy') { if (!gra.wcisnij(s, k)) return; ekran = 'gra'; ostatnia = 0; }
+      else if (ekran === 'pauza') { ekran = 'gra'; ostatnia = 0; gra.wcisnij(s, k); }
+      else gra.wcisnij(s, k);
+      rysujGre(null); rysujNapis();                // pętla tła (jeśli szła) sama przechodzi w pętlę gry
+      if (s.stan === 'koniec') { koniecGry(); return; }           // skok prosto pod pojazd
+      petla();
+    }
+    function wcisnij(z, k) {
+      if (zrodla[z]) pusc(z);
+      zrodla[z] = k;
+      naStrzalke(k);
+    }
+    function pusc(z) {
+      var k = zrodla[z], x;
+      delete zrodla[z];
+      if (!k || !s) return;
+      for (x in zrodla) if (zrodla[x] === k) return;              // ta sama strzałka trzymana jeszcze innym palcem albo klawiszem
+      gra.pusc(s, k);
+    }
+    function zaznacz(k) {                         // strzałka na ekranie zapala się na chwilę (także po klawiszu)
+      var b = cz && cz.s[k];
+      if (!b) return;
+      b.classList.add('zd-waz-s-w');
+      clearTimeout(gasna[k]);
+      gasna[k] = setTimeout(function () { if (cz && cz.s[k]) cz.s[k].classList.remove('zd-waz-s-w'); }, 140);
+    }
+
+    /* ───────────── sterowanie: całe dolne pole jest krzyżem — liczy się strzałka najbliższa palcowi ───────────── */
+    function odleglosci(e) {
+      var r = cz.ster.getBoundingClientRect(), b = cz.s.g.getBoundingClientRect(), l = cz.s.l.getBoundingClientRect();
+      var sx = r.left + r.width / 2, sy = r.top + r.height / 2, ox = sx - (l.left + l.width / 2), oy = sy - (b.top + b.height / 2);
+      var x = e.clientX - sx, y = e.clientY - sy, o = {};
+      Object.keys(SRODKI).forEach(function (k) { var dx = x - SRODKI[k][0] * ox, dy = y - SRODKI[k][1] * oy; o[k] = Math.sqrt(dx * dx + dy * dy); });
+      o.srodek = Math.sqrt(x * x + y * y);
+      return o;
+    }
+    function najblizsza(o) { return ['g', 'd', 'l', 'p'].reduce(function (a, k) { return o[k] < o[a] ? k : a; }, 'g'); }
+    function naDotyk(e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      var o = odleglosci(e), k = o.srodek < 10 ? null : najblizsza(o), z = 'd' + e.pointerId;
+      try { cz.ster.setPointerCapture(e.pointerId); } catch (x) { /* bez przechwycenia też działa */ }
+      if (k) wcisnij(z, k); else zrodla[z] = null;
+    }
+    function naPrzesuniecie(e) {                  // palec przesunięty po krzyżu na inną strzałkę: bez odrywania palca
+      var z = 'd' + e.pointerId;
+      if (!(z in zrodla) || ekran !== 'gra') return;
+      var o = odleglosci(e), k = najblizsza(o), byl = zrodla[z];
+      if (k === byl || o.srodek < 10 || (byl && o[byl] - o[k] < 12)) return;       // zapas 12 px: drżenie palca na granicy nic nie zmienia
+      wcisnij(z, k);
+    }
+    function poDotyku(e) { pusc('d' + e.pointerId); }
+    function naKlawisz(e) {
+      if (!el || op.czynny === false || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      var a = document.activeElement, tag = a && a.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+      var k = KLAWISZE[e.key];
+      if (!k) {
+        if (ekran === 'koniec' && !e.repeat && e.key === 'Enter' && !(a && a.tagName === 'BUTTON')) { e.preventDefault(); nowa(); }
+        return;
+      }
+      e.preventDefault();                         // strzałki nie przewijają strony
+      if (e.repeat) return;                       // przytrzymany klawisz: gra wie, że strzałka jest trzymana, do puszczenia
+      wcisnij('k' + k, k);
+    }
+    function naPuszczenie(e) { var k = KLAWISZE[e.key]; if (k) pusc('k' + k); }
+
+    /* ───────────── API ───────────── */
+    function ustaw(miejsce, opcje) {
+      if (!miejsce) {                             // gra zamknięta: stan znika, następne słowo zaczyna od zera
+        if (el) zdejmij();
+        s = null; ekran = 'gotowy'; rekord = null; ostatni = null; najlepszy = null; nowyRekord = false; pobity = false; op = {};
+        return;
+      }
+      op = opcje || {};
+      if (R.wazLepszy(op.rekord, rekord)) rekord = { punkty: op.rekord.punkty, ms: op.rekord.ms };
+      if (miejsce !== el || !miejsce.firstChild) {
+        if (el) zdejmij();
+        el = miejsce;
+        el.classList.add('zd-' + T);
+        zbuduj();
+        zaloz();
+        if (!s) nowa(); else { if (ekran === 'gra') { ekran = 'pauza'; puscWszystko(); } rysuj(); }
+      } else if (ekran !== 'gra') rysujNapis();   // rekord mógł dojść z bazy
+      if (op.czynny === false) pauza();
+      dopasuj();
+      petla();
+    }
+    function zakoncz() {
+      if (s && (ekran === 'gra' || ekran === 'pauza')) { s.stan = 'koniec'; s.powod = 'przerwana'; if (raf) { cancelAnimationFrame(raf); raf = 0; } koniecGry(); }
+      return { ostatni: ostatni, najlepszy: najlepszy, rekord: rekord, pobity: pobity };
+    }
+    function stan() {
+      var w = { jest: !!el, gra: T, ekran: ekran, punkty: s ? s.punkty : 0, ms: s ? Math.round(s.ms) : 0, powod: s ? s.powod : null,
+        rekord: rekord, ostatni: ostatni, najlepszy: najlepszy, bok: wymiar.bok, szer: wymiar.szer, ster: wymiar.ster, sterSzer: wymiar.sterSzer || 0,
+        obok: !!wymiar.obok, razem: wymiar.razem || 0 };
+      if (s && gra.stan) { var d = gra.stan(s), k; for (k in d) w[k] = d[k]; }
+      return w;
+    }
+    return { ustaw: ustaw, zakoncz: zakoncz, stan: stan };
+  }
+  window.ZdzGra = { rama: rama, J: J };
+})();
+
+</script>
+<script>
+/* zdzislaw.dysza.app — Radioactive u ZDZISŁAWA: ekran gry (wersja 0.18, S40, 13.12.2026).
+   Gra nr 2 komunikatora (ustalenia nr 365–366, wybór Sławka z 13.12.2026, 1:38): po słowie „radioactive” w oknie ZDZISŁAWA
+   pastylki promieniowania (znak z pleców ZDZISŁAWA, jak w wężu) schodzą szykiem, a ZDZISŁAW na dole unosi się na błękitnej
+   poświacie i zamraża je promieniem z anteny — trafiona pastylka zamarza w kostce lodu i pęka. Pastylki zrzucają iskry.
+   Wygląd jak na filmie „Radioactive - rozgrywka” (13.12.2026) i na płótnie szkiców (ekran „Krewetki” z pastylkami).
+   Zasady (szyk, promień, iskry, fale) są w zrodlo/rdzen.js i mają testy bez ekranu; rama (plansza, strzałki, klawisze,
+   zegar, pauza, napisy) — w zrodlo/gra.js. Tu jest sam rysunek planszy. Strzałki: ← → ruch, ↑ strzał, ↓ wygaszona.
+   API: ZdzRadio.ustaw(miejsce albo null, opcje), ZdzRadio.zakoncz(), ZdzRadio.stan() — jak ZdzWaz (opis w gra.js). */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen, NS = 'http://www.w3.org/2000/svg';
+  // pastylka: znak promieniowania z pleców ZDZISŁAWA (te same kształty co w wężu i w ikonie ustawień), w jednym polu planszy
+  var PASTYLKA = '<g transform="translate(0.7 0.7) scale(0.35833)"><circle cx="12" cy="12" r="11.4" fill="#e2a54e" stroke="#262626" stroke-width="0.57"/>' +
+    '<path d="M13.368 14.369L16.56 19.898A9.12 9.12 0 0 1 7.44 19.898L10.632 14.369A2.736 2.736 0 0 0 13.368 14.369z" fill="#262626"/>' +
+    '<path d="M9.264 12L2.88 12A9.12 9.12 0 0 1 7.44 4.101L10.632 9.630A2.736 2.736 0 0 0 9.264 12z" fill="#262626"/>' +
+    '<path d="M13.368 9.630L16.56 4.101A9.12 9.12 0 0 1 21.12 12L14.736 12A2.736 2.736 0 0 0 13.368 9.630z" fill="#262626"/>' +
+    '<circle cx="12" cy="12" r="1.82" fill="#262626"/></g>';
+  var OCZY = { g: [0, -0.45], l: [-0.55, -0.1], p: [0.55, -0.1], d: [0, 0.45] };
+  var LOD = 450, ROZPAD = 350, SUWAK = 80, BLYSK = 300, KOLO = 120;      // ms: lód, rozpad, krok ZDZISŁAWA, błysk lampki, kółko trafienia
+
+  function n(v) { return Math.round(v * 100) / 100; }
+  function nowy(nazwa, atr, rodzic) {
+    var e = document.createElementNS(NS, nazwa), a;
+    for (a in atr) e.setAttribute(a, atr[a]);
+    if (rodzic) rodzic.appendChild(e);
+    return e;
+  }
+  function ustawA(e, a, v) { if (e.__a === undefined) e.__a = {}; if (e.__a[a] !== v) { e.__a[a] = v; e.setAttribute(a, v); } }
+  function widac(e, tak) { var v = tak ? '' : 'none'; if (e.style.display !== v) e.style.display = v; }
+  function spokojnie() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+
+  function rysunek() {
+    return {
+      pod: '<defs><g id="zd-radio-p">' + PASTYLKA + '</g></defs><g class="zd-radio-szyk"></g>' +
+        '<g class="zd-radio-promien" style="display:none"><path class="zd-radio-pr1"/><path class="zd-radio-pr2"/></g>' +
+        '<circle class="zd-radio-kolo" r="1.5" style="display:none"/>' +
+        '<text class="zd-radio-fala" x="75" y="75" style="display:none"></text>' +
+        '<g class="zd-radio-poswiata"><ellipse class="zd-radio-po1" cx="5" cy="140.9" rx="4.6" ry="1.2"/>' +
+          '<ellipse class="zd-radio-po2" cx="5" cy="140.9" rx="3.2" ry="0.8"/><ellipse class="zd-radio-po3" cx="5" cy="140.9" rx="1.8" ry="0.42"/></g>',
+      nad: '<g class="zd-radio-iskry"></g>'
+    };
+  }
+  function czesci(c) {                            // elementy warstwy gry (po każdej nowej grze warstwa jest od nowa)
+    var g = c.gra;
+    if (!g.szyk) {
+      g.szyk = c.pod.querySelector('.zd-radio-szyk'); g.promien = c.pod.querySelector('.zd-radio-promien');
+      g.pr = g.promien.querySelectorAll('path'); g.kolo = c.pod.querySelector('.zd-radio-kolo'); g.fala = c.pod.querySelector('.zd-radio-fala');
+      g.poswiata = c.pod.querySelector('.zd-radio-poswiata'); g.iskry = c.nad.querySelector('.zd-radio-iskry');
+      g.p = {}; g.is = {}; g.spokojnie = spokojnie();
+    }
+    return g;
+  }
+  function pastylka(g, q) {                       // jedna pastylka: znak (pulsuje), kostka lodu i odłamki lodu
+    var e = nowy('g', { 'class': 'zd-radio-pp' }, g.szyk), w = nowy('g', { 'class': 'zd-radio-pw' }, e);
+    nowy('use', { href: '#zd-radio-p' }, nowy('g', { 'class': 'zd-waz-tetno' }, w));
+    var lod = nowy('g', { 'class': 'zd-radio-lod', style: 'display:none' }, e);
+    nowy('rect', { 'class': 'zd-radio-lod1', x: '0.5', y: '0.5', width: '9', height: '9', rx: '1.8' }, lod);
+    nowy('path', { 'class': 'zd-radio-lod2', d: 'M1.9 3.7L3.7 1.9' }, lod);
+    nowy('path', { 'class': 'zd-radio-lod3', d: 'M8.1 6.9v1.6M7.3 7.7h1.6' }, lod);
+    var od = nowy('g', { 'class': 'zd-radio-od', style: 'display:none' }, e), okr = [];
+    for (var i = 0; i < 4; i++) okr.push(nowy('rect', { 'class': 'zd-radio-okr', width: '3', height: '3', rx: '0.6' }, od));
+    return { e: e, w: w, lod: lod, od: od, okr: okr };
+  }
+  function rysujPastylke(g, p, q, s) {
+    ustawA(p.e, 'transform', 'translate(' + (q.c + s.dx) * 10 + ' ' + (q.r + s.dy) * 10 + ')');
+    if (q.traf === null) return;
+    var d = s.ms - q.traf, koniec = g.spokojnie ? LOD : LOD + ROZPAD;
+    p.e.classList.add('zd-radio-zam');            // zamrożona już nie pulsuje
+    if (d >= koniec) { widac(p.e, false); return; }
+    if (d < LOD) { widac(p.lod, true); ustawA(p.lod, 'opacity', String(n(Math.min(1, d / 80)))); return; }
+    var u = (d - LOD) / ROZPAD, a = 1 - u, o = 1.2 + 5 * u, k = 1 + 0.25 * u;      // lód pęka: znak blednie, odłamki rozlatują się
+    widac(p.lod, false); widac(p.od, true);
+    ustawA(p.w, 'opacity', String(n(a * a)));
+    ustawA(p.w, 'transform', 'translate(5 5) scale(' + n(k) + ') translate(-5 -5)');
+    ustawA(p.od, 'opacity', String(n(a)));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (z, i) {
+      var cx = 5 + z[0] * o, cy = 5 + z[1] * o;
+      ustawA(p.okr[i], 'x', String(n(cx - 1.5))); ustawA(p.okr[i], 'y', String(n(cy - 1.5)));
+      ustawA(p.okr[i], 'transform', 'rotate(' + n(50 * u * z[0] * z[1]) + ' ' + n(cx) + ' ' + n(cy) + ')');
+    });
+  }
+  function rysuj(c, s) {
+    var g = czesci(c), jest = {}, i, q, p, x, y;
+    // szyk pastylek
+    for (i = 0; i < s.pastylki.length; i++) {
+      q = s.pastylki[i]; jest[q.id] = true;
+      p = g.p[q.id] || (g.p[q.id] = pastylka(g, q));
+      rysujPastylke(g, p, q, s);
+    }
+    for (x in g.p) if (!jest[x]) { g.p[x].e.remove(); delete g.p[x]; }      // poprzednia fala znika
+    // promień z anteny
+    widac(g.promien, !!s.promien);
+    if (s.promien) {
+      x = s.promien.x * 10 + 5; y = s.promien.y;
+      var d = 'M' + x + ' ' + n(Math.min(R.RADIO.antena, y + 9)) + 'V' + n(y);
+      ustawA(g.pr[0], 'd', d); ustawA(g.pr[1], 'd', d);
+    }
+    var t = s.trafienie, u;
+    if (t && s.ms - t.od < KOLO) {
+      u = (s.ms - t.od) / KOLO;
+      widac(g.kolo, true); ustawA(g.kolo, 'cx', String(t.x)); ustawA(g.kolo, 'cy', String(n(t.y)));
+      ustawA(g.kolo, 'r', String(n(1.5 + 3 * u))); ustawA(g.kolo, 'stroke-opacity', String(n(1 - u)));
+    } else widac(g.kolo, false);
+    // przerwa między falami: „Fala 2”
+    widac(g.fala, s.przerwa !== null && s.stan !== 'koniec');
+    if (s.przerwa !== null && g.fala.textContent !== 'Fala ' + (s.fala + 1)) g.fala.textContent = 'Fala ' + (s.fala + 1);
+    // ZDZISŁAW: krok w bok trwa 80 ms, oczy patrzą w stronę strzałki (zwykle w górę, na pastylki)
+    var px = s.x;
+    if (s.ruch && s.ms - s.ruch.od < SUWAK) px = s.ruch.z + (s.x - s.ruch.z) * Math.max(0, (s.ms - s.ruch.od) / SUWAK);
+    ustawA(c.glowa, 'transform', 'translate(' + n(px * 10) + ' ' + R.RADIO.wiersz * 10 + ')');
+    ustawA(g.poswiata, 'transform', 'translate(' + n(px * 10) + ' 0)');
+    var oczy = s.ost && s.ms - s.ost.od < 250 ? OCZY[s.ost.k] : OCZY.g;
+    ustawA(c.twarz, 'transform', 'translate(' + oczy[0] + ' ' + oczy[1] + ')');
+    if (s.strzal !== null && s.strzal !== g.strzal) {             // strzał: lampka na czułku błyska lodowo
+      g.strzal = s.strzal;
+      c.glowa.classList.remove('zd-radio-strzal');
+      try { void c.glowa.getBoundingClientRect(); } catch (e) { /* */ }
+      c.glowa.classList.add('zd-radio-strzal');
+    } else if (s.strzal === null || s.ms - s.strzal >= BLYSK) c.glowa.classList.remove('zd-radio-strzal');
+    // iskry
+    jest = {};
+    for (i = 0; i < s.iskry.length; i++) {
+      q = s.iskry[i]; jest[q.id] = true;
+      p = g.is[q.id];
+      if (!p) {
+        p = g.is[q.id] = nowy('g', { 'class': 'zd-radio-is' }, g.iskry);
+        nowy('path', { 'class': 'zd-radio-is1', d: 'M0 -4.2V0' }, p); nowy('circle', { 'class': 'zd-radio-is2', r: '2.4' }, p); nowy('circle', { 'class': 'zd-radio-is3', r: '1.2' }, p);
+      }
+      ustawA(p, 'transform', 'translate(' + n(q.x) + ' ' + n(q.y) + ')');
+    }
+    for (x in g.is) if (!jest[x]) { g.is[x].remove(); delete g.is[x]; }
+  }
+  function stan(s) {                              // do testów: położenia w polach i jednostkach rysunku
+    var zywe = R.radioZywe(s);
+    return { x: s.x, fala: s.fala, zywe: zywe.length, kolumny: zywe.map(function (q) { return q.c + s.dx; }), iskry: s.iskry.map(function (e) { return [e.x, e.y]; }),
+      promien: !!s.promien, dx: s.dx, dy: s.dy, strzaly: s.strzaly, przerwa: s.przerwa !== null, trzyma: { l: s.trzyma.l, p: s.trzyma.p, g: s.trzyma.g } };
+  }
+
+  window.ZdzRadio = window.ZdzGra.rama({
+    id: 'radio', nazwa: 'Radioactive', k: R.RADIO.k, w: R.RADIO.w,
+    strzalki: { g: 'Strzał', l: 'W lewo', p: 'W prawo', d: null },
+    rysunek: rysunek, rysuj: rysuj, stan: stan,
+    nowa: R.radioNowa, wcisnij: R.radioWcisnij, pusc: R.radioPusc, krok: R.radioKrok
+  });
+})();
+
+</script>
+<script>
+/* zdzislaw.dysza.app — Streets u ZDZISŁAWA: ekran gry (wersja 0.18, S40, 13.12.2026).
+   Gra nr 3 komunikatora (ustalenie nr 367, wybór Sławka z 13.12.2026, 1:38): po słowie „streets” w oknie ZDZISŁAWA
+   ZDZISŁAW przeprowadza zestaw przez ulice — auta, autobusy i żółto-czerwone tramwaje — do pięciorga drzwi klientów
+   u góry planszy. Jasne pasy to chodnik przy drzwiach, pas zieleni w połowie drogi i start. Drzwi z dostawą dostają
+   znaczek. Wygląd jak na filmie „Streets - rozgrywka” (13.12.2026) i na płótnie szkiców (ekran „Dowóz”).
+   Zasady (pasy, pojazdy, skoki, dostawy, rundy) są w zrodlo/rdzen.js i mają testy bez ekranu; rama (plansza, strzałki,
+   klawisze, zegar, pauza, napisy) — w zrodlo/gra.js. Tu jest sam rysunek planszy. Każda strzałka to jeden skok.
+   API: ZdzUlice.ustaw(miejsce albo null, opcje), ZdzUlice.zakoncz(), ZdzUlice.stan() — jak ZdzWaz (opis w gra.js). */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen, U = R.ULICE;
+  var OCZY = { g: [0, -0.45], l: [-0.55, -0.1], p: [0.55, -0.1], d: [0, 0.45] };
+  var SKOK = 100, ZNIKA = 220, WRACA = 150, RUNDA = 1500;      // ms: skok, wejście do klienta, powrót na start, napis „Runda”
+  // pojazdy narysowane przodem w prawo (jadące w lewo są odbite); 10 jednostek na pole, pojazd zajmuje wiersz 10 jednostek
+  var WNETRZE = {
+    auto: function (k) {
+      return '<rect class="zd-ulice-' + k + '" x="0.9" y="1.6" width="18.2" height="6.8" rx="2.4"/><rect class="zd-ulice-okno" x="12.2" y="2.5" width="3.4" height="5" rx="1"/>' +
+        '<rect class="zd-ulice-okno2" x="3.6" y="2.7" width="2.4" height="4.6" rx="0.9"/><circle class="zd-ulice-sw" cx="18.3" cy="3" r="0.65"/><circle class="zd-ulice-sw" cx="18.3" cy="7" r="0.65"/>';
+    },
+    bus: function (k) {
+      return '<rect class="zd-ulice-' + k + '" x="0.9" y="1.4" width="28.2" height="7.2" rx="2"/><rect class="zd-ulice-okno" x="24.4" y="2.4" width="3" height="5.2" rx="0.9"/>' +
+        '<path class="zd-ulice-pas" d="M5 3.3h16M5 6.7h16"/><circle class="zd-ulice-sw" cx="28.4" cy="2.9" r="0.6"/><circle class="zd-ulice-sw" cx="28.4" cy="7.1" r="0.6"/>';
+    },
+    tram: function () {
+      return '<rect class="zd-ulice-tram" x="0.9" y="1.3" width="38.2" height="7.4" rx="2"/><rect class="zd-ulice-tram2" x="0.9" y="1.3" width="4.6" height="7.4" rx="2"/>' +
+        '<rect class="zd-ulice-tram2" x="34.5" y="1.3" width="4.6" height="7.4" rx="2"/><rect class="zd-ulice-okna" x="9" y="4.4" width="22" height="1.2" rx="0.6"/>' +
+        '<path class="zd-ulice-pant" d="M20 2.6L22 5L20 7.4L18 5Z"/>';
+    }
+  };
+
+  function n(v) { return Math.round(v * 100) / 100; }
+  function ustawA(e, a, v) { if (e.__a === undefined) e.__a = {}; if (e.__a[a] !== v) { e.__a[a] = v; e.setAttribute(a, v); } }
+  function widac(e, tak) { var v = tak ? '' : 'none'; if (e.style.display !== v) e.style.display = v; }
+
+  function rysunek() {
+    var ch = '', drzwi = '', ruch = '', x;
+    U.bezpieczne.forEach(function (y) { for (x = 0; x < U.k; x++) ch += '<rect x="' + (x * 10 + 0.9) + '" y="' + (y * 10 + 0.9) + '" width="8.2" height="8.2" rx="1.6"/>'; });
+    U.drzwi.forEach(function (c, i) {
+      drzwi += '<g class="zd-ulice-dr" data-d="' + i + '" transform="translate(' + c * 10 + ' 0)"><rect class="zd-ulice-dr1" x="2.2" y="1.2" width="5.6" height="7.8" rx="1.1"/>' +
+        '<circle class="zd-ulice-dr2" cx="6.2" cy="5.4" r="0.55"/><rect class="zd-ulice-dr3" x="2.2" y="1.2" width="5.6" height="7.8" rx="1.1"/>' +
+        '<path class="zd-ulice-dr4" d="M3.5 5.3l1.2 1.3 2-2.5"/></g>';
+    });
+    U.pasy.forEach(function (p) { p.pojazdy.forEach(function (v, i) { ruch += '<g class="zd-ulice-v" data-w="' + p.w + '" data-i="' + i + '">' + WNETRZE[v[0]](v[2]) + '</g>'; }); });
+    return {
+      pod: '<g class="zd-ulice-ch">' + ch + '</g><g class="zd-ulice-drzwi">' + drzwi + '</g>' +
+        '<clipPath id="zd-ulice-c"><rect width="' + U.k * 10 + '" height="' + U.w * 10 + '"/></clipPath><g class="zd-ulice-ruch" clip-path="url(#zd-ulice-c)">' + ruch + '</g>' +
+        '<text class="zd-ulice-runda" x="75" y="75" style="display:none"></text>',
+      nad: ''
+    };
+  }
+  function czesci(c) {
+    var g = c.gra;
+    if (!g.v) {
+      g.v = {}; g.drzwi = [].slice.call(c.pod.querySelectorAll('.zd-ulice-dr')); g.runda = c.pod.querySelector('.zd-ulice-runda');
+      [].forEach.call(c.pod.querySelectorAll('.zd-ulice-v'), function (e) { (g.v[e.getAttribute('data-w')] = g.v[e.getAttribute('data-w')] || [])[Number(e.getAttribute('data-i'))] = e; });
+    }
+    return g;
+  }
+  function rysuj(c, s) {
+    var g = czesci(c);
+    U.pasy.forEach(function (p) {                  // pojazdy: położenie z rdzenia, jadące w lewo odbite
+      R.ulicePojazdy(s, p.w).forEach(function (v, i) {
+        var e = g.v[p.w] && g.v[p.w][i];
+        if (!e) return;
+        ustawA(e, 'transform', v.kier < 0 ? 'translate(' + n(v.x * 10 + v.dl * 10) + ' ' + p.w * 10 + ') scale(-1 1)' : 'translate(' + n(v.x * 10) + ' ' + p.w * 10 + ')');
+      });
+    });
+    g.drzwi.forEach(function (e, i) { var ok = !!s.dostarczone[i]; if (e.classList.contains('zd-ulice-ok') !== ok) e.classList.toggle('zd-ulice-ok', ok); });
+    var napis = s.rundaOd !== null && s.ms - s.rundaOd < RUNDA && s.stan !== 'koniec';
+    widac(g.runda, napis);
+    if (napis && g.runda.textContent !== 'Runda ' + s.runda) g.runda.textContent = 'Runda ' + s.runda;
+    // ZDZISŁAW: skok trwa 100 ms; w drzwiach znika (0,22 s), po powrocie na start pojawia się (0,15 s)
+    var x = s.x, y = s.y, op = 1, sk = s.skok, u;
+    if (sk && sk.z && s.ms - sk.od < SKOK) {
+      u = Math.max(0, (s.ms - sk.od) / SKOK); u = 1 - (1 - u) * (1 - u);
+      x = sk.z[0] + (s.x - sk.z[0]) * u; y = sk.z[1] + (s.y - sk.z[1]) * u;
+    }
+    if (s.wDrzwiach) op = Math.max(0, 1 - (s.ms - s.wDrzwiach.od) / ZNIKA);
+    else if (sk && !sk.z) op = Math.min(1, (s.ms - sk.od) / WRACA);
+    widac(c.glowa, op > 0.01);
+    ustawA(c.glowa, 'transform', 'translate(' + n(x * 10) + ' ' + n(y * 10) + ')');
+    ustawA(c.glowa, 'opacity', String(n(op)));
+    var oczy = s.ost && s.ms - s.ost.od < 250 ? OCZY[s.ost.k] : OCZY.g;
+    ustawA(c.twarz, 'transform', 'translate(' + oczy[0] + ' ' + oczy[1] + ')');
+    if (s.wDrzwiach && g.dostawa !== s.wDrzwiach.od) {            // dostawa: lampka na czułku rozbłyska (jak po pastylce w wężu)
+      g.dostawa = s.wDrzwiach.od;
+      c.glowa.classList.remove('zd-waz-je');
+      try { void c.glowa.getBoundingClientRect(); } catch (e) { /* */ }
+      c.glowa.classList.add('zd-waz-je');
+    } else if (!s.wDrzwiach) c.glowa.classList.remove('zd-waz-je');
+  }
+  function stan(s) {
+    return { x: s.x, y: s.y, runda: s.runda, dostarczone: s.dostarczone.slice(), wDrzwiach: !!s.wDrzwiach, skoki: s.skoki, przes: Object.assign({}, s.przes) };
+  }
+
+  window.ZdzUlice = window.ZdzGra.rama({
+    id: 'ulice', nazwa: 'Streets', k: U.k, w: U.w,
+    strzalki: { g: 'W górę', l: 'W lewo', p: 'W prawo', d: 'W dół' },
+    rysunek: rysunek, rysuj: rysuj, stan: stan,
+    nowa: R.uliceNowa, wcisnij: R.uliceWcisnij, pusc: R.ulicePusc, krok: R.uliceKrok, tlo: R.uliceTlo
+  });
+})();
+
+</script>
+<script>
 /* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.16 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
@@ -4597,7 +5472,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], waz: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -4720,7 +5595,7 @@ window.ZdzWiesci = W;
       if (S.grupa) return function () { S.grupa = null; S.widok = 'rozmowa'; render(); };
       return function () { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); };
     }
-    if (S.waz && S.wybrana === 'z' && (S.widok === 'rozmowa' || !wasko())) return wazKoniec;
+    if (S.gra && S.wybrana === 'z' && (S.widok === 'rozmowa' || !wasko())) return graKoniec;
     if (S.widok === 'rozmowa' && wasko()) return function () { S.widok = 'lista'; render(); };
     return null;
   }
@@ -4815,8 +5690,10 @@ window.ZdzWiesci = W;
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
-    S.zdz = []; S.waz = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false;
-    if (window.ZdzWaz) window.ZdzWaz.ustaw(null);                     // gra znika razem z ekranem aplikacji S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;
+    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false;
+    S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {};
+    Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
+    S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
     S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true; S.zamSzukaj = true; clearTimeout(zamCzas); S.gdzie = {}; S.gdzieOk = true;
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; S.ust = false; Gify.wyczysc();
@@ -5247,7 +6124,7 @@ window.ZdzWiesci = W;
     var pole = $('#zd-pole');
     zamknijReakcje(); zamknijWzmianki();
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
-      if (S.wybrana === 'z') { wazZamknij(); S.zdz = S.zdz.filter(function (x) { return x.typ === 'og-formularz'; }); }      // zaczęte ogłoszenie czeka na powrót; gra w węża się kończy
+      if (S.wybrana === 'z') { graZamknij(); S.zdz = S.zdz.filter(function (x) { return x.typ === 'og-formularz'; }); }      // zaczęte ogłoszenie czeka na powrót; gra się kończy
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
       S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
@@ -6184,15 +7061,25 @@ window.ZdzWiesci = W;
   }
   // ostatnie pytanie nie dało karty (nieznany numer, kłopot): w kąciku nie zostaje karta poprzedniego klienta
   function bezKartyZDymka() { if (S.karta && S.karta.skad === 'z') S.karta = null; }
-  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17) ─────────────
-     „snake” w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekran: zrodlo/waz.js, zasady: rdzen.js), pole pisania —
-     przyciskowi KONIEC. KONIEC, „Wstecz” i zmiana rozmowy zamykają grę; po KONIEC ZDZISŁAW podaje wynik.
-     Gra działa bez sieci i bez bazy. Baza (migracja 018) trzyma tylko rekord osoby: strona zapisuje go po skończonej grze,
-     gdy jest lepszy od znanego (więcej punktów, przy tylu samych krótszy czas), a rekordy wszystkich czyta przed grą i przy
-     otwartej wizytówce (wiersz „Wąż” pod stanowiskiem). S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry);
-     S.wazRekordy — rekordy z bazy po numerze osoby; S.wazBaza — czy baza zna rekordy (null: jeszcze nie wiem; false: baza bez
-     migracji 018 — gra działa, rekord żyje tylko na ekranie); S.wazZapis — ostatni zapis rekordu { stan, w, rekord }. */
-  var wazCzyta = false;
+  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18) ─────────────
+     „snake”, „radioactive” albo „streets” w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js; zrodlo/gra.js
+     z zrodlo/radio.js i zrodlo/ulice.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC. KONIEC, „Wstecz” i zmiana rozmowy
+     zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Trzy gry mają to samo API (ustaw, zakoncz, stan), ten sam układ i te same
+     słowa ZDZISŁAWA po grze (R.wazPodsumowanie). S.gra — trwająca gra { id: 'waz' | 'radio' | 'ulice', od } albo null.
+     Gry działają bez sieci i bez bazy. Baza trzyma tylko rekordy osób: węża — migracja 018 (zdzislaw_waz), Radioactive i Streets —
+     migracja 019 (zdzislaw_gry). Strona zapisuje rekord po skończonej grze, gdy jest lepszy od znanego (więcej punktów, przy tylu
+     samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Radioactive”, „Streets”
+     pod stanowiskiem). Wąż: S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry); S.wazRekordy — rekordy z bazy po
+     numerze osoby; S.wazBaza — czy baza zna rekordy (null: jeszcze nie wiem; false: baza bez migracji 018 — gra działa, rekord
+     żyje tylko na ekranie); S.wazZapis — ostatni zapis rekordu { stan, w, rekord }. Radioactive i Streets tak samo, po grze:
+     S.gryRekord[gra], S.gryRekordy[gra][osoba], S.gryZapis[gra]; wspólne S.gryBaza (false: baza bez migracji 019) i S.gryKiedy. */
+  var GRY = {
+    waz: { modul: function () { return window.ZdzWaz; }, polecenie: R.wazPolecenie, test: 'waz' },
+    radio: { modul: function () { return window.ZdzRadio; }, polecenie: R.radioPolecenie, test: 'gra-radio' },
+    ulice: { modul: function () { return window.ZdzUlice; }, polecenie: R.ulicePolecenie, test: 'gra-ulice' }
+  };
+  var GRY_NOWE = ['radio', 'ulice'];
+  var wazCzyta = false, gryCzyta = false;
   function wazCzynny() { return !S.ust && !S.foto && !S.reak && !S.gify; }
   async function wazWczytaj(wymus) {              // rekordy z bazy: nie częściej niż co pół minuty, chyba że „wymus”
     if (wazCzyta || S.etap !== 'app' || S.wazBaza === false || (!wymus && Date.now() - S.wazKiedy < 30000)) return;
@@ -6226,55 +7113,103 @@ window.ZdzWiesci = W;
       if (brakFunkcji(e)) { S.wazBaza = false; z.stan = 'brak'; } else z.stan = 'blad';
     }).then(function () { if (S.etap === 'app') render(); });
   }
-  function wazStart() {
+  async function gryWczytaj(wymus) {              // rekordy Radioactive i Streets z bazy (migracja 019) — jak u węża
+    if (gryCzyta || S.etap !== 'app' || S.gryBaza === false || (!wymus && Date.now() - S.gryKiedy < 30000)) return;
+    gryCzyta = true;
+    try {
+      var nowe = R.graRekordyMapa(await baza.rpc('zdzislaw_gry_rekordy', {})), j = ja(), zmiana;
+      if (S.etap !== 'app') return;
+      S.gryBaza = true; S.gryKiedy = Date.now();
+      zmiana = JSON.stringify(nowe) !== JSON.stringify(S.gryRekordy);
+      S.gryRekordy = nowe;
+      GRY_NOWE.forEach(function (g) { if (j && R.wazLepszy(nowe[g][j.id], S.gryRekord[g])) { S.gryRekord[g] = nowe[g][j.id]; zmiana = true; } });
+      if (zmiana) render();
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      if (brakFunkcji(e)) S.gryBaza = false;                             // baza bez migracji 019: nie pytam dalej
+      else S.gryKiedy = Date.now() - 20000;                              // brak połączenia: następna próba za 10 s
+    } finally { gryCzyta = false; }
+  }
+  function gryZapisz(g, w) {                      // nowy rekord osoby w grze g idzie do bazy w tle; gra na to nie czeka
+    var z = { stan: 'trwa', w: w, rekord: null };
+    S.gryZapis[g] = z;
+    if (S.gryBaza === false) { z.stan = 'brak'; return; }
+    baza.rpc('zdzislaw_gry_zapisz', { p_gra: g, p_punkty: w.punkty, p_czas_ms: w.ms }).then(function (odp) {
+      var j = ja(), r = odp ? R.graRekordyMapa({ rekordy: [odp] })[g][odp.osoba] : null;
+      S.gryBaza = true;
+      z.stan = odp && odp.zapisany ? 'ok' : 'nie';                       // 'nie': baza ma lepszy rekord tej osoby w tej grze (np. z innego urządzenia)
+      z.rekord = r || null;
+      if (j && r && odp.osoba === j.id) { S.gryRekordy[g][j.id] = r; if (!R.wazLepszy(S.gryRekord[g], r)) S.gryRekord[g] = r; }
+    }, function (e) {
+      if (koniecSesji(e)) return;
+      if (brakFunkcji(e)) { S.gryBaza = false; z.stan = 'brak'; } else z.stan = 'blad';
+    }).then(function () { if (S.etap === 'app') render(); });
+  }
+  function graRekord(g) { return g === 'waz' ? S.wazRekord : S.gryRekord[g] || null; }
+  function graZapis(g) { return g === 'waz' ? S.wazZapis : S.gryZapis[g] || null; }
+  function graPolecenie(tekst) { var g; for (g in GRY) if (GRY[g].polecenie(tekst)) return g; return null; }
+  function graStart(g) {
     var pole = $('#zd-pole');
-    S.waz = { od: Date.now() };
+    S.gra = { id: g, od: Date.now() };
     if (pole) pole.blur();                        // klawiatura telefonu chowa się, strzałki komputera idą do gry
     render('dol');
-    wazWczytaj(true);                             // rekord osoby mógł paść na innym urządzeniu
-    if (S.wazZapis && S.wazZapis.stan === 'blad' && S.wazRekord) wazZapisz(S.wazRekord);      // poprzedni zapis się nie udał: jeszcze raz
+    if (g === 'waz') {
+      wazWczytaj(true);                           // rekord osoby mógł paść na innym urządzeniu
+      if (S.wazZapis && S.wazZapis.stan === 'blad' && S.wazRekord) wazZapisz(S.wazRekord);      // poprzedni zapis się nie udał: jeszcze raz
+    } else {
+      gryWczytaj(true);
+      if (S.gryZapis[g] && S.gryZapis[g].stan === 'blad' && S.gryRekord[g]) gryZapisz(g, S.gryRekord[g]);
+    }
   }
   function wazPoGrze(w) {                         // koniec każdej gry (także przerwanej przyciskiem KONIEC)
     if (R.wazLepszy(w, S.wazRekord)) { S.wazRekord = { punkty: w.punkty, ms: w.ms }; wazZapisz(S.wazRekord); }
     else if (S.wazZapis && S.wazZapis.stan === 'blad' && S.wazRekord) wazZapisz(S.wazRekord);
   }
-  function wazZamknij() {                         // bez słowa od ZDZISŁAWA (zmiana rozmowy, wyjście ze strony)
-    if (!S.waz) return null;
-    var w = window.ZdzWaz ? window.ZdzWaz.zakoncz() : null;
-    S.waz = null;
-    return w;
+  function graPoGrze(g, w) {                      // koniec każdej gry (także przerwanej przyciskiem KONIEC)
+    if (g === 'waz') { wazPoGrze(w); return; }
+    if (R.wazLepszy(w, S.gryRekord[g])) { S.gryRekord[g] = { punkty: w.punkty, ms: w.ms }; gryZapisz(g, S.gryRekord[g]); }
+    else if (S.gryZapis[g] && S.gryZapis[g].stan === 'blad' && S.gryRekord[g]) gryZapisz(g, S.gryRekord[g]);
   }
-  function wazKoniec() {
-    var w = wazZamknij(), pole = $('#zd-pole');
-    if (!w) return;
-    zdzDodaj({ od: 'z', typ: 'waz', w: w, zapis: w.pobity ? S.wazZapis : null });
+  function graZamknij() {                         // bez słowa od ZDZISŁAWA (zmiana rozmowy, wyjście ze strony)
+    if (!S.gra) return null;
+    var g = S.gra.id, m = GRY[g].modul(), w = m ? m.zakoncz() : null;
+    S.gra = null;
+    return w ? { id: g, w: w } : null;
+  }
+  function graKoniec() {
+    var r = graZamknij(), pole = $('#zd-pole');
+    if (!r) return;
+    zdzDodaj({ od: 'z', typ: 'waz', gra: r.id, w: r.w, zapis: r.w.pobity ? graZapis(r.id) : null });
     render('dol');
     if (pole && !dotyk()) pole.focus();
   }
   // układ okna rozmowy na czas gry — przed rysowaniem rozmowy, żeby po KONIEC rozmowa od razu stanęła na swoim końcu
-  function wazUklad() {
-    var gra = !!S.waz && S.wybrana === 'z', zw = $('#zd-wiad'), dol = document.querySelector('.zd-pas-pisz'), k = $('#zd-waz-koniec');
+  function graUklad() {
+    var gra = !!S.gra && S.wybrana === 'z', zw = $('#zd-wiad'), dol = document.querySelector('.zd-pas-pisz'), k = $('#zd-waz-koniec');
     if (zw.classList.contains('zd-gra') !== gra) { zw.classList.toggle('zd-gra', gra); dol.classList.toggle('zd-gra', gra); zw.parentNode.classList.toggle('zd-w-grze', gra); k.hidden = !gra; }
   }
-  function rysujWeza() {
-    var gra = !!S.waz && S.wybrana === 'z', k = $('#zd-waz-koniec');
-    if (!window.ZdzWaz) return;
-    if (!gra) { window.ZdzWaz.ustaw(null); return; }
-    var m = $('#zd-waz');
-    if (m) window.ZdzWaz.ustaw(m, { rekord: S.wazRekord, czynny: wazCzynny(), naWynik: wazPoGrze, naRozmiar: function (szer) { k.style.width = szer + 'px'; } });      // rysowanie rozmowy bywa odłożone: gra czeka na swoje miejsce
+  function rysujGre() {
+    var g = S.gra && S.wybrana === 'z' ? S.gra.id : null, k = $('#zd-waz-koniec'), x, m;
+    for (x in GRY) if (x !== g && GRY[x].modul()) GRY[x].modul().ustaw(null);
+    if (!g || !GRY[g].modul()) return;
+    m = $('#zd-waz');
+    if (m) GRY[g].modul().ustaw(m, { rekord: graRekord(g), czynny: wazCzynny(), naWynik: function (w) { graPoGrze(g, w); }, naRozmiar: function (szer) { k.style.width = szer + 'px'; } });      // rysowanie rozmowy bywa odłożone: gra czeka na swoje miejsce
   }
-  // rekordy do wizytówki: gdy widać wizytówkę osoby (prawy kafel), strona dociąga je z bazy — od razu po otwarciu wizytówki
-  // innej osoby (chyba że czytała je przed chwilą), a potem nie częściej niż co pół minuty
+  // rekordy do wizytówki: gdy widać wizytówkę osoby (prawy kafel), strona dociąga rekordy węża i gier z bazy — od razu po otwarciu
+  // wizytówki innej osoby (chyba że czytała je przed chwilą), a potem nie częściej niż co pół minuty
   var wazCel = '';
-  function dociagnijWeza() {
-    var w = S.wybrana, r = typeof w === 'number' ? rozmowa(w) : null;
-    if (S.etap !== 'app' || S.wazBaza === false || w === 'z' || !(szeroko() || S.widok === 'panel') || (typeof w === 'number' && (!r || r.rodzaj !== 'para'))) { wazCel = ''; return; }
-    if (String(w) !== wazCel) { wazCel = String(w); wazWczytaj(Date.now() - S.wazKiedy > 3000); }
-    else wazWczytaj(false);
+  function dociagnijRekordy() {
+    var w = S.wybrana, r = typeof w === 'number' ? rozmowa(w) : null, nowa;
+    if (S.etap !== 'app' || w === 'z' || !(szeroko() || S.widok === 'panel') || (typeof w === 'number' && (!r || r.rodzaj !== 'para'))) { wazCel = ''; return; }
+    nowa = String(w) !== wazCel;
+    wazCel = String(w);
+    if (S.wazBaza !== false) wazWczytaj(nowa ? Date.now() - S.wazKiedy > 3000 : false);
+    if (S.gryBaza !== false) gryWczytaj(nowa ? Date.now() - S.gryKiedy > 3000 : false);
   }
   async function pytanieDoZdzislawa(tekst) {
     zdzDodaj({ od: 'ja', tekst: tekst });
-    if (R.wazPolecenie(tekst)) { wazStart(); return; }
+    var gra = graPolecenie(tekst);                                     // „snake”, „radioactive”, „streets” — gra w oknie ZDZISŁAWA
+    if (gra) { graStart(gra); return; }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
     var zm = S.wn.ok ? R.zmianaPolecenie(tekst) : null;                // „Zmiana Ab12-Cd34”, „Ab12-Cd34 na gotówkę poproszę”
@@ -7682,7 +8617,7 @@ window.ZdzWiesci = W;
   }
   function htmlWiadomosci() {
     var w = S.wybrana;
-    if (w === 'z') return S.waz ? '<div class="zd-waz" id="zd-waz" data-test="waz"></div>' : htmlZdzislaw();
+    if (w === 'z') return S.gra ? '<div class="zd-waz" id="zd-waz" data-test="' + GRY[S.gra.id].test + '"></div>' : htmlZdzislaw();
     if (typeof w === 'string') return '<p class="zd-pusto" data-test="pusta-rozmowa">Napisz pierwszą wiadomość.</p>';
     var d = S.wiad[w], r = rozmowa(w), j = ja();
     if (!d || (!d.wczytane && d.stan !== 'blad')) return '<p class="zd-pusto">Wczytuję…</p>';
@@ -8128,7 +9063,9 @@ window.ZdzWiesci = W;
     var fakt = function (n, v) { return v ? '<div class="zd-fakt"><span>' + n + '</span><b>' + esc(v) + '</b></div>' : ''; };
     return { tytul: 'Wizytówka', prawa: zamknij, test: 'osoba', dol: wersjaStopka(),
       tresc: o ? '<div class="zd-wiz" data-test="wizytowka">' + fakt('Imię i nazwisko', o.pelne) + fakt('Przydomek', o.przydomek) + fakt('Zespół', R.ZESPOLY[o.zespol]) + fakt('Stanowisko', o.stanowisko) +
-        (S.wazRekordy[o.id] ? '<div class="zd-fakt" data-test="wiz-waz"><span>Wąż</span><b>' + esc(R.wazWynik(S.wazRekordy[o.id])) + '</b></div>' : '') + '</div>' +
+        (S.wazRekordy[o.id] ? '<div class="zd-fakt" data-test="wiz-waz"><span>Wąż</span><b>' + esc(R.wazWynik(S.wazRekordy[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Radioactive</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Streets</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
 
@@ -8231,7 +9168,7 @@ window.ZdzWiesci = W;
     ustaw($('#zd-lista'), htmlLista());
     ustaw($('#zd-ja'), htmlJa());
     ustaw($('#zd-pas'), htmlPas());
-    wazUklad();
+    graUklad();
     var zwoj = $('#zd-wiad'), bylo = zwoj.scrollTop, odDolu = zwoj.scrollHeight - bylo - zwoj.clientHeight;
     var akt = document.activeElement, fokusRb = akt && akt.classList && akt.classList.contains('zd-rb') ? akt.getAttribute('data-id') : null;
     // Pole kwoty albo powodu (formularz i karta wniosku). Rysowanie, które nie jest odpowiedzią na ruch osoby (nowa
@@ -8298,7 +9235,7 @@ window.ZdzWiesci = W;
     tresc.__test = p.test;
     ustaw($('#zd-pdol'), p.dol);
     rysujUstawienia();
-    rysujWeza();
+    rysujGre();
     poKaciku();
     var n = nieprzeczytane();
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
@@ -8311,7 +9248,7 @@ window.ZdzWiesci = W;
     dociagnijGify();
     dociagnijZamowienia();
     dociagnijGdzie();
-    dociagnijWeza();
+    dociagnijRekordy();
     pilnujWstecz();
   }
   /* ───────────── liczba na ikonie aplikacji (wersja 0.9) ─────────────
@@ -8421,7 +9358,7 @@ window.ZdzWiesci = W;
     else if (a === 'do-rozmowy') { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); }
     else if (a === 'starsze') { if (typeof S.wybrana === 'number') wczytajWiadomosci(S.wybrana, true); }
     else if (a === 'na-dol') { S.nizej = false; render('dol'); }
-    else if (a === 'waz-koniec') wazKoniec();
+    else if (a === 'waz-koniec') graKoniec();
     else if (a === 'ponow-wiad') ponowWiadomosc(id);
     else if (a === 'zdjecie') { var wp = $('#zd-plik'); if (wp) wp.click(); }
     else if (a === 'zal-usun') usunZal(id);
@@ -8678,8 +9615,8 @@ window.ZdzWiesci = W;
   // wyjście ze strony: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu, więc przeglądarka nie zachowa ich w pamięci
   // podręcznej strony (powrót przyciskiem „wstecz” pokazuje ekran bez karty)
   window.addEventListener('pagehide', function () {
-    if (S.etap !== 'app' || (!S.karta && !S.zdz.length && !S.waz)) return;
-    wazZamknij(); S.zdz = []; S.karta = null;
+    if (S.etap !== 'app' || (!S.karta && !S.zdz.length && !S.gra)) return;
+    graZamknij(); S.zdz = []; S.karta = null;
     render();
   });
 
