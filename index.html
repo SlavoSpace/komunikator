@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 09:37 · b62acd5">
+<meta name="zdzislaw-wersja" content="2026-12-13 14:43 · dccfd87">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -871,6 +871,60 @@ html.zd.zd-jasny{--ra-promien:#4F9BDD;--ra-promien2:#1D6CB3;--ra-iskra:#C77A1C;-
 @media (prefers-reduced-motion:reduce){
   .zd .zd-radio-poswiata,.zd .zd-radio-strzal .zd-waz-blysk{animation:none}
   .zd .zd-ulice-dr1,.zd .zd-ulice-dr2,.zd .zd-ulice-dr3,.zd .zd-ulice-dr4{transition:none}
+}
+/* Dragonfly (wersja 0.19, 13.12.2026): ważka ZDZISŁAWA z góry zapala skrzydła po kolei, gracz powtarza dotykiem (zrodlo/wazka.js).
+   Bez strzałek: plansza przyjmuje dotyk (strefy skrzydeł liczy rdzen.js), dolne pole jest polem stanu — czyja kolej, kropki serii,
+   podpis. Skrzydła w spoczynku: przejrzyste, z barwą z palety (zmienne --wz-*, osobne dla motywu jasnego); zapalone — stałe jasne
+   barwy z poświatą. Ciało czarne jak znak z tyłu głowy, z obrysem w barwie akcentu; oczy świecą atomowym żółtym światłem. */
+html.zd{--wz-lp:#8FB8F5;--wz-pp:#E2A54E;--wz-lt:#9FE3B4;--wz-pt:#F29C8F;--wz-rys:#9FE3B4}
+html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A;--wz-rys:#0B0F0D}
+.zd .zd-wazka .zd-waz-pole{touch-action:none;cursor:pointer}
+.zd .zd-wazka .zd-waz-ster{cursor:default;touch-action:auto}
+.zd .zd-waz.zd-wazka[data-stan="gotowy"] .zd-waz-napis,.zd .zd-waz.zd-wazka[data-stan="pauza"] .zd-waz-napis{justify-content:flex-start;padding-top:4%;padding-bottom:14px}
+.zd .zd-wazka-s[data-k="lp"]{--wz:var(--wz-lp)}
+.zd .zd-wazka-s[data-k="pp"]{--wz:var(--wz-pp)}
+.zd .zd-wazka-s[data-k="lt"]{--wz:var(--wz-lt)}
+.zd .zd-wazka-s[data-k="pt"]{--wz:var(--wz-pt)}
+.zd .zd-wazka-sk{fill:var(--wz);fill-opacity:.13;stroke:var(--wz);stroke-opacity:.6;stroke-width:.8}
+.zd .zd-wazka-zy{fill:none;stroke:var(--wz);stroke-opacity:.35;stroke-width:.6;stroke-linecap:round}
+.zd .zd-wazka-zn{fill:var(--wz);fill-opacity:.55}
+.zd .zd-wazka-po,.zd .zd-wazka-skz,.zd .zd-wazka-ob,.zd .zd-wazka-dt{display:none}
+.zd .zd-wazka-po{opacity:.75}
+.zd .zd-wazka-skz{stroke-width:.9}
+.zd .zd-wazka-z .zd-wazka-po,.zd .zd-wazka-z .zd-wazka-skz{display:inline}
+.zd .zd-wazka-z .zd-wazka-zy{stroke:#FFFFFF;stroke-opacity:.55;stroke-width:.7}
+.zd .zd-wazka-z .zd-wazka-zn{fill:#FFFFFF;fill-opacity:.9}
+.zd .zd-wazka-d .zd-wazka-dt{display:inline}
+.zd .zd-wazka-dt circle{fill:none;stroke:#FFFFFF;stroke-width:.9;stroke-opacity:.85}
+.zd .zd-wazka-dt circle:first-child{fill:#FFFFFF;fill-opacity:.16}
+.zd .zd-wazka-dt circle+circle{stroke-opacity:.3;stroke-width:.7}
+.zd .zd-wazka-b .zd-wazka-ob{display:inline;fill:none;stroke:var(--wz);stroke-width:1.4;stroke-dasharray:3 2.2;animation:zd-wazka-mig 1s ease-in-out infinite}
+.zd .zd-wazka-c{fill:#0B0F0D;stroke:var(--wz-rys);stroke-opacity:.55;stroke-width:.8}
+.zd .zd-wazka-oko{stroke:var(--wz-rys);stroke-opacity:.55;stroke-width:.8}
+.zd .zd-wazka-blask{fill:#FFD35C;opacity:0}
+.zd .zd-wazka-w[data-oczy="1"] .zd-wazka-blask{opacity:.28}
+.zd .zd-wazka-w[data-oczy="0.6"] .zd-wazka-blask{opacity:.17}
+.zd .zd-wazka-w[data-oczy="0.6"] .zd-wazka-oko{opacity:.74}
+.zd .zd-wazka-w[data-oczy="0"] .zd-wazka-oko{fill:#0B0F0D}
+.zd .zd-wazka-fale{display:none}
+.zd .zd-wazka-w[data-fale="1"] .zd-wazka-fale{display:inline}
+.zd .zd-wazka-fale circle{fill:none;stroke:#FFD35C;stroke-width:.8;opacity:0;transform-box:fill-box;transform-origin:center;animation:zd-wazka-fala 1.2s ease-out infinite}
+.zd .zd-wazka-fale circle+circle{animation-delay:.6s}
+@keyframes zd-wazka-fala{0%{opacity:.45;transform:scale(.7)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes zd-wazka-mig{0%,100%{stroke-opacity:1}50%{stroke-opacity:.25}}
+.zd .zd-waz-panel{grid-area:1/1/-1/-1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 12px 8px;text-align:center}
+.zd .zd-wazka-t{margin:0;font-size:17px;line-height:22px;font-weight:600;color:var(--tekst)}
+.zd .zd-wazka-k{display:flex;align-items:center;justify-content:center;gap:9px;min-height:16px}
+.zd .zd-wazka-k i{width:10px;height:10px;flex:0 0 auto;border-radius:50%;background:var(--akcent);opacity:.2}
+.zd .zd-wazka-k i.zd-wazka-kg{opacity:1}
+.zd .zd-wazka-k i.zd-wazka-kb{opacity:1;box-shadow:0 0 0 3px var(--pow2),0 0 0 4.5px var(--akcent)}
+.zd .zd-wazka-k i.zd-wazka-kx{opacity:1;background:var(--zle);box-shadow:0 0 0 3px var(--pow2),0 0 0 4.5px var(--zle)}
+.zd .zd-wazka-kl{font-family:var(--mono);font-size:15px;line-height:20px;color:var(--tekst2);font-variant-numeric:tabular-nums}
+.zd .zd-wazka-p{margin:0;font-size:13px;line-height:18px;color:var(--tekst2)}
+@media (prefers-reduced-motion:reduce){
+  .zd .zd-wazka-fale circle{animation:none;opacity:.3}
+  .zd .zd-wazka-fale circle+circle{opacity:.15}
+  .zd .zd-wazka-b .zd-wazka-ob{animation:none}
 }
 
 </style>
@@ -2322,13 +2376,115 @@ html.zd.zd-jasny{--ra-promien:#4F9BDD;--ra-promien2:#1D6CB3;--ra-iskra:#C77A1C;-
   /** odpowiedź bazy z rekordami gier (zdzislaw_gry_rekordy, migracja 019) → { radio: { numer osoby: { punkty, ms } }, ulice: { … } };
       pozycje bez osoby, z nieznaną grą albo z wynikiem spoza granic bazy (1–9999 pkt) są pomijane */
   function graRekordyMapa(odp) {
-    var m = { radio: {}, ulice: {} };
+    var m = { radio: {}, ulice: {}, wazka: {} };
     ((odp && odp.rekordy) || []).forEach(function (x) {
       if (!x || typeof x.osoba !== 'string' || !x.osoba || typeof x.gra !== 'string' || !Object.prototype.hasOwnProperty.call(m, x.gra)) return;
       var p = Math.floor(Number(x.punkty)), ms = Math.floor(Number(x.ms));
       if (p >= 1 && p <= 9999 && ms >= 0) m[x.gra][x.osoba] = { punkty: p, ms: ms };
     });
     return m;
+  }
+
+  /* ───────────── Dragonfly u ZDZISŁAWA (wersja 0.19, 13.12.2026) ─────────────
+     Prośba Sławka z 13.12.2026 (13:12): gra jak Simon na symbolu ważki — ważka ma cztery skrzydła; to ważka, która towarzyszy
+     ZDZISŁAWOWI; widać ją z góry, a ona zapala skrzydła po kolei. Szkic z 13:22 (płótno gier, drugi rząd); słowo „dragonfly”
+     i „Zrób grę” — 14:09. Zasady:
+     • Ważka pokazuje serię: zapala skrzydła po kolei (lp, pp — przednie, lt, pt — tylne; l — lewe, p — prawe), potem gracz
+       dotyka skrzydeł w tej samej kolejności. Seria powtórzona w całości = punkt; następna seria to ta sama z jednym losowym
+       skrzydłem więcej. Jedna pomyłka kończy grę. Wynik = liczba powtórzonych serii (rekord jak w innych grach: punkty, czas).
+     • Tempo: w pokazie skrzydło świeci 620 ms, przerwa 260 ms; z każdym skrzydłem serii krócej (−30 i −12 ms), najkrócej 280
+       i 130 ms. Dotknięte skrzydło świeci 240 ms. Po starcie 0,7 s oddechu, po powtórzonej serii 0,8 s.
+     • Dotyk w czasie pokazu nic nie robi. Odpowiedź nie ma limitu czasu (gra na przerwę); zegar gry idzie cały czas.
+     • Strefy dotyku na planszy (jednostki rysunku 0…150, plansza 15 × 15 pól): lewo i prawo od osi ciała (x 75), przód i tył
+       względem linii nasady skrzydeł (y 58); pas ciała (|x − 75| < 7) nie liczy się — dotknięcie odwłoka nie jest odpowiedzią.
+     • Najszybsza możliwa gra: każda seria od drugiej to 0,8 s przerwy i pokaz co najmniej dwóch skrzydeł (każde co najmniej
+       280 + 130 ms), czyli co najmniej 1620 ms na punkt. Granica bazy (migracja 020) liczy z zapasem 0,8 s i jedno skrzydło:
+       wynik N punktów trwa co najmniej (N − 1) × 1210 ms.
+     Funkcje czyste, bez ekranu; los — funkcja 0…1 (testy). */
+  var WAZKA = { skrzydla: ['lp', 'pp', 'lt', 'pt'], k: 15, w: 15, oddech: 700, zaliczona: 800, dotyk: 240,
+    swiec: [620, 30, 280], przerwa: [260, 12, 130], os: 75, nasada: 58, cialo: 7, naPunkt: 1210, max: 9999 };
+  function wazkaPolecenie(tekst) { return /^\s*dragonfly\s*[.!]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** tempo pokazu serii n skrzydeł: { swieci, przerwa } w ms */
+  function wazkaTempo(n) {
+    n = Math.max(1, Math.floor(Number(n)) || 1);
+    return { swieci: Math.max(WAZKA.swiec[2], WAZKA.swiec[0] - WAZKA.swiec[1] * (n - 1)),
+      przerwa: Math.max(WAZKA.przerwa[2], WAZKA.przerwa[0] - WAZKA.przerwa[1] * (n - 1)) };
+  }
+  function wazkaLosuj(los) {
+    var r = Number(typeof los === 'function' ? los() : Math.random());
+    if (!(r >= 0)) r = 0;
+    return WAZKA.skrzydla[Math.min(3, Math.floor(r * 4))];
+  }
+  /** nowa gra: seria jednego skrzydła; stan gotowy | gra | koniec; faza gotowy | oddech | pokaz | gracz | zaliczona */
+  function wazkaNowa(los) {
+    return { stan: 'gotowy', faza: 'gotowy', seria: [wazkaLosuj(los)], krok: 0, wpisane: 0, swieci: null, zegar: 0,
+      dotkniete: null, dotyk: 0, punkty: 0, ms: 0, powod: null, blad: null, zly: null, pokazy: 0 };
+  }
+  /** skrzydło k dotknięte (palcem, myszą albo klawiszem) → przyjęte? W stanie gotowy dotknięcie tylko zaczyna grę. */
+  function wazkaWcisnij(s, k) {
+    if (!s || WAZKA.skrzydla.indexOf(k) < 0) return false;
+    if (s.stan === 'gotowy') { s.stan = 'gra'; s.faza = 'oddech'; s.zegar = WAZKA.oddech; return true; }
+    if (s.stan !== 'gra' || s.faza !== 'gracz') return false;
+    s.dotkniete = k; s.dotyk = WAZKA.dotyk;
+    if (k !== s.seria[s.wpisane]) { s.stan = 'koniec'; s.powod = 'pomylka'; s.blad = s.seria[s.wpisane]; s.zly = k; return true; }
+    s.wpisane++;
+    if (s.wpisane === s.seria.length) { s.punkty = Math.min(WAZKA.max, s.seria.length); s.faza = 'zaliczona'; s.zegar = WAZKA.zaliczona; }
+    return true;
+  }
+  function wazkaPusc() { /* skrzydło nie ma przytrzymania */ }
+  /** krok czasu dt (ms): pokaz serii, oddech, przerwa po powtórzonej serii → { zmiana, zapal (skrzydło zapalone w tym kroku) } */
+  function wazkaKrok(s, dt, los) {
+    var zd = { zmiana: false, zapal: null }, reszta, u, t;
+    if (!s || s.stan !== 'gra') return zd;
+    dt = Math.max(0, Math.min(Number(dt) || 0, 1000));
+    s.ms += dt;
+    if (s.dotyk > 0) { s.dotyk = Math.max(0, s.dotyk - dt); if (!s.dotyk) { s.dotkniete = null; zd.zmiana = true; } }
+    reszta = dt;
+    while (reszta > 0 && s.stan === 'gra' && s.faza !== 'gracz') {
+      u = Math.min(reszta, s.zegar); s.zegar -= u; reszta -= u;
+      if (s.zegar > 0) break;
+      zd.zmiana = true;
+      if (s.faza === 'oddech' || s.faza === 'zaliczona') {
+        if (s.faza === 'zaliczona') {
+          if (s.seria.length >= WAZKA.max) { s.stan = 'koniec'; s.powod = 'komplet'; break; }
+          s.seria.push(wazkaLosuj(los));
+        }
+        s.faza = 'pokaz'; s.krok = 0; s.wpisane = 0; s.swieci = s.seria[0]; s.zegar = wazkaTempo(s.seria.length).swieci; s.pokazy++;
+        zd.zapal = s.swieci;
+      } else {                                    // pokaz: skrzydło świeci, potem przerwa, potem następne
+        t = wazkaTempo(s.seria.length);
+        if (s.swieci) { s.swieci = null; s.zegar = t.przerwa; }
+        else if (++s.krok < s.seria.length) { s.swieci = s.seria[s.krok]; s.zegar = t.swieci; zd.zapal = s.swieci; }
+        else { s.faza = 'gracz'; s.zegar = 0; }
+      }
+    }
+    return zd;
+  }
+  /** punkt planszy (jednostki rysunku 0…150) → skrzydło, którego strefa go obejmuje, albo null (pas ciała, poza planszą) */
+  function wazkaStrefa(x, y) {
+    x = Number(x); y = Number(y);
+    if (!(x >= 0 && x <= WAZKA.k * 10 && y >= 0 && y <= WAZKA.w * 10) || Math.abs(x - WAZKA.os) < WAZKA.cialo) return null;
+    return (x < WAZKA.os ? 'l' : 'p') + (y < WAZKA.nasada ? 'p' : 't');
+  }
+  /** co pokazuje pole pod planszą: tytuł, kropki serii (n, gotowe, bieżąca, pomyłka; -1 — brak) i podpis */
+  function wazkaPanel(s, dotykowy) {
+    var o = { tytul: 'Dragonfly', n: 0, gotowe: 0, biezaca: -1, blad: -1, podpis: 'Ważka pokaże kolejność skrzydeł — powtórz ją' }, n;
+    if (!s || s.stan === 'gotowy') return o;
+    n = s.seria.length; o.n = n;
+    if (s.stan === 'koniec') {
+      o.gotowe = s.wpisane;
+      if (s.powod === 'pomylka') { o.tytul = 'Pomyłka w serii ' + n; o.blad = s.wpisane; o.podpis = 'Przerywany obrys: to skrzydło było w kolejce'; }
+      else { o.tytul = 'Koniec gry'; o.podpis = ''; }
+    } else if (s.faza === 'gracz') {
+      o.tytul = 'Twoja kolej'; o.gotowe = s.wpisane; o.biezaca = s.wpisane;
+      o.podpis = dotykowy ? 'Dotykaj skrzydeł w tej samej kolejności' : 'Klikaj skrzydła albo Q W A S';
+    } else if (s.faza === 'zaliczona') {
+      o.tytul = 'Dobrze'; o.gotowe = n; o.podpis = 'Następna seria — o jedno skrzydło dłuższa';
+    } else {
+      o.tytul = 'Ważka pokazuje'; o.podpis = 'Zapamiętaj kolejność skrzydeł';
+      o.gotowe = s.faza === 'pokaz' ? s.krok : 0; o.biezaca = s.faza === 'pokaz' && s.swieci ? s.krok : -1;
+    }
+    return o;
   }
 
   /* ───────────── reakcje na wiadomości (wersja 0.4, 2.12.2026) ───────────── */
@@ -2985,7 +3141,9 @@ html.zd.zd-jasny{--ra-promien:#4F9BDD;--ra-promien2:#1D6CB3;--ra-iskra:#C77A1C;-
     radioPusc: radioPusc, radioKrok: radioKrok,
     ULICE: ULICE, ulicePolecenie: ulicePolecenie, uliceNowa: uliceNowa, uliceMnoznik: uliceMnoznik, ulicePojazdy: ulicePojazdy,
     uliceKolizja: uliceKolizja, uliceWcisnij: uliceWcisnij, ulicePusc: ulicePusc, uliceKrok: uliceKrok, uliceTlo: uliceTlo,
-    graRekordyMapa: graRekordyMapa };
+    graRekordyMapa: graRekordyMapa,
+    WAZKA: WAZKA, wazkaPolecenie: wazkaPolecenie, wazkaTempo: wazkaTempo, wazkaLosuj: wazkaLosuj, wazkaNowa: wazkaNowa, wazkaWcisnij: wazkaWcisnij,
+    wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -4868,7 +5026,12 @@ window.ZdzWiesci = W;
         gra: { id (przedrostek klas i data-test), nazwa, strzalki: { g, l, p, d: opis albo null — wygaszona },
                rysunek() → { pod, nad } (znaczniki SVG pod głową ZDZISŁAWA i nad nią), nowa(los), wcisnij(s, k) → przyjęta?,
                pusc(s, k), krok(s, dt, los) → zdarzenia, tlo(s, dt) — ruch przed startem (opcja), rysuj(c, s, zdarzenia, ekran),
-               stan(s) — do testów (opcja) } */
+               stan(s) — do testów (opcja) }
+   Od wersji 0.19 (Dragonfly, 13.12.2026) gra może nie mieć strzałek: strzalki: null — w dolnym polu stoi pole stanu (c.panel,
+   wypełnia je rysuj gry), a gra dostaje dotknięcia planszy przez strefa(x, y) → klucz albo null (x, y w jednostkach rysunku);
+   klucze: lista kluczy gry (zamiast g, l, p, d); klawisze: { kod klawisza (e.code) → klucz }; glowa: false — bez głowy
+   ZDZISŁAWA na planszy; wznowBezRuchu: true — dotknięcie po pauzie tylko wznawia grę; napisStart, napisDalej — napisy startu
+   i pauzy, tekst albo funkcja (domyślnie „Strzałka — start”, „Strzałka — gramy dalej”). */
 (function () {
   'use strict';
   var R = window.ZdzRdzen;
@@ -4888,7 +5051,7 @@ window.ZdzWiesci = W;
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   function rama(gra) {
-    var el = null, op = {}, cz = null, T = gra.id;
+    var el = null, op = {}, cz = null, T = gra.id, KLUCZE = gra.klucze || ['g', 'l', 'p', 'd'];
     var s = null, ekran = 'gotowy';               // stan zasad (rdzen.js) i ekranu: gotowy | gra | pauza | koniec
     var ostatnia = 0, raf = 0, koniecOd = 0;
     var rekord = null, ostatni = null, najlepszy = null, nowyRekord = false, pobity = false;      // pobity: rekord padł od otwarcia gry
@@ -4902,28 +5065,36 @@ window.ZdzWiesci = W;
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(' + OBROT[k] + ' 12 12)" d="M12 3L23 12.5H16.5V21H7.5V12.5H1Z"/></svg></button>';
     }
     function zbuduj() {
-      var k = gra.k, w = gra.w, puste = '', x, y, rys = gra.rysunek();
+      var k = gra.k, w = gra.w, puste = '', x, y, rys = gra.rysunek(), dol;
       for (y = 0; y < w; y++) for (x = 0; x < k; x++) puste += '<rect x="' + (x * J + 0.9) + '" y="' + (y * J + 0.9) + '" width="8.2" height="8.2" rx="1.6"/>';
+      dol = gra.strzalki ? strzalka('g') + strzalka('l') + strzalka('p') + strzalka('d') : '<div class="zd-waz-panel" data-test="' + T + '-panel"></div>';
       el.innerHTML =
         '<div class="zd-waz-pole" data-test="' + T + '-pole">' +
           '<svg class="zd-waz-rys" viewBox="0 0 ' + k * J + ' ' + w * J + '" role="img" aria-label="Plansza gry ' + esc(gra.nazwa) + '">' +
-            '<g class="zd-waz-puste">' + puste + '</g><g class="zd-' + T + '-pod">' + rys.pod + '</g>' + GLOWA + '<g class="zd-' + T + '-nad">' + rys.nad + '</g>' +
+            '<g class="zd-waz-puste">' + puste + '</g><g class="zd-' + T + '-pod">' + rys.pod + '</g>' + (gra.glowa === false ? '' : GLOWA) + '<g class="zd-' + T + '-nad">' + rys.nad + '</g>' +
           '</svg><div class="zd-waz-napis" data-test="' + T + '-napis"></div></div>' +
         '<div class="zd-waz-ster" data-test="' + T + '-ster"><span class="zd-waz-pkt" data-test="' + T + '-punkty"></span><span class="zd-waz-czas" data-test="' + T + '-czas"></span>' +
-          strzalka('g') + strzalka('l') + strzalka('p') + strzalka('d') + '</div>' +
+          dol + '</div>' +
         '<div class="zd-ukryte" aria-live="polite" data-test="' + T + '-glos"></div>';
       var q = function (sel) { return el.querySelector(sel); };
       cz = { pole: q('.zd-waz-pole'), rys: q('.zd-waz-rys'), pod: q('.zd-' + T + '-pod'), nad: q('.zd-' + T + '-nad'), glowa: q('.zd-waz-glowa'), twarz: q('.zd-waz-twarz'),
-        napis: q('.zd-waz-napis'), ster: q('.zd-waz-ster'), pkt: q('.zd-waz-pkt'), czas: q('.zd-waz-czas'), glos: q('.zd-ukryte'), s: {}, gra: {} };
+        napis: q('.zd-waz-napis'), ster: q('.zd-waz-ster'), pkt: q('.zd-waz-pkt'), czas: q('.zd-waz-czas'), glos: q('.zd-ukryte'), panel: q('.zd-waz-panel'), s: {}, gra: {} };
       [].forEach.call(el.querySelectorAll('.zd-waz-s'), function (b) { cz.s[b.getAttribute('data-k')] = b; });
-      cz.ster.addEventListener('pointerdown', naDotyk);
-      cz.ster.addEventListener('pointermove', naPrzesuniecie);
-      cz.ster.addEventListener('pointerup', poDotyku);
-      cz.ster.addEventListener('pointercancel', poDotyku);
-      cz.ster.addEventListener('click', function (e) {           // przycisk uruchomiony z klawiatury (Enter, spacja); dotyk i mysz obsługuje pointerdown
-        var b = e.target && e.target.closest ? e.target.closest('.zd-waz-s') : null;
-        if (b && e.detail === 0) { var k = b.getAttribute('data-k'); wcisnij('e' + k, k); pusc('e' + k); }
-      });
+      if (gra.strzalki) {
+        cz.ster.addEventListener('pointerdown', naDotyk);
+        cz.ster.addEventListener('pointermove', naPrzesuniecie);
+        cz.ster.addEventListener('pointerup', poDotyku);
+        cz.ster.addEventListener('pointercancel', poDotyku);
+        cz.ster.addEventListener('click', function (e) {         // przycisk uruchomiony z klawiatury (Enter, spacja); dotyk i mysz obsługuje pointerdown
+          var b = e.target && e.target.closest ? e.target.closest('.zd-waz-s') : null;
+          if (b && e.detail === 0) { var k = b.getAttribute('data-k'); wcisnij('e' + k, k); pusc('e' + k); }
+        });
+      }
+      if (gra.strefa) {                           // gra bez strzałek (Dragonfly): dotyka się planszy
+        cz.pole.addEventListener('pointerdown', naPlansze);
+        cz.pole.addEventListener('pointerup', poDotyku);
+        cz.pole.addEventListener('pointercancel', poDotyku);
+      }
       cz.napis.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('[data-gra="jeszcze"]')) nowa(); });
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });      // długie przytrzymanie strzałki nie otwiera menu
     }
@@ -4988,10 +5159,11 @@ window.ZdzWiesci = W;
       if (cz.czas.__h !== t) { cz.czas.__h = t; cz.czas.textContent = t; }
     }
     function wynikTxt(w) { return R.wazWynik(w) || '0 pkt'; }
+    function napis(n, dom) { var v = gra[n]; return typeof v === 'function' ? v() : v || dom; }
     function rysujNapis() {
       var h = '', rek = rekord ? '<p class="zd-waz-n2" data-test="' + T + '-rekord">Rekord: ' + esc(R.wazWynik(rekord)) + '</p>' : '';
-      if (ekran === 'gotowy') h = '<div class="zd-waz-n"><p class="zd-waz-n1">Strzałka — start</p>' + rek + '</div>';
-      else if (ekran === 'pauza') h = '<div class="zd-waz-n"><p class="zd-waz-n1">Pauza</p><p class="zd-waz-n2">Strzałka — gramy dalej</p></div>';
+      if (ekran === 'gotowy') h = '<div class="zd-waz-n"><p class="zd-waz-n1">' + esc(napis('napisStart', 'Strzałka — start')) + '</p>' + rek + '</div>';
+      else if (ekran === 'pauza') h = '<div class="zd-waz-n"><p class="zd-waz-n1">Pauza</p><p class="zd-waz-n2">' + esc(napis('napisDalej', 'Strzałka — gramy dalej')) + '</p></div>';
       else if (ekran === 'koniec') {
         h = '<div class="zd-waz-n"><p class="zd-waz-n1">Koniec gry</p>' +
           '<p class="zd-waz-n0" data-test="' + T + '-wynik">' + esc(wynikTxt(ostatni)) + '</p>' +
@@ -5045,7 +5217,7 @@ window.ZdzWiesci = W;
     function petla() { if (!raf && el && (ekran === 'gra' || (ekran === 'gotowy' && gra.tlo))) raf = requestAnimationFrame(klatka); }
     function puscWszystko() {
       zrodla = {};
-      if (s) ['g', 'l', 'p', 'd'].forEach(function (k) { gra.pusc(s, k); });
+      if (s) KLUCZE.forEach(function (k) { gra.pusc(s, k); });
     }
     function pauza() {
       if (!el || ekran !== 'gra') return;
@@ -5057,11 +5229,11 @@ window.ZdzWiesci = W;
     function naZejscie() { if (document.hidden) pauza(); }
     /** strzałka wciśnięta (palcem, myszą albo klawiszem) */
     function naStrzalke(k) {
-      if (!el || !s || !SRODKI[k] || op.czynny === false || gra.strzalki[k] == null) return;
+      if (!el || !s || KLUCZE.indexOf(k) < 0 || op.czynny === false || (gra.strzalki && gra.strzalki[k] == null)) return;
       zaznacz(k);
       if (ekran === 'koniec') { if (teraz() - koniecOd >= 600) nowa(); return; }      // chwila oddechu: ostatni nerwowy ruch nie zaczyna nowej gry
       if (ekran === 'gotowy') { if (!gra.wcisnij(s, k)) return; ekran = 'gra'; ostatnia = 0; }
-      else if (ekran === 'pauza') { ekran = 'gra'; ostatnia = 0; gra.wcisnij(s, k); }
+      else if (ekran === 'pauza') { ekran = 'gra'; ostatnia = 0; if (!gra.wznowBezRuchu) gra.wcisnij(s, k); }
       else gra.wcisnij(s, k);
       rysujGre(null); rysujNapis();                // pętla tła (jeśli szła) sama przechodzi w pętlę gry
       if (s.stan === 'koniec') { koniecGry(); return; }           // skok prosto pod pojazd
@@ -5112,20 +5284,30 @@ window.ZdzWiesci = W;
       wcisnij(z, k);
     }
     function poDotyku(e) { pusc('d' + e.pointerId); }
+    function naPlansze(e) {                       // gra bez strzałek (Dragonfly): dotknięcie planszy wybiera strefę (skrzydło)
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('[data-gra="jeszcze"]')) return;      // „Jeszcze raz” ma swoje kliknięcie
+      e.preventDefault();
+      var r = cz.rys.getBoundingClientRect(), k = null;
+      if (r.width && r.height) k = gra.strefa((e.clientX - r.left) / r.width * gra.k * J, (e.clientY - r.top) / r.height * gra.w * J);
+      if (!k && ekran !== 'gra') k = KLUCZE[0];   // start, pauza i koniec: dotknięcie gdziekolwiek na planszy
+      if (k) wcisnij('d' + e.pointerId, k);
+    }
+    function klucz(e) { return gra.klawisze ? gra.klawisze[e.code] || null : KLAWISZE[e.key] || null; }
     function naKlawisz(e) {
       if (!el || op.czynny === false || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       var a = document.activeElement, tag = a && a.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
-      var k = KLAWISZE[e.key];
+      var k = klucz(e);
       if (!k) {
         if (ekran === 'koniec' && !e.repeat && e.key === 'Enter' && !(a && a.tagName === 'BUTTON')) { e.preventDefault(); nowa(); }
         return;
       }
-      e.preventDefault();                         // strzałki nie przewijają strony
+      e.preventDefault();                         // strzałki nie przewijają strony, litery nie trafiają gdzie indziej
       if (e.repeat) return;                       // przytrzymany klawisz: gra wie, że strzałka jest trzymana, do puszczenia
       wcisnij('k' + k, k);
     }
-    function naPuszczenie(e) { var k = KLAWISZE[e.key]; if (k) pusc('k' + k); }
+    function naPuszczenie(e) { var k = klucz(e); if (k) pusc('k' + k); }
 
     /* ───────────── API ───────────── */
     function ustaw(miejsce, opcje) {
@@ -5419,6 +5601,124 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
+/* zdzislaw.dysza.app — Dragonfly u ZDZISŁAWA: ekran gry (wersja 0.19, S40, 13.12.2026).
+   Gra nr 4 komunikatora (prośba Sławka z 13.12.2026, 13:12; słowo „dragonfly” i „Zrób grę” — 14:09): ważka, która towarzyszy
+   ZDZISŁAWOWI, widziana z góry, zapala swoje cztery skrzydła po kolei, a gracz powtarza kolejność dotykiem. Wygląd jak na
+   szkicu z 13:22 (płótno gier, drugi rząd „Gra nr 4 — Ważka”): kształt znaku B „Szczeliny” z tyłu głowy ZDZISŁAWA
+   (wizerunek/film/ruch.py, wazka_szczeliny) — czarne ciało z miętowym obrysem, skrzydła szersze, żeby trafić palcem; oczy
+   świecą atomowym żółtym światłem, gdy ważka pokazuje serię (ważka-czujnik: pierścienie światła wokół oczu).
+   Barwy skrzydeł z palety ZDZISŁAWA: lewe przednie — błękit napędu, prawe przednie — bursztyn znaku z pleców, lewe tylne —
+   mięta ekranu, prawe tylne — koral; zapalone skrzydło świeci jaśniej, z poświatą. Położenie skrzydeł i tak wystarcza (barwa
+   tylko pomaga). Zasady (seria, pokaz, kolej gracza, tempo, strefy dotyku, pole stanu) są w zrodlo/rdzen.js i mają testy bez
+   ekranu; rama (plansza, pole stanu, klawisze, zegar, pauza, napisy) — w zrodlo/gra.js. Bez strzałek: dotyka się skrzydeł,
+   na komputerze także klawisze Q W A S (układ czterech skrzydeł). Bez dźwięku, bez sieci i bez AI.
+   API: ZdzWazka.ustaw(miejsce albo null, opcje), ZdzWazka.zakoncz(), ZdzWazka.stan() — jak ZdzWaz (opis w gra.js). */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen;
+  var CX = 75, YN = 58, OY = YN - 17;            // oś ciała, linia nasady skrzydeł, środek oczu (jednostki rysunku planszy 150 × 150)
+  var SKRZ = { p: [-3, -21, 63, 19], t: [4, 24, 57, 21] };      // przednie i tylne: przesunięcie nasady w pionie, kąt (°), długość, szerokość
+  var JASNE = { lp: ['#5CB8FF', '#E6F4FF'], pp: ['#FFB547', '#FFF1D6'], lt: ['#5FE39A', '#EFFFF4'], pt: ['#FF7A6B', '#FFE7E2'] };
+  var KOLEJNOSC = ['lt', 'pt', 'lp', 'pp'];       // tylne pod przednimi
+
+  function f(v) { return String(Math.round(v * 100) / 100); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function ustawA(e, a, v) { if (e.__a === undefined) e.__a = {}; if (e.__a[a] !== v) { e.__a[a] = v; e.setAttribute(a, v); } }
+  function klasa(e, k, tak) { tak = !!tak; if (e.classList.contains(k) !== tak) e.classList.toggle(k, tak); }
+
+  /** kontur skrzydła w jego układzie: x od nasady (0) do końca (L), y < 0 — krawędź natarcia; W — szerokość */
+  function kontur(L, W) {
+    var b = 2, p = function (x, y) { return f(x) + ' ' + f(y); };
+    return 'M ' + p(0, -b) + ' C ' + p(0.30 * L, -b - 0.20 * W) + ' ' + p(0.72 * L, -0.40 * W) + ' ' + p(0.965 * L, -0.16 * W) +
+      ' C ' + p(1.015 * L, -0.06 * W) + ' ' + p(L, 0.18 * W) + ' ' + p(0.90 * L, 0.30 * W) +
+      ' C ' + p(0.70 * L, 0.58 * W) + ' ' + p(0.32 * L, 0.60 * W) + ' ' + p(0, b) + ' A ' + b + ' ' + b + ' 0 0 1 0 ' + f(-b) + ' Z';
+  }
+  function skrzydlo(k) {
+    var w = SKRZ[k[1]], L = w[2], W = w[3], prawe = k[0] === 'p', x0 = CX + (prawe ? 5 : -5), y0 = YN + w[0];
+    var tr = 'translate(' + f(x0) + ' ' + f(y0) + ')' + (prawe ? '' : ' scale(-1 1)') + ' rotate(' + w[1] + ')';
+    var d = kontur(L, W), zx = 0.79 * L, zy = -0.215 * W, dx = 0.58 * L, dy = 0.08 * W;
+    return '<g class="zd-wazka-s" data-k="' + k + '" data-test="gra-wazka-s-' + k + '" transform="' + tr + '">' +
+      '<path class="zd-wazka-po" d="' + d + '" fill="' + JASNE[k][0] + '" filter="url(#zd-wazka-po)"/>' +
+      '<path class="zd-wazka-sk" d="' + d + '"/>' +
+      '<path class="zd-wazka-skz" d="' + d + '" fill="url(#zd-wazka-g-' + k + ')" stroke="' + JASNE[k][1] + '"/>' +
+      '<path class="zd-wazka-zy" d="M 3 -0.6 Q ' + f(0.5 * L) + ' ' + f(-0.22 * W) + ' ' + f(0.9 * L) + ' ' + f(-0.12 * W) + '"/>' +
+      '<rect class="zd-wazka-zn" x="' + f(zx) + '" y="' + f(zy - 1.1) + '" width="' + f(0.08 * L) + '" height="2.2" rx="1.1" transform="rotate(10 ' + f(zx) + ' ' + f(zy) + ')"/>' +
+      '<path class="zd-wazka-ob" d="' + d + '"/>' +
+      '<g class="zd-wazka-dt"><circle cx="' + f(dx) + '" cy="' + f(dy) + '" r="7.5"/><circle cx="' + f(dx) + '" cy="' + f(dy) + '" r="12.5"/></g></g>';
+  }
+  function rysunek() {
+    var defs = '<defs><filter id="zd-wazka-po" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4.2"/></filter>' +
+      '<radialGradient id="zd-wazka-oko"><stop offset="0" stop-color="#FFF4C2"/><stop offset="0.6" stop-color="#FFD35C"/><stop offset="1" stop-color="#E2A54E"/></radialGradient>';
+    Object.keys(JASNE).forEach(function (k) {
+      defs += '<radialGradient id="zd-wazka-g-' + k + '" cx="0.42" cy="0.45" r="0.72"><stop offset="0" stop-color="' + JASNE[k][1] + '"/>' +
+        '<stop offset="0.55" stop-color="' + JASNE[k][0] + '"/><stop offset="1" stop-color="' + JASNE[k][0] + '" stop-opacity="0.85"/></radialGradient>';
+    });
+    defs += '</defs>';
+    var w = '<g class="zd-wazka-w" data-oczy="0.6" data-fale="0">' + KOLEJNOSC.map(skrzydlo).join(''), y = YN + 10;
+    [[7.4, 16], [6.7, 16], [5.9, 15]].forEach(function (o) {      // odwłok: trzy człony jak szczeliny znaku z tyłu głowy
+      w += '<rect class="zd-wazka-c" x="' + f(CX - o[0] / 2) + '" y="' + f(y) + '" width="' + f(o[0]) + '" height="' + o[1] + '" rx="' + f(o[0] / 2) + '"/>';
+      y += o[1] + 3.6;
+    });
+    w += '<ellipse class="zd-wazka-c" cx="' + CX + '" cy="' + f(YN + 0.5) + '" rx="7.2" ry="11.5"/>' +
+      '<circle class="zd-wazka-blask" cx="' + CX + '" cy="' + OY + '" r="17" filter="url(#zd-wazka-po)"/>' +
+      '<circle class="zd-wazka-oko" cx="' + f(CX - 5.6) + '" cy="' + OY + '" r="5.6" fill="url(#zd-wazka-oko)"/>' +
+      '<circle class="zd-wazka-oko" cx="' + f(CX + 5.6) + '" cy="' + OY + '" r="5.6" fill="url(#zd-wazka-oko)"/>' +
+      '<g class="zd-wazka-fale"><circle cx="' + CX + '" cy="' + OY + '" r="14"/><circle cx="' + CX + '" cy="' + OY + '" r="19.5"/></g></g>';
+    return { pod: defs + w, nad: '' };
+  }
+  function czesci(c) {                            // elementy warstwy gry (po każdej nowej grze warstwa jest od nowa)
+    var g = c.gra;
+    if (!g.w) {
+      g.w = c.pod.querySelector('.zd-wazka-w'); g.s = {};
+      [].forEach.call(c.pod.querySelectorAll('.zd-wazka-s'), function (e) { g.s[e.getAttribute('data-k')] = e; });
+      try { g.dotykowy = window.matchMedia('(pointer: coarse)').matches; } catch (e) { g.dotykowy = false; }
+    }
+    return g;
+  }
+  function panel(c, s, g) {                       // pole pod planszą: czyja kolej, kropki serii, podpis
+    if (!c.panel) return;
+    var p = R.wazkaPanel(s, g.dotykowy), k = '', i, kl;
+    if (p.n > 0 && p.n <= 14) {
+      for (i = 0; i < p.n; i++) {
+        kl = i === p.blad ? 'zd-wazka-kx' : i < p.gotowe ? 'zd-wazka-kg' : i === p.biezaca ? 'zd-wazka-kb' : '';
+        k += '<i' + (kl ? ' class="' + kl + '"' : '') + '></i>';
+      }
+    } else if (p.n > 14) k = '<span class="zd-wazka-kl">' + Math.min(p.n, p.gotowe + (p.biezaca >= 0 ? 1 : 0)) + ' z ' + p.n + '</span>';
+    var h = '<p class="zd-wazka-t" data-test="gra-wazka-tytul">' + esc(p.tytul) + '</p>' +
+      '<div class="zd-wazka-k" data-test="gra-wazka-kropki" role="img" aria-label="' + esc(p.n ? 'Seria ' + p.n + ': ' + p.gotowe + ' z ' + p.n : 'Seria') + '">' + k + '</div>' +
+      '<p class="zd-wazka-p" data-test="gra-wazka-podpis">' + esc(p.podpis) + '</p>';
+    if (c.panel.__h !== h) { c.panel.__h = h; c.panel.innerHTML = h; }
+  }
+  function rysuj(c, s, zd, ekran) {
+    var g = czesci(c), gra = s.stan === 'gra', k;
+    for (k in g.s) {
+      klasa(g.s[k], 'zd-wazka-z', gra && (s.swieci === k || s.dotkniete === k));      // zapalone: w pokazie albo pod palcem
+      klasa(g.s[k], 'zd-wazka-d', gra && s.dotkniete === k);
+      klasa(g.s[k], 'zd-wazka-b', s.stan === 'koniec' && s.blad === k);              // po pomyłce: to skrzydło było w kolejce
+    }
+    ustawA(g.w, 'data-oczy', s.stan === 'koniec' ? '0' : gra && s.faza !== 'gracz' ? '1' : '0.6');
+    ustawA(g.w, 'data-fale', gra && s.faza === 'pokaz' && ekran === 'gra' ? '1' : '0');
+    panel(c, s, g);
+  }
+  function stan(s) {                              // do testów
+    return { faza: s.faza, seria: s.seria.slice(), n: s.seria.length, krok: s.krok, wpisane: s.wpisane, swieci: s.swieci,
+      dotkniete: s.dotkniete, blad: s.blad, zly: s.zly, pokazy: s.pokazy };
+  }
+  function dotykowy() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+
+  window.ZdzWazka = window.ZdzGra.rama({
+    id: 'wazka', nazwa: 'Dragonfly', k: R.WAZKA.k, w: R.WAZKA.w,
+    strzalki: null, glowa: false, klucze: R.WAZKA.skrzydla, strefa: R.wazkaStrefa, wznowBezRuchu: true,
+    klawisze: { KeyQ: 'lp', KeyW: 'pp', KeyA: 'lt', KeyS: 'pt' },
+    napisStart: function () { return dotykowy() ? 'Dotknij — start' : 'Kliknij — start'; },
+    napisDalej: function () { return dotykowy() ? 'Dotknij — gramy dalej' : 'Kliknij — gramy dalej'; },
+    rysunek: rysunek, rysuj: rysuj, stan: stan,
+    nowa: R.wazkaNowa, wcisnij: R.wazkaWcisnij, pusc: R.wazkaPusc, krok: R.wazkaKrok
+  });
+})();
+
+</script>
+<script>
 /* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.16 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
@@ -5472,7 +5772,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -5691,7 +5991,7 @@ window.ZdzWiesci = W;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
     S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false;
-    S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {};
+    S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {}, wazka: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
@@ -7061,24 +7361,29 @@ window.ZdzWiesci = W;
   }
   // ostatnie pytanie nie dało karty (nieznany numer, kłopot): w kąciku nie zostaje karta poprzedniego klienta
   function bezKartyZDymka() { if (S.karta && S.karta.skad === 'z') S.karta = null; }
-  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18) ─────────────
-     „snake”, „radioactive” albo „streets” w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js; zrodlo/gra.js
-     z zrodlo/radio.js i zrodlo/ulice.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC. KONIEC, „Wstecz” i zmiana rozmowy
-     zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Trzy gry mają to samo API (ustaw, zakoncz, stan), ten sam układ i te same
-     słowa ZDZISŁAWA po grze (R.wazPodsumowanie). S.gra — trwająca gra { id: 'waz' | 'radio' | 'ulice', od } albo null.
+  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18), Dragonfly (wersja 0.19) ─────────────
+     „snake”, „radioactive”, „streets” albo „dragonfly” w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js;
+     zrodlo/gra.js z zrodlo/radio.js, zrodlo/ulice.js i zrodlo/wazka.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC.
+     KONIEC, „Wstecz” i zmiana rozmowy zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Cztery gry mają to samo API (ustaw, zakoncz,
+     stan), ten sam układ i te same słowa ZDZISŁAWA po grze (R.wazPodsumowanie). S.gra — trwająca gra
+     { id: 'waz' | 'radio' | 'ulice' | 'wazka', od } albo null.
      Gry działają bez sieci i bez bazy. Baza trzyma tylko rekordy osób: węża — migracja 018 (zdzislaw_waz), Radioactive i Streets —
      migracja 019 (zdzislaw_gry). Strona zapisuje rekord po skończonej grze, gdy jest lepszy od znanego (więcej punktów, przy tylu
-     samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Radioactive”, „Streets”
-     pod stanowiskiem). Wąż: S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry); S.wazRekordy — rekordy z bazy po
+     samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Radioactive”, „Streets”,
+     „Dragonfly” pod stanowiskiem). Wąż: S.wazRekord — najlepszy znany wynik osoby (z bazy albo z tej gry); S.wazRekordy — rekordy z bazy po
      numerze osoby; S.wazBaza — czy baza zna rekordy (null: jeszcze nie wiem; false: baza bez migracji 018 — gra działa, rekord
      żyje tylko na ekranie); S.wazZapis — ostatni zapis rekordu { stan, w, rekord }. Radioactive i Streets tak samo, po grze:
-     S.gryRekord[gra], S.gryRekordy[gra][osoba], S.gryZapis[gra]; wspólne S.gryBaza (false: baza bez migracji 019) i S.gryKiedy. */
+     S.gryRekord[gra], S.gryRekordy[gra][osoba], S.gryZapis[gra]; wspólne S.gryBaza (false: baza bez migracji 019) i S.gryKiedy.
+     Od wersji 0.19 czwarta gra — Dragonfly (słowo „dragonfly”, gra 'wazka', rekordy w tej samej tabeli, migracja 020). Baza bez
+     migracji 020 odpowiada na zapis rekordu Dragonfly odmową ZLA_WARTOSC:gra: wtedy S.gryBez.wazka — rekord tej gry żyje tylko na
+     ekranie (jak gry przy bazie bez 019), a Radioactive i Streets zapisują się dalej. */
   var GRY = {
     waz: { modul: function () { return window.ZdzWaz; }, polecenie: R.wazPolecenie, test: 'waz' },
     radio: { modul: function () { return window.ZdzRadio; }, polecenie: R.radioPolecenie, test: 'gra-radio' },
-    ulice: { modul: function () { return window.ZdzUlice; }, polecenie: R.ulicePolecenie, test: 'gra-ulice' }
+    ulice: { modul: function () { return window.ZdzUlice; }, polecenie: R.ulicePolecenie, test: 'gra-ulice' },
+    wazka: { modul: function () { return window.ZdzWazka; }, polecenie: R.wazkaPolecenie, test: 'gra-wazka' }
   };
-  var GRY_NOWE = ['radio', 'ulice'];
+  var GRY_NOWE = ['radio', 'ulice', 'wazka'];
   var wazCzyta = false, gryCzyta = false;
   function wazCzynny() { return !S.ust && !S.foto && !S.reak && !S.gify; }
   async function wazWczytaj(wymus) {              // rekordy z bazy: nie częściej niż co pół minuty, chyba że „wymus”
@@ -7113,7 +7418,7 @@ window.ZdzWiesci = W;
       if (brakFunkcji(e)) { S.wazBaza = false; z.stan = 'brak'; } else z.stan = 'blad';
     }).then(function () { if (S.etap === 'app') render(); });
   }
-  async function gryWczytaj(wymus) {              // rekordy Radioactive i Streets z bazy (migracja 019) — jak u węża
+  async function gryWczytaj(wymus) {              // rekordy Radioactive, Streets i Dragonfly z bazy (migracje 019 i 020) — jak u węża
     if (gryCzyta || S.etap !== 'app' || S.gryBaza === false || (!wymus && Date.now() - S.gryKiedy < 30000)) return;
     gryCzyta = true;
     try {
@@ -7133,7 +7438,7 @@ window.ZdzWiesci = W;
   function gryZapisz(g, w) {                      // nowy rekord osoby w grze g idzie do bazy w tle; gra na to nie czeka
     var z = { stan: 'trwa', w: w, rekord: null };
     S.gryZapis[g] = z;
-    if (S.gryBaza === false) { z.stan = 'brak'; return; }
+    if (S.gryBaza === false || S.gryBez[g]) { z.stan = 'brak'; return; }
     baza.rpc('zdzislaw_gry_zapisz', { p_gra: g, p_punkty: w.punkty, p_czas_ms: w.ms }).then(function (odp) {
       var j = ja(), r = odp ? R.graRekordyMapa({ rekordy: [odp] })[g][odp.osoba] : null;
       S.gryBaza = true;
@@ -7142,7 +7447,9 @@ window.ZdzWiesci = W;
       if (j && r && odp.osoba === j.id) { S.gryRekordy[g][j.id] = r; if (!R.wazLepszy(S.gryRekord[g], r)) S.gryRekord[g] = r; }
     }, function (e) {
       if (koniecSesji(e)) return;
-      if (brakFunkcji(e)) { S.gryBaza = false; z.stan = 'brak'; } else z.stan = 'blad';
+      if (brakFunkcji(e)) { S.gryBaza = false; z.stan = 'brak'; }
+      else if (/ZLA_WARTOSC:gra/.test(String((e && e.message) || ''))) { S.gryBez[g] = true; z.stan = 'brak'; }      // baza nie zna jeszcze tej gry (bez migracji 020)
+      else z.stan = 'blad';
     }).then(function () { if (S.etap === 'app') render(); });
   }
   function graRekord(g) { return g === 'waz' ? S.wazRekord : S.gryRekord[g] || null; }
@@ -7208,7 +7515,7 @@ window.ZdzWiesci = W;
   }
   async function pytanieDoZdzislawa(tekst) {
     zdzDodaj({ od: 'ja', tekst: tekst });
-    var gra = graPolecenie(tekst);                                     // „snake”, „radioactive”, „streets” — gra w oknie ZDZISŁAWA
+    var gra = graPolecenie(tekst);                                     // „snake”, „radioactive”, „streets”, „dragonfly” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
@@ -9065,7 +9372,8 @@ window.ZdzWiesci = W;
       tresc: o ? '<div class="zd-wiz" data-test="wizytowka">' + fakt('Imię i nazwisko', o.pelne) + fakt('Przydomek', o.przydomek) + fakt('Zespół', R.ZESPOLY[o.zespol]) + fakt('Stanowisko', o.stanowisko) +
         (S.wazRekordy[o.id] ? '<div class="zd-fakt" data-test="wiz-waz"><span>Wąż</span><b>' + esc(R.wazWynik(S.wazRekordy[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Radioactive</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Streets</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') + '</div>' +
+        (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Streets</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Dragonfly</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
 
