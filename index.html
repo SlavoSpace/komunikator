@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 15:52 · 80bef4a">
+<meta name="zdzislaw-wersja" content="2026-12-13 16:52 · 6ef126c">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -753,7 +753,12 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
    z 11.12.2026: górne pole — plansza, dolne — strzałki, w miejscu pola pisania przycisk KONIEC. Od 0.17.1 bez ramek
    (prośba Sławka z 12.12.2026, ze zrzutami: „pola gry, sterowania i napisu koniec bez ramek”): oba pola stoją samym
    wypełnieniem, KONIEC jest samym napisem. Dawna grubość ramki (3 px) zostaje jako przezroczysty odstęp wokół
-   wypełnienia, więc układ i rachunek w zrodlo/waz.js są takie jak w 0.17. Plansza i pole strzałek mają wspólną szerokość (liczy ją zrodlo/waz.js: pole planszy w całych
+   wypełnienia, więc układ i rachunek w zrodlo/waz.js są takie jak w 0.17. Od 0.19.2 bez ramek są też kartka „Koniec gry”
+   i przycisk „Jeszcze raz” — we wszystkich czterech grach, bo kartka jest wspólna (decyzja Sławka: „bez ramek”): kartka stoi
+   samym wypełnieniem, przycisk jest samym napisem w barwie akcentu, jak KONIEC (pole dotyku 148 × 44 px zostaje, obrys fokusu
+   rysuje się do środka pola). Wypełnienie kartki kryje w pełni (wcześniej 94%): bez ramki prześwitujące pojazdy Drogi
+   i rysunek Ważki rozmywały krawędź kartki. Bez ramki przycisku pod napisem zostawało puste pole, więc odstępy kartki są wyrównane:
+   nad „Koniec gry” i pod „Jeszcze raz” po około 18 px. Plansza i pole strzałek mają wspólną szerokość (liczy ją zrodlo/waz.js: pole planszy w całych
    pikselach); w oknie szerokim i niskim pole strzałek staje obok planszy. Wynik i czas stoją w górnych rogach pola strzałek. Bloki ogona to „naładowane” pola baterii na tle pustych. */
 .zd .zd-wiad.zd-gra{overflow:hidden}
 .zd .zd-gra .zd-wiad-w{flex:1 1 auto;min-height:0;margin-top:0;padding:14px}
@@ -788,12 +793,13 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
 .zd .zd-waz[data-stan="gotowy"] .zd-waz-napis,.zd .zd-waz[data-stan="pauza"] .zd-waz-napis{justify-content:flex-end;padding-bottom:16%}
 .zd .zd-waz[data-stan="koniec"] .zd-waz-napis{background:rgba(18,25,21,.4);background:color-mix(in srgb,var(--pow2) 45%,transparent)}
 .zd .zd-waz-n{padding:8px 14px;border-radius:12px;background:var(--pow2);background:color-mix(in srgb,var(--pow2) 88%,transparent);display:flex;flex-direction:column;align-items:center;gap:2px}
-.zd .zd-waz[data-stan="koniec"] .zd-waz-n{padding:14px 20px 16px;border:1px solid var(--ramka);border-radius:16px;background:var(--pow);background:color-mix(in srgb,var(--pow) 94%,transparent);gap:4px}
+.zd .zd-waz[data-stan="koniec"] .zd-waz-n{padding:14px 20px 0;border:1px solid transparent;border-radius:16px;background:var(--pow);gap:4px}
 .zd .zd-waz-n0{font-family:var(--mono);font-size:22px;line-height:30px;font-weight:500;color:var(--tekst);font-variant-numeric:tabular-nums}
 .zd .zd-waz-n1{font-size:15px;line-height:20px;font-weight:600;color:var(--tekst)}
 .zd .zd-waz-n2{font-size:13px;line-height:18px;color:var(--tekst2)}
 .zd .zd-waz-nr{color:var(--bursztyn);font-weight:600}
-.zd .zd-waz-nb{width:auto;min-width:148px;margin-top:10px;pointer-events:auto;border-color:var(--akcentRamka);color:var(--akcent);background:var(--pow)}
+.zd .zd-waz-nb{width:auto;min-width:148px;pointer-events:auto;border-color:transparent;color:var(--akcent);background:transparent}
+.zd .zd-waz-nb:focus-visible{outline-offset:-3px}
 .zd .zd-waz-ster{position:relative;box-sizing:border-box;flex:0 0 auto;width:var(--waz-ster-szer,318px);height:var(--waz-ster,160px);padding:4px;border:3px solid transparent;border-radius:22px;background:var(--pow2);background-clip:padding-box;display:grid;grid-template-columns:1fr 68px 68px 68px 1fr;grid-template-rows:1fr repeat(3,minmax(44px,50px)) 1fr;touch-action:none;cursor:pointer}
 .zd .zd-waz[data-uklad="obok"]{flex-direction:row}
 .zd .zd-waz-s{min-width:0;min-height:0;padding:0;border:0;border-radius:12px;background:transparent;color:var(--akcent);display:flex;align-items:center;justify-content:center;touch-action:none}
