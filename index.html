@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-14 14:28 · b704389">
+<meta name="zdzislaw-wersja" content="2026-12-14 18:51 · 556f56c">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -979,6 +979,58 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   .zd .zd-wazka-fale circle+circle{opacity:.15}
   .zd .zd-wazka-b .zd-wazka-ob{animation:none}
 }
+/* Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026): karta partii w rozmowie, pasek nad polem pisania,
+   plansza z polem stanu. Wygląd według szkicu z 14.12.2026 (17:39) i wyboru Sławka (znak ważki C „Żeton”, 17:46). Plansza
+   i pole stanu to klasy gier (zd-waz-*), więc stoją i układają się jak w innych grach; przyciski „Gram”, „Postaw”, „Rewanż”
+   — wypełnione akcentem, bez ramek (ustalenie nr 368: bez ramek), w kształcie pigułki jak na szkicu. */
+.zd .zd-dymek.zd-dymek-p{width:300px;max-width:calc(100% - 44px);padding:16px;white-space:normal}
+.zd .zd-moja .zd-dymek.zd-dymek-p{background:var(--pow2);color:var(--tekst)}
+.zd .zd-pi-k{display:flex;flex-direction:column;gap:10px;min-width:0}
+.zd .zd-pi-k1{display:flex;align-items:center;gap:10px;min-width:0}
+.zd .zd-pi-iki{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.zd .zd-pi-ik{display:block;flex:0 0 auto}
+.zd .zd-pi-kt{margin:0;min-width:0;font-size:16px;line-height:22px;font-weight:600;color:var(--tekst)}
+.zd .zd-pi-kx{margin:0;font-size:15px;line-height:21px;color:var(--tekst);text-wrap:pretty}
+.zd .zd-pi-kxm{font-weight:600}
+.zd .zd-pi-kz{margin:0;font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
+.zd .zd-pi-kb{margin:0;display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:20px;color:var(--tekst2)}
+.zd .zd-pi-kb b{font-family:var(--mono);font-size:17px;line-height:22px;font-weight:500;color:var(--tekst);font-variant-numeric:tabular-nums}
+.zd .zd-pi-kp{display:flex;align-items:center;gap:8px;margin-top:2px}
+.zd .zd-btn.zd-pi-kg,.zd .zd-btn.zd-pi-przycisk{width:auto;min-width:120px;min-height:44px;padding:0 22px;border:0;border-radius:22px;font-size:15px}
+.zd .zd-btn.zd-pi-przycisk{min-width:148px}
+.zd .zd-btn.zd-pi-kg:focus-visible,.zd .zd-btn.zd-pi-przycisk:focus-visible{outline-offset:2px}
+.zd .zd-lacze.zd-pi-kn{padding:0 14px;font-size:15px;line-height:20px;color:var(--tekst2)}
+.zd .zd-lacze.zd-pi-kn:disabled{opacity:.55}
+.zd .zd-pi-kp>.zd-pi-kn:first-child{margin-left:-14px}
+.zd .zd-pi-kp.zd-pi-kp-l{margin:-8px 0 -12px}
+.zd .zd-pi-ku{margin:0;font-size:13px;line-height:18px;color:var(--bursztyn);text-wrap:pretty}
+/* pasek nad polem pisania: partia w toku albo podpowiedź po „play five” */
+.zd .zd-pi-pas[hidden]{display:none}
+.zd .zd-pi-ps{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px 0 12px;border-radius:14px;background:var(--pow2)}
+.zd .zd-pi-ps .zd-pi-ik{width:20px;height:20px}
+.zd .zd-pi-pt{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;color:var(--tekst2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-pi-pt b{font-weight:600;color:var(--tekst)}
+.zd .zd-pi-ps[data-moj="1"] .zd-pi-pt b{color:var(--akcent)}
+.zd .zd-pi-pb{flex:0 0 auto;font-size:14px}
+.zd .zd-pi-uw{margin:0;padding:0 4px;font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
+/* plansza: znaki, ostatni ruch, wybrane pole, linia wygranej */
+.zd .zd-pi-kolko{fill:none;stroke:var(--tekst2);stroke-width:.55;stroke-dasharray:1.4 1.1}
+.zd .zd-pi-wybor{fill:var(--akcent);fill-opacity:.16;stroke:var(--akcent);stroke-width:.8}
+.zd .zd-pi-smuga{stroke:var(--akcent);stroke-width:7.4;stroke-linecap:round;stroke-opacity:.16}
+.zd .zd-pi-aureola{fill:var(--akcent);fill-opacity:.18}
+.zd .zd-pi[data-moj="1"] .zd-pi-rys{cursor:pointer}
+.zd .zd-waz-ster.zd-pi-ster{cursor:default;touch-action:auto}
+.zd .zd-waz-panel.zd-pi-panel{gap:8px;padding:30px 16px 12px}
+.zd .zd-pi-t{margin:0;max-width:100%;font-size:17px;line-height:22px;font-weight:600;color:var(--tekst);overflow-wrap:anywhere}
+.zd .zd-pi-zs{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
+.zd .zd-pi-z{min-width:0;height:30px;box-sizing:border-box;padding:0 12px;border-radius:15px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--tekst2)}
+.zd .zd-pi-z>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-pi-z.zd-pi-za{background:var(--pow);color:var(--tekst)}
+.zd .zd-pi-vs{font-size:13px;line-height:18px;color:var(--tekst2)}
+.zd .zd-pi-b{min-height:44px;display:flex;align-items:center;justify-content:center}
+.zd .zd-pi-p{margin:0;font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
+.zd .zd-pi-p.zd-pi-pw{color:var(--bursztyn);font-weight:600}
+.zd .zd-pi-p.zd-pi-pz{color:var(--bursztyn)}
 
 </style>
 </head>
@@ -1733,6 +1785,14 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     var m = String((e && e.message) || e || '');
     if (/BRAK_DOSTEPU/.test(m)) return 'Nie masz jeszcze dostępu do aplikacji ZDZISŁAW — zapytaj kierownika.';
     if (/NAJPIERW_OK/.test(m)) return 'W tej grupie czeka na Ciebie ogłoszenie. Stuknij w nim „OK” — potem napiszesz.';
+    // Piątka (wersja 0.21)
+    if (/PIATKA_TRWA/.test(m)) return 'W tej rozmowie partia Piątki już trwa albo czeka zaproszenie.';
+    if (/PIATKA_KOLEJ/.test(m)) return 'Teraz ruch drugiej osoby.';
+    if (/PIATKA_ZAJETE/.test(m)) return 'To pole jest już zajęte — wybierz inne.';
+    if (/PIATKA_STAN/.test(m)) return 'Partia zmieniła się w międzyczasie — plansza pokazuje już jej stan.';
+    if (/NIE_MA:partia/.test(m)) return 'Tej partii nie ma już w Twoich rozmowach.';
+    if (/ZLA_WARTOSC:rewanz/.test(m)) return 'Rewanż jest tylko po ostatniej partii — napisz „play five”, żeby zaprosić od nowa.';
+    if (/ZLA_WARTOSC:(rozmowa|ruch|gram|partia)/.test(m)) return 'Tego w Piątce nie da się zrobić — odśwież stronę.';
     // zmiana płatności przez wniosek (wersja 0.10)
     var wn = /WNIOSEK_NIE:([a-z_]+)/.exec(m), juz = /WNIOSEK_JUZ:([a-z]+)/.exec(m), rej = /REJESTR:\s*([\s\S]+)/.exec(m);
     if (wn) return wnPowod(wn[1], '', '', '');
@@ -3242,6 +3302,144 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     return b;
   }
 
+  /* ───────────── Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026) ─────────────
+     Gra nr 5 komunikatora (prośba Sławka z 14.12.2026, 17:22; zasady potwierdzone 17:42; znak ważki — wersja C „Żeton”, 17:46):
+     zwrot „play five” w rozmowie we dwoje wysyła zaproszenie, partia zaczyna się po „Gram”; zaczyna zapraszający (pastylki),
+     w rewanżu — osoba, która nie zaczynała poprzedniej partii; ruch: pole, potem „Postaw” (na komputerze klik i Enter); wygrywa
+     pięć albo więcej w linii; pełna plansza — remis; doba bez ruchu — partia wygasa. Kolejki i wygranej pilnuje baza (migracja
+     022) — tu są napisy karty w rozmowie i pola stanu pod planszą, linie wygranej do narysowania (ta sama reguła co w bazie,
+     z testami obok) i liczba wygranych. Plansza: 225 znaków wierszami, pole = wiersz × 15 + kolumna; „.” wolne, „a” pastylka,
+     „w” ważka. Bez AI. */
+  var PIATKA = { k: 15, w: 15, pol: 225 };
+  function piatkaPolecenie(tekst) { return zwrotGry('five', tekst); }
+  /** linie pięciu albo więcej takich samych znaków przez pole `pole` (po postawieniu znaku) — jak _zdzislaw_piatka_linie w bazie:
+      [[pola linii od końca o mniejszej kolumnie (pion: od góry)], …] w kolejności poziom, pion, skos „\”, skos „/”; brak — [] */
+  function piatkaLinie(plansza, pole) {
+    var p = String(plansza == null ? '' : plansza), z = p.charAt(pole), wynik = [];
+    if (!(pole >= 0 && pole < PIATKA.pol && pole === Math.floor(pole)) || (z !== 'a' && z !== 'w')) return wynik;
+    var k0 = pole % 15, w0 = Math.floor(pole / 15);
+    [[1, 0], [0, 1], [1, 1], [1, -1]].forEach(function (d) {
+      var linia = [pole], k = k0 - d[0], w = w0 - d[1];
+      while (k >= 0 && k < 15 && w >= 0 && w < 15 && p.charAt(w * 15 + k) === z) { linia.unshift(w * 15 + k); k -= d[0]; w -= d[1]; }
+      k = k0 + d[0]; w = w0 + d[1];
+      while (k >= 0 && k < 15 && w >= 0 && w < 15 && p.charAt(w * 15 + k) === z) { linia.push(w * 15 + k); k += d[0]; w += d[1]; }
+      if (linia.length >= 5) wynik.push(linia);
+    });
+    return wynik;
+  }
+  /** znak osoby w partii: „a” — pastylki (zaczyna), „w” — ważki */
+  function piatkaZnak(p, osoba) { return p && osoba === p.zaczyna ? 'a' : 'w'; }
+  /** druga osoba partii */
+  function piatkaDruga(p, osoba) { return !p ? null : osoba === p.zaprasza ? p.gosc : p.zaprasza; }
+  /** stan partii o chwili `teraz` (ms według zegara bazy): zaproszenie albo partia, której doba bez ruchu minęła, jest wygasła —
+      także zanim baza to zapisze */
+  function piatkaStan(p, teraz) {
+    if (!p) return '';
+    if ((p.stan === 'czeka' || p.stan === 'trwa') && p.wygasa && Date.parse(p.wygasa) <= teraz) return 'wygasla';
+    return p.stan;
+  }
+  /** czy `a` to nowszy stan tej samej partii niż `b`: późniejsza zmiana, a przy tej samej chwili — więcej ruchów albo „nowsza” */
+  function piatkaNowsza(a, b) {
+    if (!a) return false;
+    if (!b) return true;
+    var ta = Date.parse(a.zmieniono) || 0, tb = Date.parse(b.zmieniono) || 0;
+    if (ta !== tb) return ta > tb;
+    if ((a.ruchy || 0) !== (b.ruchy || 0)) return (a.ruchy || 0) > (b.ruchy || 0);
+    return !!a.nowsza && !b.nowsza;
+  }
+  /** „1 wygrana”, „2 wygrane”, „5 wygranych”, „12 wygranych”, „22 wygrane” */
+  function piatkaWygrane(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    var d = n % 10, s = n % 100;
+    return n + ' ' + (n === 1 ? 'wygrana' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'wygrane' : 'wygranych');
+  }
+  /** „1 ruch”, „3 ruchy”, „9 ruchów”, „13 ruchów”, „22 ruchy” */
+  function piatkaRuchow(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    var d = n % 10, s = n % 100;
+    return n + '\u00a0' + (n === 1 ? 'ruch' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'ruchy' : 'ruchów');
+  }
+  /** wynik pary: moje wygrane i drugiej osoby w tej rozmowie (do tej partii włącznie), napis „2 : 1” */
+  function piatkaBilans(p, ja) {
+    var b = (p && p.bilans) || {}, on = piatkaDruga(p, ja), x = Number(b[ja]) || 0, y = Number(b[on]) || 0;
+    return { ja: x, on: y, napis: x + ' : ' + y };
+  }
+  /** kto zaczyna rewanż po tej partii: osoba, która jej nie zaczynała */
+  function piatkaRewanzZaczyna(p) { return piatkaDruga(p, p && p.zaczyna); }
+  /** karta partii w rozmowie. o: { ja, on (imię drugiej osoby), teraz, wynik (karta wiadomości z wynikiem), rewanz (można zaprosić) }
+      → { rodzaj: 'zaproszenie' | 'wynik', stan, tytul, tekst, zasada, podpis, przyciski: ['gram', 'nie'] | ['plansza'] | ['rewanz', 'plansza'] | [] } */
+  function piatkaKarta(p, o) {
+    o = o || {};
+    var st = piatkaStan(p, o.teraz), ja = o.ja, on = o.on || 'Ktoś';
+    var kto = p.zaczyna === ja ? 'Zaczynasz Ty — pastylki, ' + on + ' gra ważkami.' : 'Zaczyna ' + on + ' — pastylki, Ty grasz ważkami.';
+    var k = { rodzaj: o.wynik ? 'wynik' : 'zaproszenie', stan: st, tytul: 'Pięć w rzędzie', tekst: '', zasada: '', podpis: '', przyciski: [] };
+    if (o.wynik) {
+      var b = piatkaBilans(p, ja);
+      k.tytul = st === 'remis' ? 'Pięć w rzędzie — remis' : p.zwyciezca === ja ? 'Pięć w rzędzie — wygrana' : 'Pięć w rzędzie — wygrywa ' + on;
+      k.bilans = b;
+      k.tekst = st === 'remis' ? 'Plansza pełna, bez piątki.' : 'Partia w ' + p.ruchy + ' ruchach.';
+      k.przyciski = o.rewanz ? ['rewanz', 'plansza'] : ['plansza'];
+      return k;
+    }
+    if (st === 'czeka') {
+      k.zasada = 'Na zmianę po jednym znaku. Wygrywa pięć w linii: poziomo, pionowo albo po skosie.';
+      if (p.gosc === ja) { k.tekst = on + (p.rewanz ? ' proponuje rewanż. ' : ' zaprasza Cię do gry. ') + kto; k.przyciski = ['gram', 'nie']; }
+      else { k.tekst = (p.rewanz ? 'Rewanż wysłany. ' : 'Zaproszenie wysłane. ') + kto; k.podpis = 'Czeka na odpowiedź.'; }
+    } else if (st === 'trwa') {
+      k.tekst = p.kolej === ja ? 'Twój ruch' : 'Ruch: ' + on;
+      k.podpis = 'Partia trwa · ruch ' + (p.ruchy + 1);
+      k.przyciski = ['plansza'];
+    } else if (st === 'wygrana' || st === 'remis') {
+      k.tekst = st === 'remis' ? 'Remis — plansza pełna.' : (p.zwyciezca === ja ? 'Wygrywasz' : 'Wygrywa ' + on) + ' · ' + piatkaRuchow(p.ruchy) + '.';
+      k.przyciski = ['plansza'];
+    } else if (st === 'odmowa') k.tekst = p.gosc === ja ? 'Odpowiedź: nie teraz.' : on + ': nie teraz.';
+    // co wygasło: partia po „Gram” (baza pamięta chwilę przyjęcia — „przyjeta”) albo zaproszenie bez odpowiedzi; partia z czasu
+    // w toku (odczyt sprzed doby) też jest przyjęta
+    else if (st === 'wygasla') k.tekst = p.przyjeta || p.ruchy || p.stan === 'trwa' ? 'Partia wygasła — doba bez ruchu.' : 'Zaproszenie wygasło — doba bez odpowiedzi.';
+    return k;
+  }
+  /** pole stanu pod planszą. o: { ja, on, teraz, wybrane (pole albo -1), praca (ruch w drodze), blad, dotykowy, wygrane (moje na
+      wizytówce), rewanz (można zaprosić), nowa (w rozmowie czeka już nowa partia) } → { stan, ruch, bilans, tytul, aktywny: 'ja' | 'on' | '',
+      przycisk, podpis, wyroznij, zle } */
+  function piatkaPole(p, o) {
+    o = o || {};
+    var st = piatkaStan(p, o.teraz), ja = o.ja, on = o.on || 'Ktoś', b = piatkaBilans(p, ja);
+    var w = { stan: st, ruch: st === 'trwa' ? p.ruchy + 1 : p.ruchy, bilans: b.napis, tytul: '', aktywny: '', przycisk: null, podpis: '', wyroznij: false, zle: false };
+    var rewanz = piatkaRewanzZaczyna(p) === ja ? 'W rewanżu zaczynasz Ty.' : 'W rewanżu zaczyna ' + on + '.';
+    if (st === 'trwa') {
+      var moj = p.kolej === ja;
+      w.tytul = moj ? 'Twój ruch' : 'Ruch: ' + on; w.aktywny = moj ? 'ja' : 'on';
+      if (moj) {
+        w.przycisk = { a: 'postaw', napis: o.praca ? 'Stawiam…' : 'Postaw', wylaczony: !!o.praca || !(o.wybrane >= 0) };
+        w.podpis = o.dotykowy ? 'Dotknij pola, potem „Postaw”' : 'Kliknij pole, potem Enter';
+      } else w.podpis = 'Możesz wrócić do rozmowy — partia poczeka.';
+    } else if (st === 'wygrana' || st === 'remis') {
+      var wygralem = st === 'wygrana' && p.zwyciezca === ja;
+      w.tytul = st === 'remis' ? 'Remis — plansza pełna' : wygralem ? 'Pięć w rzędzie — wygrana' : 'Pięć w rzędzie — wygrywa ' + on;
+      w.aktywny = st === 'remis' ? '' : wygralem ? 'ja' : 'on';
+      if (o.rewanz) w.przycisk = { a: 'rewanz', napis: o.praca ? 'Zapraszam…' : 'Rewanż', wylaczony: !!o.praca };
+      if (wygralem && o.wygrane > 0) { w.podpis = 'Na wizytówce: ' + piatkaWygrane(o.wygrane); w.wyroznij = true; }
+      else if (o.rewanz) w.podpis = rewanz;
+      else if (o.nowa) w.podpis = 'Nowa partia czeka w rozmowie.';
+    } else if (st === 'wygasla') { w.tytul = 'Partia wygasła'; w.podpis = 'Doba bez ruchu — bez zwycięzcy.'; }
+    else if (st === 'czeka') { w.tytul = 'Zaproszenie czeka'; w.podpis = p.gosc === ja ? 'Odpowiedz na karcie w rozmowie.' : 'Partia ruszy po „Gram”.'; }
+    else if (st === 'odmowa') { w.tytul = 'Nie teraz'; w.podpis = 'Partia nie ruszyła.'; }
+    if (o.blad) { w.podpis = o.blad; w.zle = true; w.wyroznij = false; }
+    return w;
+  }
+  /** wybór pola strzałką na komputerze: od wybranego (albo od środka planszy) o jedno pole; brzeg planszy zatrzymuje */
+  function piatkaKrok(pole, klawisz) {
+    var d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[klawisz];
+    if (!d) return pole;
+    if (!(pole >= 0 && pole < PIATKA.pol)) return 112;
+    var k = Math.min(14, Math.max(0, pole % 15 + d[0])), w = Math.min(14, Math.max(0, Math.floor(pole / 15) + d[1]));
+    return w * 15 + k;
+  }
+  /** kolumna i wiersz pola do odczytu na głos (od 1): „kolumna 8, wiersz 7” */
+  function piatkaPoleNapis(pole) { return 'kolumna ' + (pole % 15 + 1) + ', wiersz ' + (Math.floor(pole / 15) + 1); }
+  /** czy powiadomienie z adresem „g=1” (ruch w Piątce) ma od razu otworzyć planszę */
+  function graZAdresu(szukaj) { return /(?:^|[?&])g=1(?:&|$)/.test(String(szukaj || '')); }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -3278,7 +3476,10 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     uliceKolizja: uliceKolizja, uliceWcisnij: uliceWcisnij, ulicePusc: ulicePusc, uliceKrok: uliceKrok, uliceTlo: uliceTlo,
     graRekordyMapa: graRekordyMapa,
     WAZKA: WAZKA, wazkaPolecenie: wazkaPolecenie, wazkaTempo: wazkaTempo, wazkaLosuj: wazkaLosuj, wazkaNowa: wazkaNowa, wazkaWcisnij: wazkaWcisnij,
-    wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel };
+    wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel,
+    PIATKA: PIATKA, piatkaPolecenie: piatkaPolecenie, piatkaLinie: piatkaLinie, piatkaZnak: piatkaZnak, piatkaDruga: piatkaDruga, piatkaStan: piatkaStan,
+    piatkaNowsza: piatkaNowsza, piatkaWygrane: piatkaWygrane, piatkaRuchow: piatkaRuchow, piatkaBilans: piatkaBilans, piatkaRewanzZaczyna: piatkaRewanzZaczyna, piatkaKarta: piatkaKarta,
+    piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -5857,6 +6058,260 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
+/* zdzislaw.dysza.app — Piątka („Pięć w rzędzie”): plansza partii w rozmowie we dwoje (wersja 0.21, S40, 14.12.2026).
+   Gra nr 5 komunikatora i pierwsza dla dwóch osób (prośba Sławka z 14.12.2026, 17:22; szkic trzech ekranów — 17:33; zasady
+   potwierdzone — 17:42; znak ważki — wersja C „Żeton”, 17:46). Plansza stoi w oknie rozmowy tak jak gry u ZDZISŁAWA: górne pole
+   to plansza 15 × 15, dolne — pole stanu („Ruch 15”, wynik pary, czyj ruch, Ty i druga osoba, przycisk, podpis), w miejscu pola
+   pisania przycisk ROZMOWA (wraca do wiadomości, partia czeka). Wygląd i rozmiary jak w szkicu i jak w innych grach (klasy
+   zd-waz-*: pole planszy, pole pod nią, puste pola planszy).
+   Znaki: pastylka promieniowania (znak z pleców ZDZISŁAWA, bursztyn — jak w grze Obrona) dla osoby, która zaczyna, i żeton
+   ważki (miętowa pastylka tej samej wielkości z ciemną ważką ze szczelin z tyłu głowy ZDZISŁAWA; w motywie jasnym ciemnozielona
+   z białą ważką) dla drugiej. Ostatni ruch — w przerywanym kółku. Wybrane pole świeci, a znak stoi w nim na próbę (62%), dopóki
+   osoba nie dotknie „Postaw” (na komputerze: klik i Enter; strzałki przesuwają wybór, Esc go zdejmuje). Po wygranej linia pięciu
+   świeci, pozostałe znaki gasną do 45%.
+   Strona niczego nie rozstrzyga: stan partii (plansza, kolejka, wygrana) przychodzi z bazy (migracja 022), a napisy liczy
+   rdzen.js (piatkaPole — z testami bez ekranu). Bez dźwięku i bez AI.
+   API: ZdzPiatka.ustaw(miejsce albo null, opcje), ZdzPiatka.stan() — do testów.
+        opcje: { partia, ja, on (imię drugiej osoby), teraz() (ms zegara bazy), praca, blad, wygrane (moje na wizytówce), rewanz,
+                 naPostaw(pole), naRewanz(), naRozmiar(szerokość w px) } */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen;
+  var J = 10, S = 0.37;                           // pole planszy: 10 jednostek rysunku; znak 24 × 0,37 ≈ 8,9 jednostki
+  // pastylka promieniowania — te same kształty i barwy co w grze Obrona (oba motywy)
+  var PASTYLKA = '<circle cx="12" cy="12" r="11.4" fill="#E2A54E"/>' +
+    '<path d="M13.368 14.369L16.56 19.898A9.12 9.12 0 0 1 7.44 19.898L10.632 14.369A2.736 2.736 0 0 0 13.368 14.369z" fill="#262626"/>' +
+    '<path d="M9.264 12L2.88 12A9.12 9.12 0 0 1 7.44 4.101L10.632 9.630A2.736 2.736 0 0 0 9.264 12z" fill="#262626"/>' +
+    '<path d="M13.368 9.630L16.56 4.101A9.12 9.12 0 0 1 21.12 12L14.736 12A2.736 2.736 0 0 0 13.368 9.630z" fill="#262626"/>' +
+    '<circle cx="12" cy="12" r="1.82" fill="#262626"/>';
+  // żeton ważki (wersja C): ważka ze szczelin z tyłu głowy ZDZISŁAWA (geometria wazka_szczeliny z wizerunek/film/ruch.py,
+  // szczeliny pogrubione 1,9 raza) na pastylce w barwie akcentu. Barwy w atrybucie style, nie w klasach: znaki na planszy to
+  // kopie <use>, do których reguły arkusza nie sięgają, a zmienne motywu (--akcent, --naAkcencie) dziedziczą się do kopii
+  var ZETON = '<circle cx="12" cy="12" r="11.4" style="fill:var(--akcent)"/>' +
+    '<g transform="translate(12 12) scale(0.19) translate(-300 -283)" style="fill:var(--naAkcencie);stroke:var(--naAkcencie)" stroke-linecap="round"><g stroke="none">' +
+    '<path d="M 296.357 260.099 L 264.363 252.724 A 7.41 7.41 0 0 0 262.814 267.463 L 295.643 266.901 A 3.42 3.42 0 0 0 296.357 260.099 Z"/>' +
+    '<path d="M 295.406 268.132 L 268.159 268.113 A 8.17 8.17 0 0 0 270.996 284.205 L 296.594 274.868 A 3.42 3.42 0 0 0 295.406 268.132 Z"/>' +
+    '<path d="M 304.357 266.901 L 337.186 267.463 A 7.41 7.41 0 0 0 335.637 252.724 L 303.643 260.099 A 3.42 3.42 0 0 0 304.357 266.901 Z"/>' +
+    '<path d="M 303.406 274.868 L 329.004 284.205 A 8.17 8.17 0 0 0 331.841 268.113 L 304.594 268.132 A 3.42 3.42 0 0 0 303.406 274.868 Z"/>' +
+    '<ellipse cx="300" cy="267.5" rx="6.44" ry="8.5"/><circle cx="295.7" cy="254.5" r="5.59"/><circle cx="304.3" cy="254.5" r="5.59"/></g>' +
+    '<line x1="300" y1="279" x2="300" y2="288" stroke-width="8.1"/><line x1="300" y1="292.2" x2="300" y2="301.2" stroke-width="7.35"/>' +
+    '<line x1="300" y1="305.4" x2="300" y2="313.9" stroke-width="6.6"/></g>';
+
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function f(v) { return String(Math.round(v * 100) / 100); }
+  function srodek(pole) { return [(pole % 15) * J + J / 2, Math.floor(pole / 15) * J + J / 2]; }
+  function znak(rodzaj, pole, krycie, klasa) {
+    var s = srodek(pole);
+    return '<use href="#zd-pi-' + rodzaj + '" transform="translate(' + f(s[0] - 12 * S) + ' ' + f(s[1] - 12 * S) + ') scale(' + S + ')"' +
+      (krycie < 1 ? ' opacity="' + krycie + '"' : '') + (klasa ? ' class="' + klasa + '"' : '') + ' data-pole="' + pole + '"/>';
+  }
+  /** ikona znaku do pola stanu i do karty w rozmowie (24 × 24) */
+  function ikona(rodzaj, px) {
+    return '<svg class="zd-pi-ik" width="' + px + '" height="' + px + '" viewBox="0 0 24 24" aria-hidden="true">' + (rodzaj === 'a' ? PASTYLKA : ZETON) + '</svg>';
+  }
+
+  var el = null, cz = null, op = {}, wybrane = -1, partiaId = 0, wymiar = { bok: 0 }, obserwator = null, ostatniGlos = '';
+
+  /* ───────────── budowa ekranu ───────────── */
+  function zbuduj() {
+    var puste = '', x, y;
+    for (y = 0; y < 15; y++) for (x = 0; x < 15; x++) puste += '<rect x="' + f(x * J + 0.9) + '" y="' + f(y * J + 0.9) + '" width="8.2" height="8.2" rx="1.6"/>';
+    el.innerHTML =
+      '<div class="zd-waz-pole zd-pi-pole" data-test="pi-pole">' +
+        '<svg class="zd-waz-rys zd-pi-rys" viewBox="0 0 150 150" role="img" aria-label="Plansza Piątki">' +
+          '<defs><g id="zd-pi-a">' + PASTYLKA + '</g><g id="zd-pi-w">' + ZETON + '</g></defs>' +
+          '<g class="zd-waz-puste">' + puste + '</g><g class="zd-pi-swiat"></g><g class="zd-pi-znaki"></g><g class="zd-pi-wyb"></g><g class="zd-pi-ost"></g>' +
+        '</svg></div>' +
+      '<div class="zd-waz-ster zd-pi-ster" data-test="pi-ster">' +
+        '<span class="zd-waz-pkt" data-test="pi-ruch"></span><span class="zd-waz-czas" data-test="pi-bilans"></span>' +
+        '<div class="zd-waz-panel zd-pi-panel" data-test="pi-panel"></div></div>' +
+      '<div class="zd-ukryte" aria-live="polite" data-test="pi-glos"></div>';
+    var q = function (s) { return el.querySelector(s); };
+    cz = { pole: q('.zd-pi-pole'), rys: q('.zd-pi-rys'), swiat: q('.zd-pi-swiat'), znaki: q('.zd-pi-znaki'), wyb: q('.zd-pi-wyb'), ost: q('.zd-pi-ost'),
+      ruch: q('[data-test="pi-ruch"]'), bilans: q('[data-test="pi-bilans"]'), panel: q('.zd-pi-panel'), glos: q('[data-test="pi-glos"]') };
+    cz.rys.addEventListener('click', naPlansze);
+    cz.panel.addEventListener('click', naPrzycisk);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+  function zaloz() {
+    document.addEventListener('keydown', naKlawisz);
+    window.addEventListener('resize', dopasuj);
+    if (window.ResizeObserver) { obserwator = new ResizeObserver(dopasuj); obserwator.observe(el); }
+  }
+  function zdejmij() {
+    document.removeEventListener('keydown', naKlawisz);
+    window.removeEventListener('resize', dopasuj);
+    if (obserwator) { obserwator.disconnect(); obserwator = null; }
+    el = null; cz = null; wymiar = { bok: 0 };
+  }
+
+  /* ───────────── rozmiar: jak w innych grach (plansza nad polem stanu; w oknie szerokim i niskim obok) ───────────── */
+  function miara(miejsce) {
+    var RAMA = 3, bok, pad;
+    for (bok = 32; bok > 8; bok--) {
+      pad = Math.max(6, Math.round(bok * 0.3));
+      if (15 * bok + 2 * (RAMA + pad) <= miejsce) break;
+    }
+    pad = Math.max(6, Math.round(bok * 0.3));
+    return { bok: bok, pad: pad, szer: 15 * bok + 2 * (RAMA + pad) };
+  }
+  function dopasuj() {
+    if (!el || !cz) return;
+    var W = el.clientWidth, H = el.clientHeight, ODSTEP = 10, POLE_MIN = 186, POLE_MAX = 196, OBOK_MIN = 260, OBOK_MAX = 320;
+    if (!W || !H) return;
+    var pion = miara(Math.min(W, H - ODSTEP - POLE_MIN)), poziom = miara(Math.min(H, W - ODSTEP - OBOK_MIN));
+    var obok = pion.bok < 20 && poziom.bok >= pion.bok + 2, m = obok ? poziom : pion;
+    var polSzer = obok ? Math.max(OBOK_MIN, Math.min(OBOK_MAX, W - ODSTEP - m.szer)) : m.szer;
+    var polWys = obok ? m.szer : Math.max(POLE_MIN, Math.min(POLE_MAX, H - ODSTEP - m.szer));
+    var razem = obok ? m.szer + ODSTEP + polSzer : m.szer;
+    if (wymiar.bok === m.bok && wymiar.szer === m.szer && wymiar.ster === polWys && wymiar.sterSzer === polSzer && wymiar.obok === obok) return;
+    wymiar = { bok: m.bok, szer: m.szer, ster: polWys, sterSzer: polSzer, obok: obok, razem: razem };
+    el.setAttribute('data-uklad', obok ? 'obok' : 'pod');
+    el.style.setProperty('--waz-szer', m.szer + 'px');
+    el.style.setProperty('--waz-pad', m.pad + 'px');
+    el.style.setProperty('--waz-ster', polWys + 'px');
+    el.style.setProperty('--waz-ster-szer', polSzer + 'px');
+    if (typeof op.naRozmiar === 'function') { try { op.naRozmiar(razem); } catch (e) { /* */ } }      // przycisk ROZMOWA dostaje szerokość planszy
+  }
+
+  /* ───────────── rysowanie ───────────── */
+  function teraz() { return typeof op.teraz === 'function' ? op.teraz() : Date.now(); }
+  function dotykowy() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+  function stanPola() {
+    var p = op.partia;
+    return R.piatkaPole(p, { ja: op.ja, on: op.on, teraz: teraz(), wybrane: wybrane, praca: op.praca, blad: op.blad, dotykowy: dotykowy(), wygrane: op.wygrane, rewanz: op.rewanz });
+  }
+  function mojRuch(w) { return w.stan === 'trwa' && op.partia.kolej === op.ja; }
+  function rysuj() {
+    if (!el || !cz) return;
+    var p = op.partia, w = stanPola(), pl = String(p.plansza || ''), koniec = w.stan === 'wygrana';
+    if (wybrane >= 0 && (!mojRuch(w) || pl.charAt(wybrane) !== '.')) wybrane = -1;      // wybór traci sens: ruch drugiej osoby albo pole zajęte
+    // znaki na planszy; po wygranej świeci linia pięciu, reszta gaśnie
+    var linie = koniec && p.ostatni != null ? R.piatkaLinie(pl, p.ostatni) : [], wLinii = {}, h = '', sw = '', i, c;
+    linie.forEach(function (l) { l.forEach(function (x) { wLinii[x] = true; }); });
+    for (i = 0; i < 225; i++) {
+      c = pl.charAt(i);
+      if (c === 'a' || c === 'w') h += znak(c, i, koniec && !wLinii[i] ? 0.45 : 1, wLinii[i] ? 'zd-pi-l' : '');
+    }
+    linie.forEach(function (l) {
+      var a = srodek(l[0]), b = srodek(l[l.length - 1]);
+      sw += '<line class="zd-pi-smuga" x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"/>';
+    });
+    Object.keys(wLinii).forEach(function (x) { var s = srodek(Number(x)); sw += '<circle class="zd-pi-aureola" cx="' + s[0] + '" cy="' + s[1] + '" r="4.9"/>'; });
+    var klucz = pl + '|' + (koniec ? 'k' : '');
+    if (cz.znaki.__h !== klucz) { cz.znaki.__h = klucz; cz.znaki.innerHTML = h; cz.swiat.innerHTML = sw; }
+    // ostatni ruch w przerywanym kółku (w partii w toku)
+    var ost = w.stan === 'trwa' && p.ostatni != null ? srodek(p.ostatni) : null;
+    var ho = ost ? '<circle class="zd-pi-kolko" cx="' + ost[0] + '" cy="' + ost[1] + '" r="5.1" data-test="pi-ostatni" data-pole="' + p.ostatni + '"/>' : '';
+    if (cz.ost.__h !== ho) { cz.ost.__h = ho; cz.ost.innerHTML = ho; }
+    // wybrane pole: obrys w barwie akcentu i znak na próbę
+    var hw = '';
+    if (wybrane >= 0) {
+      var k = wybrane % 15, r = Math.floor(wybrane / 15);
+      hw = '<rect class="zd-pi-wybor" x="' + f(k * J + 0.6) + '" y="' + f(r * J + 0.6) + '" width="8.8" height="8.8" rx="2" data-test="pi-wybor" data-pole="' + wybrane + '"/>' +
+        znak(R.piatkaZnak(p, op.ja), wybrane, op.praca ? 1 : 0.62, 'zd-pi-proba');
+    }
+    if (cz.wyb.__h !== hw) { cz.wyb.__h = hw; cz.wyb.innerHTML = hw; }
+    el.setAttribute('data-stan', w.stan);
+    el.setAttribute('data-moj', mojRuch(w) ? '1' : '0');
+    cz.rys.setAttribute('aria-label', opisPlanszy(p, w));
+    // pole stanu
+    var hr = 'Ruch <b>' + w.ruch + '</b>';
+    if (cz.ruch.__h !== hr) { cz.ruch.__h = hr; cz.ruch.innerHTML = hr; }
+    if (cz.bilans.textContent !== w.bilans) { cz.bilans.textContent = w.bilans; cz.bilans.setAttribute('title', 'Wynik pary: Ty — ' + (op.on || '')); cz.bilans.setAttribute('aria-label', 'Wynik pary: Ty ' + w.bilans.replace(/\s/g, ' ') + ' ' + (op.on || '')); }
+    var moj = R.piatkaZnak(p, op.ja), jego = moj === 'a' ? 'w' : 'a';
+    var zet = function (kto, rodzaj, imie) {
+      return '<span class="zd-pi-z' + (w.aktywny === kto ? ' zd-pi-za' : '') + '" data-test="pi-' + kto + '">' + (kto === 'ja' ? ikona(rodzaj, 18) : '') + '<span>' + esc(imie) + '</span>' + (kto === 'on' ? ikona(rodzaj, 18) : '') + '</span>';
+    };
+    var hp = '<p class="zd-pi-t" data-test="pi-tytul">' + esc(w.tytul) + '</p>' +
+      '<div class="zd-pi-zs">' + zet('ja', moj, 'Ty') + '<span class="zd-pi-vs">vs</span>' + zet('on', jego, op.on || '') + '</div>' +
+      '<div class="zd-pi-b">' + (w.przycisk ? '<button type="button" class="zd-btn zd-btn-m zd-glowny zd-pi-przycisk" data-pi="' + w.przycisk.a + '" data-test="pi-' + w.przycisk.a + '"' + (w.przycisk.wylaczony ? ' disabled' : '') + '>' + esc(w.przycisk.napis) + '</button>' : '') + '</div>' +
+      '<p class="zd-pi-p' + (w.wyroznij ? ' zd-pi-pw' : '') + (w.zle ? ' zd-pi-pz' : '') + '" data-test="pi-podpis"' + (w.zle ? ' role="alert"' : '') + '>' + esc(w.podpis) + '</p>';
+    if (cz.panel.__h !== hp) {
+      var fok = document.activeElement && cz.panel.contains(document.activeElement) ? document.activeElement.getAttribute('data-pi') : null;
+      cz.panel.__h = hp; cz.panel.innerHTML = hp;
+      if (fok) { var b2 = cz.panel.querySelector('[data-pi="' + fok + '"]'); if (b2 && !b2.disabled) b2.focus(); }
+    }
+    glos(p, w);
+  }
+  function opisPlanszy(p, w) {
+    var pl = String(p.plansza || ''), ile = pl.replace(/\./g, '').length;
+    return 'Plansza Piątki 15 na 15: ' + ile + ' znaków' + (p.ostatni != null ? '; ostatni ruch: ' + R.piatkaPoleNapis(p.ostatni) : '') +
+      (wybrane >= 0 ? '; wybrane pole: ' + R.piatkaPoleNapis(wybrane) : '') + '. ' + w.tytul + '.';
+  }
+  function glos(p, w) {                           // czytnik ekranu: ruch drugiej osoby i koniec partii
+    var t = w.stan === 'trwa' && p.ostatni != null && p.kolej === op.ja ? 'Ruch ' + p.ruchy + ': ' + (op.on || '') + ' — ' + R.piatkaPoleNapis(p.ostatni) + '. Twój ruch.'
+      : w.stan !== 'trwa' ? w.tytul + '.' : '';
+    if (t && t !== ostatniGlos) { ostatniGlos = t; cz.glos.textContent = t; }
+  }
+
+  /* ───────────── wybór pola i „Postaw” ───────────── */
+  function wybierz(pole) {
+    var w = stanPola();
+    if (!mojRuch(w) || op.praca || !(pole >= 0 && pole < 225) || String(op.partia.plansza).charAt(pole) !== '.') return false;
+    wybrane = pole;
+    rysuj();
+    return true;
+  }
+  function naPlansze(e) {
+    if (!cz) return;
+    var r = cz.rys.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var k = Math.floor((e.clientX - r.left) / r.width * 15), w = Math.floor((e.clientY - r.top) / r.height * 15);
+    if (k < 0 || k > 14 || w < 0 || w > 14) return;
+    wybierz(w * 15 + k);
+  }
+  function postaw() {
+    var w = stanPola();
+    if (!mojRuch(w) || op.praca || wybrane < 0 || typeof op.naPostaw !== 'function') return;
+    op.naPostaw(wybrane);
+  }
+  function naPrzycisk(e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-pi]') : null;
+    if (!b || b.disabled) return;
+    var a = b.getAttribute('data-pi');
+    if (a === 'postaw') postaw();
+    else if (a === 'rewanz' && typeof op.naRewanz === 'function' && !op.praca) op.naRewanz();
+  }
+  function naKlawisz(e) {
+    if (!el || !cz || op.czynny === false || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || el.offsetParent === null) return;
+    var a = document.activeElement, tag = a && a.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
+    var w = stanPola();
+    if (/^Arrow/.test(e.key) && mojRuch(w) && !op.praca) {
+      e.preventDefault();
+      var p = R.piatkaKrok(wybrane >= 0 ? wybrane : -1, e.key), pl = String(op.partia.plansza), krok = 0;
+      while (pl.charAt(p) !== '.' && krok++ < 15) { var n = R.piatkaKrok(p, e.key); if (n === p) break; p = n; }      // przez zajęte pola do najbliższego wolnego
+      if (pl.charAt(p) === '.') wybierz(p);
+    } else if (e.key === 'Enter' && !(a && a.tagName === 'BUTTON') && wybrane >= 0) { e.preventDefault(); postaw(); }
+    else if (e.key === 'Escape' && wybrane >= 0) { e.preventDefault(); wybrane = -1; rysuj(); }
+  }
+
+  /* ───────────── API ───────────── */
+  function ustaw(miejsce, opcje) {
+    if (!miejsce) { if (el) zdejmij(); op = {}; wybrane = -1; partiaId = 0; ostatniGlos = ''; return; }
+    op = opcje || {};
+    if (!op.partia) return;
+    if (op.partia.id !== partiaId) { partiaId = op.partia.id; wybrane = -1; ostatniGlos = ''; }
+    if (miejsce !== el || !miejsce.firstChild) {
+      if (el) zdejmij();
+      el = miejsce;
+      zbuduj();
+      zaloz();
+    }
+    rysuj();
+    dopasuj();
+  }
+  function stan() {
+    var p = op.partia || {}, w = el && op.partia ? stanPola() : {};
+    return { jest: !!el, partia: p.id || 0, wybrane: wybrane, stan: w.stan || '', tytul: w.tytul || '', ruch: w.ruch, bilans: w.bilans || '', aktywny: w.aktywny || '',
+      przycisk: w.przycisk ? w.przycisk.a : '', podpis: w.podpis || '', bok: wymiar.bok || 0, szer: wymiar.szer || 0, ster: wymiar.ster || 0, obok: !!wymiar.obok, razem: wymiar.razem || 0 };
+  }
+  window.ZdzPiatka = { ustaw: ustaw, stan: stan, ikona: ikona };
+})();
+
+</script>
+<script>
 /* zdzislaw.dysza.app — aplikacja ZDZISŁAW, wersja 0.16 (sprawa S40, 11.12.2026): rozmowy jeden na jeden i w grupach,
    zdjęcia, GIF-y (dodatek z wyłącznikiem; dostawca GIPHY — gify.js), reakcje na wiadomości, oznaczanie osób, przydomki,
    powiadomienie o każdej nowej wiadomości (kropka z liczbą na ikonie karty, stuknięcie otwiera rozmowę),
@@ -5918,8 +6373,15 @@ window.ZdzWiesci = W;
     ust: false,                                          // okno ustawień otwarte (znak promieniowania w nagłówku, wersja 0.13)
     wn: pustyWn(),                                       // zmiana płatności przez wniosek (wersja 0.10)
     og: pustyOg(), baza015: false,                       // ogłoszenia w grupach (wersja 0.14); baza015 — czy baza je zna
-    odczyt: null                                         // otwarty kafel „Kto przeczytał” (wersja 0.15): { id, rozmowa, stan, osoby, przeczytalo, osob, blad }
+    odczyt: null,                                        // otwarty kafel „Kto przeczytał” (wersja 0.15): { id, rozmowa, stan, osoby, przeczytalo, osob, blad }
+    pi: pustyPi()                                        // Piątka — gra dla dwóch osób w rozmowie we dwoje (wersja 0.21)
   };
+  // Piątka: baza — czy zna gry (null: jeszcze nie wiem, false: baza bez migracji 022); partie — znane partie po numerze (najnowszy
+  // stan); wygrane — liczba wygranych osób (wizytówka); kiedy — ostatni odczyt; widok — otwarta plansza { rozmowa, partia };
+  // praca i blad — działanie w drodze i odmowa bazy, po numerze partii; uwaga — podpowiedź nad polem pisania { rozmowa, tekst };
+  // doPlanszy — rozmowa z powiadomienia o ruchu: po otwarciu od razu plansza; czytane — partie, których wynik plansza już
+  // oznaczyła jako przeczytany
+  function pustyPi() { return { baza: null, partie: {}, wygrane: {}, kiedy: 0, widok: null, praca: {}, blad: {}, uwaga: null, doPlanszy: 0, czytane: {} }; }
   // ogłoszenia: praca i blad — „OK” w drodze i odmowa bazy, po numerze ogłoszenia; potw — otwarty kafel „Potwierdzenia”
   // { id, rozmowa, stan, osoby, potwierdzen, osob, pewny, praca, blad }; zegar — o ile zegar bazy różni się od zegara urządzenia (ms)
   function pustyOg() { return { praca: {}, blad: {}, potw: null, zegar: 0 }; }
@@ -6034,6 +6496,7 @@ window.ZdzWiesci = W;
       return function () { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); };
     }
     if (S.gra && S.wybrana === 'z' && (S.widok === 'rozmowa' || !wasko())) return graKoniec;
+    if (piPlansza() && (S.widok === 'rozmowa' || !wasko())) return piZamknijPlansze;
     if (S.widok === 'rozmowa' && wasko()) return function () { S.widok = 'lista'; render(); };
     return null;
   }
@@ -6137,6 +6600,7 @@ window.ZdzWiesci = W;
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; S.ust = false; Gify.wyczysc();
     uciszZdzislawa();
     S.wn = pustyWn(); zalegaRozmowa = '';
+    S.pi = pustyPi(); if (window.ZdzPiatka) window.ZdzPiatka.ustaw(null);      // Piątka: partie i plansza znikają razem z ekranem aplikacji
     S.odczyt = null; odczOst = {};
     S.og = pustyOg(); S.baza015 = false; PLIKI = {}; clearTimeout(plikiCzas); ogRuch = {};
     szkielet = false;
@@ -6185,14 +6649,16 @@ window.ZdzWiesci = W;
     if (S.d && S.d.ja && S.d.ja.id !== j.id) wyczysc();
     S.etap = 'app';
     okno.ukryj();
-    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), wczytajPlatnosci()]);
+    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), wczytajPlatnosci(), piWczytaj(true)]);
     if (S.etap !== 'app') return;
     render();
     var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia, doZdz = R.zdzislawZAdresu(location.search) || doZdzislawa;
+    if (zPowiadomienia && (R.graZAdresu(location.search) || doPlanszy === zPowiadomienia)) S.pi.doPlanszy = zPowiadomienia;      // powiadomienie o ruchu w Piątce: od razu plansza
+    doPlanszy = 0;
     if (zPowiadomienia || doZdz) {                      // aplikację otworzyło stuknięte powiadomienie (albo pasek „Jest nowa wersja”): od razu ta rozmowa
       doOtwarcia = 0; doZdzislawa = false;
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* adres zostaje — bez szkody */ }
-      if (zPowiadomienia && rozmowa(zPowiadomienia)) wybierz(zPowiadomienia);
+      if (zPowiadomienia && rozmowa(zPowiadomienia)) { wybierz(zPowiadomienia); piPoOtwarciu(zPowiadomienia); }
       else if (doZdz) wybierz('z');                     // powiadomienie o decyzji w sprawie wniosku: rozmowa ze ZDZISŁAWEM
     } else if (R.odswiezenieZAdresu(location.search)) { // strona wczytana od nowa z paska, bez rozmowy do otwarcia: sam dopisek „w=” znika z adresu
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* adres zostaje — bez szkody */ }
@@ -6408,7 +6874,7 @@ window.ZdzWiesci = W;
       var mam = {};
       w.lista.forEach(function (m) { mam[m.id] = true; });
       var nowe = (odp.wiadomosci || []).filter(function (m) { return !mam[m.id]; });
-      (odp.wiadomosci || []).forEach(function (m) { if (m.wniosek) wnZapamietaj(m.wniosek); });
+      (odp.wiadomosci || []).forEach(function (m) { if (m.wniosek) wnZapamietaj(m.wniosek); if (m.piatka) piZapamietaj(m.piatka); });
       w.lista = starsze ? nowe.concat(w.lista) : scal(w.lista, nowe);
       if (starsze || !w.wczytane) w.wiecej = !!odp.wiecej;
       w.wczytane = true; w.stan = 'ok';
@@ -6441,7 +6907,7 @@ window.ZdzWiesci = W;
   var czytam = {};
   async function oznaczPrzeczytane(id) {
     var r = rozmowa(id), w = S.wiad[id];
-    if (!r || !w || document.hidden || S.wybrana !== id || !widacRozmowe()) return;
+    if (!r || !w || document.hidden || S.wybrana !== id || !widacRozmowe() || piPlansza()) return;      // plansza Piątki zasłania wiadomości
     var ost = 0;
     w.lista.forEach(function (m) { if (typeof m.id === 'number' && m.id > ost) ost = m.id; });
     if (!ost || ost <= (r.moje || 0) || czytam[id] === ost) { if (r.nowe || r.wzmianki) { r.nowe = 0; r.wzmianki = 0; render(); } return; }
@@ -6470,12 +6936,13 @@ window.ZdzWiesci = W;
       if (!r) { odNowa = true; return; }
       zmiana = true;
       if (m.wniosek) wnZapamietaj(m.wniosek);
+      if (m.piatka) piZapamietaj(m.piatka);
       if (m.rozmowa === S.wybrana && m.autor !== mojeId) wOtwartej = true;
       if (!r.ostatnia || r.ostatnia.id < m.id) r.ostatnia = { id: m.id, autor: m.autor, tresc: String(m.tresc).slice(0, 160), utworzono: m.utworzono, zdjecie: !!m.zdjecie, ogloszenie: !!m.ogloszenie };
       var w = S.wiad[m.rozmowa];
       if (w && w.wczytane) w.lista = scal(w.lista, [m]);
       // licznik: cudza wiadomość nowsza niż policzone na liście i niż moje „przeczytane”; otwarta rozmowa nie miga licznikiem
-      if (m.autor !== mojeId && m.id > S.startZn && m.id > (r.moje || 0) && !(patrze && S.wybrana === m.rozmowa)) {
+      if (m.autor !== mojeId && m.id > S.startZn && m.id > (r.moje || 0) && !(patrze && S.wybrana === m.rozmowa && !piPlansza())) {
         r.nowe = (r.nowe || 0) + 1;
         if (R.wzmDlaMnie(m, mojeId)) r.wzmianki = (r.wzmianki || 0) + 1;      // nieprzeczytane oznaczenie: znak @ na liście
       }
@@ -6518,6 +6985,8 @@ window.ZdzWiesci = W;
       if (S.wn.moje.indexOf(w.id) < 0) S.wn.moje.push(w.id);
       if (w.stan !== 'czeka' && w.zdecydowal !== mojeId && znany && znany.stan === 'czeka' && !(patrze && S.wybrana === 'z')) S.wn.nowe++;
     });
+    // partie Piątki zmienione od poprzedniego pytania (zaproszenie przyjęte, ruch, koniec) — moje (wersja 0.21)
+    (odp.piatki || []).forEach(function (p) { if (piZapamietaj(p)) zmiana = true; });
     // ── ogłoszenia (wersja 0.14) ──
     var zegar = Date.parse(odp.teraz), doczytaj = [], stoj = false;
     if (!isNaN(zegar)) S.og.zegar = zegar - Date.now();
@@ -6574,7 +7043,7 @@ window.ZdzWiesci = W;
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
       if (S.wybrana === 'z') { graZamknij(); S.zdz = S.zdz.filter(function (x) { return x.typ === 'og-formularz'; }); }      // zaczęte ogłoszenie czeka na powrót; gra się kończy
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
-      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null;
+      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null; S.pi.widok = null; S.pi.uwaga = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
       if (S.zal.length) S.zalInne[S.wybrana] = S.zal;
       S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = ''; S.gify = null; S.odp = null;
@@ -6600,6 +7069,8 @@ window.ZdzWiesci = W;
     if (!tekst && !zal.length) return;
     pole.value = ''; dopasujPole();                                   // pole od razu puste: drugi Enter nie wyśle tego samego
     if (S.wybrana === 'z') { pytanieDoZdzislawa(tekst); return; }
+    S.pi.uwaga = null;
+    if (!zal.length && R.piatkaPolecenie(tekst) && S.pi.baza !== false && await piZwrot(tekst)) return;      // „play five”: zaproszenie do Piątki
     var id = S.wybrana;
     S.zal = []; S.zalUwaga = '';
     delete S.szkice[id];
@@ -7642,10 +8113,19 @@ window.ZdzWiesci = W;
   }
   // układ okna rozmowy na czas gry — przed rysowaniem rozmowy, żeby po KONIEC rozmowa od razu stanęła na swoim końcu
   function graUklad() {
-    var gra = !!S.gra && S.wybrana === 'z', zw = $('#zd-wiad'), dol = document.querySelector('.zd-pas-pisz'), k = $('#zd-waz-koniec');
+    var pi = !!piPlansza(), gra = (!!S.gra && S.wybrana === 'z') || pi, zw = $('#zd-wiad'), dol = document.querySelector('.zd-pas-pisz'), k = $('#zd-waz-koniec');
     if (zw.classList.contains('zd-gra') !== gra) { zw.classList.toggle('zd-gra', gra); dol.classList.toggle('zd-gra', gra); zw.parentNode.classList.toggle('zd-w-grze', gra); k.hidden = !gra; }
+    // przycisk pod grą: KONIEC (gry u ZDZISŁAWA) albo ROZMOWA (plansza Piątki — wraca do wiadomości, partia czeka; liczba nowych wiadomości)
+    var r = pi ? rozmowa(S.wybrana) : null, napis = pi ? 'ROZMOWA' + (r && r.nowe ? ' · ' + R.licznik(r.nowe) : '') : 'KONIEC';
+    if (k.textContent !== napis) k.textContent = napis;
+    if (k.getAttribute('data-a') !== (pi ? 'pi-rozmowa' : 'waz-koniec')) {
+      k.setAttribute('data-a', pi ? 'pi-rozmowa' : 'waz-koniec'); k.setAttribute('data-test', pi ? 'pi-rozmowa' : 'waz-koniec');
+      if (!pi) k.style.width = '';
+    }
+    if (pi) k.setAttribute('aria-label', 'Wróć do rozmowy' + (r && r.nowe ? ' — nowe wiadomości: ' + r.nowe : '') + '. Partia czeka.'); else k.removeAttribute('aria-label');
   }
   function rysujGre() {
+    piRysujPlansze();
     var g = S.gra && S.wybrana === 'z' ? S.gra.id : null, k = $('#zd-waz-koniec'), x, m;
     for (x in GRY) if (x !== g && GRY[x].modul()) GRY[x].modul().ustaw(null);
     if (!g || !GRY[g].modul()) return;
@@ -7662,11 +8142,261 @@ window.ZdzWiesci = W;
     wazCel = String(w);
     if (S.wazBaza !== false) wazWczytaj(nowa ? Date.now() - S.wazKiedy > 3000 : false);
     if (S.gryBaza !== false) gryWczytaj(nowa ? Date.now() - S.gryKiedy > 3000 : false);
+    if (S.pi.baza !== false) piWczytaj(nowa ? Date.now() - S.pi.kiedy > 3000 : false);      // wygrane Piątki na wizytówce
+  }
+  /* ───────────── Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026) ─────────────
+     Zwrot „play five” w rozmowie we dwoje wysyła zaproszenie (wiadomość z kartą partii); „Gram” rusza partię, a plansza staje
+     w oknie rozmowy (zrodlo/piatka.js); ROZMOWA wraca do wiadomości — partia czeka, a nad polem pisania stoi pasek „Twój ruch”.
+     Stan partii (plansza, kolejka, wygrana) trzyma baza (migracja 022): strona dostaje go przy wiadomościach (zaproszenie, wynik),
+     w „co nowego” (pole „piatki”, co 2,5 s), przy starcie (zdzislaw_piatki: partie w toku i wygrane na wizytówce) i w odpowiedziach
+     na własne działania. Powiadomienie o ruchu otwiera od razu planszę. Baza bez migracji 022: „play five” jest zwykłym tekstem. */
+  var piCzyta = false;
+  function piTeraz() { return Date.now() + (S.og.zegar || 0); }         // zegar bazy (różnicę liczy „co nowego”)
+  function piImie(id) { var o = osoba(id); return o ? o.imie : 'Ktoś'; }
+  function piZapamietaj(p) {                      // najnowszy znany stan partii; true — zmiana
+    if (!p || !p.id) return false;
+    var stara = S.pi.partie[p.id];
+    if (!R.piatkaNowsza(p, stara)) return false;
+    S.pi.partie[p.id] = p;
+    if (stara && stara.stan !== p.stan && S.pi.uwaga && S.pi.uwaga.rozmowa === p.rozmowa) S.pi.uwaga = null;      // podpowiedź („zaproszenie już czeka”) nieaktualna
+    if (stara && p.stan === 'wygrana' && stara.stan !== 'wygrana') setTimeout(function () { piWczytaj(true); }, 0);      // wygrane na wizytówce od nowa
+    return true;
+  }
+  function piAktualna(p) { return (p && S.pi.partie[p.id]) || p; }
+  function piOstatnia(rozm) {                     // ostatnia znana partia rozmowy
+    var x = null, k, p;
+    for (k in S.pi.partie) { p = S.pi.partie[k]; if (p.rozmowa === rozm && (!x || p.id > x.id)) x = p; }
+    return x;
+  }
+  function piNowsza(p) { var o = piOstatnia(p.rozmowa); return !!p.nowsza || (!!o && o.id > p.id); }
+  function piWToku(rozm) {                        // zaproszenie albo partia w toku w rozmowie (z wygaśnięciem po dobie)
+    var p = piOstatnia(rozm), st = p ? R.piatkaStan(p, piTeraz()) : '';
+    return st === 'czeka' || st === 'trwa' ? p : null;
+  }
+  function piRewanzMozna(p) {                     // rewanż: partia skończona wygraną albo remisem, najnowsza w rozmowie, bez partii w toku
+    return !!p && (p.stan === 'wygrana' || p.stan === 'remis') && !piNowsza(p) && !piWToku(p.rozmowa);
+  }
+  function piPlansza() {                          // otwarta plansza wybranej rozmowy: { rozmowa, partia } albo null
+    var v = S.pi.widok;
+    return v && typeof S.wybrana === 'number' && v.rozmowa === S.wybrana && S.pi.partie[v.partia] ? v : null;
+  }
+  async function piWczytaj(wymus) {               // partie w toku i wygrane z bazy: przy starcie, po partii i przy wizytówce (co pół minuty)
+    if (piCzyta || S.etap !== 'app' || S.pi.baza === false || (!wymus && Date.now() - S.pi.kiedy < 30000)) return;
+    piCzyta = true;
+    try {
+      var odp = await baza.rpc('zdzislaw_piatki', {}), zmiana = false, w = {};
+      if (S.etap !== 'app') return;
+      S.pi.baza = true; S.pi.kiedy = Date.now();
+      (odp.partie || []).forEach(function (p) { if (piZapamietaj(p)) zmiana = true; });
+      (odp.wygrane || []).forEach(function (x) { w[x.osoba] = x.ile; });
+      if (JSON.stringify(w) !== JSON.stringify(S.pi.wygrane)) { S.pi.wygrane = w; zmiana = true; }
+      if (zmiana && S.start) render();
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      if (brakFunkcji(e)) S.pi.baza = false;                         // baza bez migracji 022: „play five” jest zwykłym tekstem
+      else S.pi.kiedy = Date.now() - 20000;                          // brak połączenia: następna próba za 10 s
+    } finally { piCzyta = false; }
+  }
+  function piOtworzPlansze(rozm, partia) {
+    var p = partia ? S.pi.partie[partia] : piOstatnia(rozm), pole = $('#zd-pole');
+    if (!p || typeof S.wybrana !== 'number' || S.wybrana !== rozm) return;
+    S.pi.widok = { rozmowa: rozm, partia: p.id }; S.pi.uwaga = null; S.odp = null;
+    if (pole) pole.blur();                        // klawiatura telefonu chowa się, strzałki i Enter komputera idą do planszy
+    render('dol');
+  }
+  function piZamknijPlansze() {                   // ROZMOWA i „Wstecz”: wiadomości; partia czeka
+    if (!S.pi.widok) return;
+    S.pi.widok = null;
+    render('dol');
+    if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);
+    var pole = $('#zd-pole');
+    if (pole && !dotyk()) pole.focus();
+  }
+  function piPoOtwarciu(rozm) {                   // rozmowa otwarta z powiadomienia o ruchu: plansza, gdy partia trwa
+    if (S.pi.doPlanszy !== rozm) return;
+    S.pi.doPlanszy = 0;
+    var otworz = function () { var p = piWToku(rozm); if (p && p.stan === 'trwa' && S.wybrana === rozm && !S.pi.widok) piOtworzPlansze(rozm, p.id); };
+    otworz();
+    if (!S.pi.widok) Promise.resolve(piWczytaj(true)).then(otworz);
+  }
+  function piRysujPlansze() {
+    var P = window.ZdzPiatka;
+    if (!P) return;
+    var v = piPlansza(), m = v ? $('#zd-pi') : null, k = $('#zd-waz-koniec'), j = ja(), jid = j && j.id;
+    if (!m) { P.ustaw(null); return; }
+    var p = S.pi.partie[v.partia], nowa = piNowsza(p);
+    if (p.stan === 'wygrana' || p.stan === 'remis') piPrzeczytajWynik(p);
+    P.ustaw(m, { partia: p, ja: jid, on: piImie(R.piatkaDruga(p, jid)), teraz: piTeraz, praca: !!S.pi.praca[p.id], blad: S.pi.blad[p.id] || '',
+      wygrane: S.pi.wygrane[jid] || 0, rewanz: piRewanzMozna(p), nowa: nowa && !!piWToku(p.rozmowa), czynny: !S.ust && !S.foto && !S.reak && !S.gify,
+      naPostaw: function (pole) { piRuch(p.id, pole); }, naRewanz: function () { piRewanz(p.id); },
+      naRozmiar: function (szer) { if (piPlansza()) k.style.width = szer + 'px'; } });
+  }
+  // plansza pokazuje koniec partii, a jedyną nieprzeczytaną wiadomością rozmowy jest wynik tej partii: wynik jest przeczytany
+  // (bez zbędnego powiadomienia „… wygrywa w Piątce.” i licznika przy ROZMOWA). Inne nieprzeczytane wiadomości czekają na rozmowę.
+  function piPrzeczytajWynik(p) {
+    var r = rozmowa(p.rozmowa), w = S.wiad[p.rozmowa], j = ja();
+    if (!p.wynik || !r || !w || !j || document.hidden || !widacRozmowe() || S.pi.czytane[p.id] || (r.moje || 0) >= p.wynik) return;
+    var nowe = w.lista.filter(function (m) { return typeof m.id === 'number' && m.autor !== j.id && m.id > (r.moje || 0); });
+    if (nowe.length !== 1 || nowe[0].id !== p.wynik) return;
+    S.pi.czytane[p.id] = true;
+    baza.rpc('zdzislaw_przeczytane', { p_rozmowa: p.rozmowa, p_do: p.wynik }).then(function () {
+      r.moje = Math.max(r.moje || 0, p.wynik); r.nowe = 0; r.wzmianki = 0;
+      zamknijPowiadomienia(p.rozmowa);
+      if (S.etap === 'app') render();
+    }, function (e) { delete S.pi.czytane[p.id]; koniecSesji(e); });
+  }
+  // zaproszenie zapisane w bazie: wiadomość w rozmowie, partia, podgląd na liście; powiadomienie wychodzi od razu
+  function piPoZaproszeniu(z) {
+    var w = S.wiad[z.rozmowa] || (S.wiad[z.rozmowa] = { lista: [], wiecej: false, stan: 'ok', wczytane: true }), r = rozmowa(z.rozmowa);
+    w.lista = scal(w.lista, [z]);
+    if (z.piatka) piZapamietaj(z.piatka);
+    if (r && (!r.ostatnia || r.ostatnia.id < z.id)) r.ostatnia = { id: z.id, autor: z.autor, tresc: String(z.tresc).slice(0, 160), utworzono: z.utworzono, zdjecie: false, gif: false };
+    szturchnijPoWiadomosci(z.rozmowa);
+  }
+  // „play five” w wybranej rozmowie: true — załatwione (zaproszenie, plansza albo podpowiedź); false — tekst idzie jak zwykła wiadomość
+  async function piZwrot(tekst) {
+    var id = S.wybrana, r = typeof id === 'number' ? rozmowa(id) : null, pole = $('#zd-pole'), j = ja();
+    if (r && r.rodzaj === 'grupa') { S.pi.uwaga = { rozmowa: id, tekst: 'Piątkę gra się we dwoje — napisz „play five” w rozmowie z jedną osobą.' }; render(); return true; }
+    var w = r ? piWToku(id) : null;
+    if (w && w.stan === 'trwa') { piOtworzPlansze(id, w.id); return true; }                  // partia już trwa: plansza
+    if (w) { S.pi.uwaga = { rozmowa: id, tekst: w.gosc === (j && j.id) ? 'Zaproszenie do Piątki czeka na Twoją odpowiedź — na karcie wyżej.' : 'Zaproszenie do Piątki już czeka na odpowiedź.' }; render(); return true; }
+    if (typeof id === 'string') {                 // pierwsza wiadomość do osoby: rozmowa powstaje teraz
+      try {
+        var nr = await baza.rpc('zdzislaw_rozmowa_z', { p_osoba: id.slice(2) });
+        wstawRozmowe(nr);
+        S.wiad[nr.id] = S.wiad[nr.id] || { lista: [], wiecej: false, stan: 'ok', wczytane: true };
+        if (S.wybrana === id) S.wybrana = nr.id;
+        id = nr.id;
+      } catch (e) {
+        if (koniecSesji(e)) return true;
+        S.blad = R.komunikat(e);
+        if (S.wybrana === id && pole && !pole.value) { pole.value = tekst; dopasujPole(); }
+        render(); return true;
+      }
+    }
+    S.pi.praca.zapros = id; render();
+    try {
+      var z = await baza.rpc('zdzislaw_piatka_zapros', { p_rozmowa: id, p_znak: R.znakWiadomosci() });
+      delete S.pi.praca.zapros;
+      S.pi.baza = true;
+      piPoZaproszeniu(z);
+      if (S.etap === 'app') render('dol');
+      return true;
+    } catch (e) {
+      delete S.pi.praca.zapros;
+      if (koniecSesji(e)) return true;
+      if (brakFunkcji(e)) { S.pi.baza = false; return false; }      // baza bez migracji 022: zwykły tekst
+      if (/PIATKA_TRWA/.test(String(e && e.message))) piWczytaj(true);
+      S.pi.uwaga = { rozmowa: id, tekst: e && e.siec ? 'Brak połączenia — zaproszenie nie wyszło. Spróbuj jeszcze raz.' : R.komunikat(e) };
+      if (e && e.siec && S.wybrana === id && pole && !pole.value) { pole.value = tekst; dopasujPole(); }
+      if (S.etap === 'app') render();
+      return true;
+    }
+  }
+  async function piOdpowiedz(id, gram) {          // „Gram” albo „Nie teraz” na karcie zaproszenia
+    var p = S.pi.partie[id];
+    if (!p || S.pi.praca[id]) return;
+    S.pi.praca[id] = gram ? 'gram' : 'nie'; delete S.pi.blad[id]; render();
+    try {
+      var z = await baza.rpc('zdzislaw_piatka_odpowiedz', { p_partia: id, p_gram: gram });
+      delete S.pi.praca[id];
+      piZapamietaj(z);
+      if (gram) baza.szturchnij({});              // „Twój ruch” dla zapraszającego wychodzi od razu
+      if (gram && z.stan === 'trwa' && S.wybrana === z.rozmowa) { piOtworzPlansze(z.rozmowa, z.id); return; }
+    } catch (e) {
+      delete S.pi.praca[id];
+      if (koniecSesji(e)) return;
+      S.pi.blad[id] = e && e.siec ? 'Brak połączenia — spróbuj jeszcze raz.' : R.komunikat(e);
+      piOdswiez(id);
+    }
+    if (S.etap === 'app') render();
+  }
+  async function piRuch(id, pole) {               // „Postaw” (albo Enter): ruch idzie do bazy, która sprawdza kolejkę i wygraną
+    var p = S.pi.partie[id];
+    if (!p || S.pi.praca[id]) return;
+    S.pi.praca[id] = 'ruch'; delete S.pi.blad[id]; render();
+    try {
+      var z = await baza.rpc('zdzislaw_piatka_ruch', { p_partia: id, p_nr: p.ruchy, p_pole: pole });
+      delete S.pi.praca[id];
+      piZapamietaj(z);
+      baza.szturchnij({});                        // powiadomienie dla drugiej osoby wychodzi od razu
+      if (z.wynik) planujNowe(0);                 // wiadomość z wynikiem dochodzi z „co nowego”
+    } catch (e) {
+      delete S.pi.praca[id];
+      if (koniecSesji(e)) return;
+      S.pi.blad[id] = e && e.siec ? 'Brak połączenia — ruch nie wyszedł. Postaw jeszcze raz.' : R.komunikat(e);
+      piOdswiez(id);
+    }
+    if (S.etap === 'app') render();
+  }
+  async function piOdswiez(id) {                  // po odmowie bazy: stan partii od nowa (np. ktoś odpowiedział na innym urządzeniu)
+    try { var z = await baza.rpc('zdzislaw_piatka', { p_partia: id }); if (piZapamietaj(z) && S.etap === 'app') render(); }
+    catch (e) { koniecSesji(e); }
+  }
+  async function piRewanz(id) {                   // „Rewanż”: nowe zaproszenie w tej rozmowie; zaczyna osoba, która nie zaczynała
+    var p = S.pi.partie[id];
+    if (!p || S.pi.praca[id]) return;
+    S.pi.praca[id] = 'rewanz'; delete S.pi.blad[id]; render();
+    try {
+      var z = await baza.rpc('zdzislaw_piatka_zapros', { p_rozmowa: p.rozmowa, p_znak: R.znakWiadomosci(), p_rewanz: true });
+      delete S.pi.praca[id];
+      piPoZaproszeniu(z);
+      if (S.pi.widok && S.pi.widok.rozmowa === p.rozmowa) S.pi.widok = null;      // z planszy: rozmowa z nowym zaproszeniem na dole
+      if (S.etap === 'app') { render('dol'); if (S.wybrana === p.rozmowa) oznaczPrzeczytane(p.rozmowa); }
+      return;
+    } catch (e) {
+      delete S.pi.praca[id];
+      if (koniecSesji(e)) return;
+      S.pi.blad[id] = e && e.siec ? 'Brak połączenia — rewanż nie wyszedł.' : R.komunikat(e);
+      piWczytaj(true);
+    }
+    if (S.etap === 'app') render();
+  }
+  // karta partii w rozmowie: przy zaproszeniu (zaproszenie, partia w toku, koniec) i przy wiadomości z wynikiem
+  function htmlPiatka(m) {
+    var p = piAktualna(m.piatka), j = ja(), jid = j && j.id, wynik = m.id === p.wynik && m.id !== p.wiadomosc, P = window.ZdzPiatka;
+    var on = piImie(R.piatkaDruga(p, jid)), k = R.piatkaKarta(p, { ja: jid, on: on, teraz: piTeraz(), wynik: wynik, rewanz: piRewanzMozna(p) });
+    var praca = S.pi.praca[p.id], blad = S.pi.blad[p.id], st = k.stan;
+    var h = '<div class="zd-pi-k" data-test="piatka-karta" data-partia="' + p.id + '" data-rodzaj="' + k.rodzaj + '" data-stan="' + esc(st) + '">' +
+      '<div class="zd-pi-k1">' + (P ? '<span class="zd-pi-iki" aria-hidden="true">' + P.ikona('a', 22) + P.ikona('w', 22) + '</span>' : '') +
+      '<p class="zd-pi-kt" data-test="pi-k-tytul">' + esc(k.tytul) + '</p></div>';
+    if (k.bilans) h += '<p class="zd-pi-kb" data-test="pi-k-bilans"><span>Ty</span><b>' + k.bilans.ja + '&nbsp;:&nbsp;' + k.bilans.on + '</b><span>' + esc(on) + '</span></p>';
+    if (k.tekst) h += '<p class="zd-pi-kx' + (st === 'trwa' ? ' zd-pi-kxm' : '') + '" data-test="pi-k-tekst">' + esc(k.tekst) + '</p>';
+    if (k.zasada) h += '<p class="zd-pi-kz" data-test="pi-k-zasada">' + esc(k.zasada) + '</p>';
+    if (k.podpis) h += '<p class="zd-pi-kz" data-test="pi-k-podpis">' + esc(k.podpis) + '</p>';
+    var b = k.przyciski.map(function (x) {
+      var wyl = praca ? ' disabled' : '';
+      if (x === 'gram') return '<button type="button" class="zd-btn zd-btn-m zd-glowny zd-pi-kg" data-a="pi-gram" data-id="' + p.id + '" data-test="pi-gram"' + wyl + '>' + (praca === 'gram' ? 'Zaczynamy…' : 'Gram') + '</button>';
+      if (x === 'nie') return '<button type="button" class="zd-lacze zd-pi-kn" data-a="pi-nie" data-id="' + p.id + '" data-test="pi-nie"' + wyl + '>' + (praca === 'nie' ? 'Odpowiadam…' : 'Nie teraz') + '</button>';
+      if (x === 'rewanz') return '<button type="button" class="zd-btn zd-btn-m zd-glowny zd-pi-kg" data-a="pi-rewanz" data-id="' + p.id + '" data-test="pi-k-rewanz"' + wyl + '>' + (praca === 'rewanz' ? 'Zapraszam…' : 'Rewanż') + '</button>';
+      var glowny = st === 'trwa' && !wynik;           // partia w toku: „Plansza” to główne działanie karty
+      return '<button type="button" class="' + (glowny ? 'zd-btn zd-btn-m zd-glowny zd-pi-kg' : 'zd-lacze zd-pi-kn') + '" data-a="pi-plansza" data-rozmowa="' + p.rozmowa + '" data-id="' + p.id + '" data-test="pi-k-plansza">Plansza</button>';
+    });
+    if (b.length) h += '<div class="zd-pi-kp' + (b.join('').indexOf('zd-glowny') < 0 ? ' zd-pi-kp-l' : '') + '">' + b.join('') + '</div>';      // same napisy: wiersz bez pustych pól nad i pod
+    if (blad) h += '<p class="zd-pi-ku" role="alert" data-test="pi-k-blad">' + esc(blad) + '</p>';
+    return h + '</div>';
+  }
+  // nad polem pisania: pasek partii w toku („Twój ruch” — Plansza) albo podpowiedź po „play five”
+  function htmlPiPasek() {
+    var id = S.wybrana, j = ja(), jid = j && j.id, P = window.ZdzPiatka;
+    if (typeof id !== 'number' || piPlansza()) return '';
+    if (S.pi.uwaga && S.pi.uwaga.rozmowa === id) return '<p class="zd-pi-uw" role="status" data-test="pi-uwaga">' + esc(S.pi.uwaga.tekst) + '</p>';
+    if (S.pi.praca.zapros === id) return '<p class="zd-pi-uw" role="status" data-test="pi-uwaga">Wysyłam zaproszenie do Piątki…</p>';
+    var p = piWToku(id);
+    if (!p || p.stan !== 'trwa') return '';
+    var moj = p.kolej === jid, on = piImie(R.piatkaDruga(p, jid));
+    return '<div class="zd-pi-ps" data-test="pi-pasek" data-moj="' + (moj ? '1' : '0') + '">' +
+      (P ? '<span class="zd-pi-iki" aria-hidden="true">' + P.ikona(R.piatkaZnak(p, jid), 20) + '</span>' : '') +
+      '<span class="zd-pi-pt"><b>' + (moj ? 'Twój ruch' : 'Ruch: ' + esc(on)) + '</b><span> · Piątka, ruch ' + (p.ruchy + 1) + '</span></span>' +
+      '<button type="button" class="zd-lacze zd-pi-pb" data-a="pi-plansza" data-rozmowa="' + id + '" data-id="' + p.id + '" data-test="pi-pasek-plansza">Plansza</button></div>';
   }
   async function pytanieDoZdzislawa(tekst) {
     var pyt = zdzDodaj({ od: 'ja', tekst: tekst });
     var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
+    if (R.piatkaPolecenie(tekst) && S.pi.baza !== false) {            // „play five” — Piątkę gra się we dwoje, w rozmowie z drugą osobą
+      zdzDodaj({ od: 'z', tekst: 'Piątkę gra się we dwoje: napisz „play five” w rozmowie z osobą, z którą chcesz zagrać.' }); render('dol'); return;
+    }
     if (R.utargPolecenie(tekst)) {                                     // „utarg” — sprzedane i przyjęte według godzin (rola „Utarg”)
       if (!S.utarg) await sprawdzUtarg();
       if (S.etap !== 'app') return;
@@ -8024,7 +8754,7 @@ window.ZdzWiesci = W;
       var nowe = odp.wiadomosci || [], swieze = {}, mam = {};
       w = S.wiad[rid];
       if (!w || !w.lista) return;
-      nowe.forEach(function (m) { swieze[m.id] = m; if (m.wniosek) wnZapamietaj(m.wniosek); });
+      nowe.forEach(function (m) { swieze[m.id] = m; if (m.wniosek) wnZapamietaj(m.wniosek); if (m.piatka) piZapamietaj(m.piatka); });
       w.lista.forEach(function (m) { if (typeof m.id === 'number') mam[m.id] = true; });
       var najstarsza = nowe.length ? nowe[0].id : Infinity, lokalne = w.lista.filter(function (m) { return typeof m.id !== 'number'; });
       if (!odp.wiecej || nowe.some(function (m) { return mam[m.id]; })) {
@@ -8682,13 +9412,14 @@ window.ZdzWiesci = W;
     planuj(SZYBKO);
   }
   // stuknięte powiadomienie: aplikacja przechodzi do rozmowy, z której przyszło (lista rozmów może jej jeszcze nie znać)
-  var doOtwarcia = 0, doZdzislawa = false;
-  function otworzZPowiadomienia(id) {
+  var doOtwarcia = 0, doZdzislawa = false, doPlanszy = 0;
+  function otworzZPowiadomienia(id, gra) {
     id = Number(id) || 0;
     if (!id) return;
-    if (S.etap !== 'app' || !S.start) { doOtwarcia = id; return; }          // przed logowaniem albo przed listą: otworzy start()
-    if (rozmowa(id)) { wybierz(id); planujNowe(0); return; }
-    wczytajStart().then(function () { if (S.etap !== 'app') return; if (rozmowa(id)) wybierz(id); else render(); }, function () { /* lista wczyta się w swoim czasie */ });
+    if (S.etap !== 'app' || !S.start) { doOtwarcia = id; if (gra) doPlanszy = id; return; }          // przed logowaniem albo przed listą: otworzy start()
+    if (gra) S.pi.doPlanszy = id;                 // powiadomienie o ruchu w Piątce: po otwarciu rozmowy od razu plansza
+    if (rozmowa(id)) { wybierz(id); piPoOtwarciu(id); planujNowe(0); return; }
+    wczytajStart().then(function () { if (S.etap !== 'app') return; if (rozmowa(id)) { wybierz(id); piPoOtwarciu(id); } else render(); }, function () { /* lista wczyta się w swoim czasie */ });
   }
   // osoba przeczytała rozmowę na tym urządzeniu: jej powiadomienia (o wiadomościach i o oznaczeniu) znikają z ekranu
   function zamknijPowiadomienia(id) {
@@ -8703,10 +9434,10 @@ window.ZdzWiesci = W;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', function (e) {
       var t = e.data && e.data.typ;
-      if (t === 'rozmowa' && S.etap !== 'app') { doOtwarcia = Number(e.data.rozmowa) || 0; return; }
+      if (t === 'rozmowa' && S.etap !== 'app') { doOtwarcia = Number(e.data.rozmowa) || 0; if (e.data.gra) doPlanszy = doOtwarcia; return; }
       if (t === 'zdzislaw' && S.etap !== 'app') { doZdzislawa = true; return; }
       if (S.etap !== 'app') return;
-      if (t === 'rozmowa') { otworzZPowiadomienia(e.data.rozmowa); return; }
+      if (t === 'rozmowa') { otworzZPowiadomienia(e.data.rozmowa, !!e.data.gra); return; }
       if (t === 'zdzislaw') { wybierz('z'); planujNowe(0); return; }      // stuknięte powiadomienie o decyzji w sprawie wniosku
       if (t === 'powiadomienie' || t === 'otwarto') pilnujPlakietki();     // program w tle właśnie postawił liczbę na ikonie aplikacji
       if (t === 'powiadomienie') planujNowe(0);          // karta w tle nie czeka na swój zegar: licznik, tytuł i ikona od razu
@@ -8728,7 +9459,7 @@ window.ZdzWiesci = W;
     }
     var potw = z.id ? baza.potwierdz(z.id, z.znak, z.typ === 'otwarto' ? 'otwarto' : 'pokazano') : Promise.resolve(null);
     if (z.typ === 'otwarto') {
-      if (z.rozmowa) otworzZPowiadomienia(z.rozmowa);
+      if (z.rozmowa) otworzZPowiadomienia(z.rozmowa, z.rodzaj === 'gra');
       else if (z.rodzaj === 'wniosek') { if (S.etap === 'app') { wybierz('z'); planujNowe(0); } else doZdzislawa = true; }
     }
     if (S.etap !== 'app') return;
@@ -8941,6 +9672,7 @@ window.ZdzWiesci = W;
   function htmlDymek(m) {
     var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : ''), wid = mozeReakcje(m) ? ' data-wid="' + m.id + '"' : '', cyt = m.odp ? htmlCytat(m.odp) : '';
     if (m.wniosek) return '<div class="' + kl + ' zd-dymek-w"' + wid + ' data-test="dymek">' + htmlWniosek(m.wniosek, 'grupa') + '</div>';      // wniosek o zmianę płatności
+    if (m.piatka && typeof m.id === 'number') return '<div class="' + kl + ' zd-dymek-p"' + wid + ' data-test="dymek">' + htmlPiatka(m) + '</div>';      // karta partii Piątki (wersja 0.21)
     if (m.gif) return '<div class="' + kl + ' zd-dymek-f zd-dymek-g' + (m.tresc || cyt ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlGif(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
     if (!m.zdjecie) return '<div class="' + kl + (cyt ? ' zd-dymek-c' : '') + '"' + wid + ' data-test="dymek">' + cyt + (cyt ? '<span class="zd-dymek-t">' + tekstDymka(m) + '</span>' : tekstDymka(m)) + '</div>';
     return '<div class="' + kl + ' zd-dymek-f' + (m.tresc || cyt ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlZdjecie(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
@@ -9008,7 +9740,7 @@ window.ZdzWiesci = W;
         htmlDymek(m) +
         (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
       if (m.stan === 'blad') h += '<div class="zd-blad-w"><span>' + esc(m.blad || 'Nie wysłano.') + '</span><button type="button" class="zd-lacze" data-a="ponow-wiad" data-id="' + esc(m.id) + '" data-test="ponow-wiad">Wyślij ponownie</button></div>';
-      h += htmlReakcje(m) + (m.wniosek ? '' : htmlZamowienia(m));
+      h += htmlReakcje(m) + (m.wniosek || m.piatka ? '' : htmlZamowienia(m));
       if (moja && ostMoja != null && m.id === ostMoja) h += htmlOdczytLicznik(m);      // grupa: „Przeczytane: n z m” pod moją ostatnią wiadomością
     });
     return h + '</div>';
@@ -9162,6 +9894,7 @@ window.ZdzWiesci = W;
     var w = S.wybrana;
     if (w === 'z') return S.gra ? '<div class="zd-waz" id="zd-waz" data-test="' + GRY[S.gra.id].test + '"></div>' : htmlZdzislaw();
     if (typeof w === 'string') return '<p class="zd-pusto" data-test="pusta-rozmowa">Napisz pierwszą wiadomość.</p>';
+    if (piPlansza()) return '<div class="zd-waz zd-pi" id="zd-pi" data-test="piatka"></div>';      // plansza Piątki zamiast wiadomości (wersja 0.21)
     var d = S.wiad[w], r = rozmowa(w), j = ja();
     if (!d || (!d.wczytane && d.stan !== 'blad')) return '<p class="zd-pusto">Wczytuję…</p>';
     if (d.stan === 'blad' && !d.lista.length) return '<p class="zd-pusto">' + esc(d.blad || 'Nie wczytałem rozmowy.') + '</p>';
@@ -9609,7 +10342,8 @@ window.ZdzWiesci = W;
         (S.wazRekordy[o.id] ? '<div class="zd-fakt" data-test="wiz-waz"><span>Wąż</span><b>' + esc(R.wazWynik(S.wazRekordy[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Obrona</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Droga</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') + '</div>' +
+        (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') +
+        (S.pi.wygrane[o.id] ? '<div class="zd-fakt" data-test="wiz-piatka"><span>Piątka</span><b>' + esc(R.piatkaWygrane(S.pi.wygrane[o.id])) + '</b></div>' : '') + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
 
@@ -9626,6 +10360,7 @@ window.ZdzWiesci = W;
       '<div class="zd-pas zd-pas-d zd-pas-pisz"><div class="zd-gify" id="zd-gify" role="dialog" aria-label="Wybór GIF-a" data-test="gify" hidden></div>' +
       '<div class="zd-wzm-l" id="zd-wzm" role="listbox" aria-label="Oznacz osobę" data-test="wzm-lista" hidden></div>' +
       '<div class="zd-odp" id="zd-odp" hidden></div>' +
+      '<div class="zd-pi-pas" id="zd-pi-pas" data-test="pi-pas" hidden></div>' +
       '<div class="zd-zal" id="zd-zal" role="group" aria-label="Zdjęcia i GIF-y do wysłania" hidden></div><form class="zd-pisz" id="zd-pisz">' +
       '<button type="button" class="zd-zdj zd-gifb" id="zd-gifb" data-a="gif-otworz" aria-label="Dodaj GIF" aria-haspopup="dialog" aria-expanded="false" data-test="gif" hidden>' + IK.gif + '</button>' +
       '<button type="button" class="zd-zdj" data-a="zdjecie" aria-label="Dodaj zdjęcie" data-test="zdjecie">' + IK.zdjecie + '</button>' +
@@ -9735,6 +10470,9 @@ window.ZdzWiesci = W;
     var zal = $('#zd-zal'), hz = htmlZal();
     ustaw(zal, hz);
     zal.hidden = !hz;
+    var pp = $('#zd-pi-pas'), hpp = htmlPiPasek();                     // Piątka: pasek partii w toku albo podpowiedź nad polem pisania
+    ustaw(pp, hpp);
+    pp.hidden = !hpp;
     var odp = $('#zd-odp');
     if (S.odp && (typeof S.wybrana !== 'number' || !wiadomoscPoId(S.odp.id))) S.odp = null;
     ustaw(odp, S.odp ? htmlOdpPasek() : '');
@@ -9936,6 +10674,10 @@ window.ZdzWiesci = W;
     else if (a === 'starsze') { if (typeof S.wybrana === 'number') wczytajWiadomosci(S.wybrana, true); }
     else if (a === 'na-dol') { S.nizej = false; render('dol'); }
     else if (a === 'waz-koniec') graKoniec();
+    else if (a === 'pi-rozmowa') piZamknijPlansze();
+    else if (a === 'pi-plansza') piOtworzPlansze(Number(b.getAttribute('data-rozmowa')), Number(id));
+    else if (a === 'pi-gram' || a === 'pi-nie') piOdpowiedz(Number(id), a === 'pi-gram');
+    else if (a === 'pi-rewanz') piRewanz(Number(id));
     else if (a === 'ponow-wiad') ponowWiadomosc(id);
     else if (a === 'zdjecie') { var wp = $('#zd-plik'); if (wp) wp.click(); }
     else if (a === 'zal-usun') usunZal(id);

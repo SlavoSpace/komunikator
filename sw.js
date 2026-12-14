@@ -1,4 +1,4 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-14 14:28 · b704389. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-14 18:51 · 556f56c. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
@@ -40,8 +40,8 @@ function powiedzOknom(wiadomosc) {
   return okna().then(function (lista) { lista.forEach(function (o) { o.postMessage(wiadomosc); }); }, function () {});
 }
 
-// pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”); próbne: „proba”;
-// decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM)
+// pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”, od 0.21 „gra:12” —
+// ruch w Piątce); próbne: „proba”; decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM)
 function zRozmowy(d) {
   var r = String((d && d.r) || ''), m = /^([a-z]+):([0-9]{1,15})$/.exec(r);
   return m ? { rodzaj: m[1], rozmowa: Number(m[2]) } : { rodzaj: r, rozmowa: 0 };
@@ -63,9 +63,10 @@ function naPush(e) {
 }
 // stuknięcie w powiadomienie: zapisz „otwarto” i pokaż aplikację (otwarte okno na wierzch albo nowe); powiadomienie
 // z rozmowy prowadzi prosto do niej — otwarte okno dostaje jej numer, nowe otwiera się z adresem „?r=numer”; powiadomienie
-// o decyzji w sprawie wniosku prowadzi do rozmowy ze ZDZISŁAWEM (otwarte okno dostaje wiadomość, nowe — adres „?z=1”)
+// o decyzji w sprawie wniosku prowadzi do rozmowy ze ZDZISŁAWEM (otwarte okno dostaje wiadomość, nowe — adres „?z=1”);
+// powiadomienie o ruchu w Piątce („gra”) otwiera rozmowę od razu na planszy (wiadomość z „gra”, adres z „&g=1”)
 function naKlik(e) {
-  var d = e.notification.data || {}, r = Number(d.r) || 0, zdz = !r && d.k === 'wniosek';
+  var d = e.notification.data || {}, r = Number(d.r) || 0, zdz = !r && d.k === 'wniosek', gra = !!r && d.k === 'gra';
   e.notification.close();
   e.waitUntil(Promise.all([
     potwierdz(d.id, d.z, 'otwarto').then(function () { return powiedzOknom({ typ: 'otwarto', id: d.id }); }),
@@ -74,8 +75,8 @@ function naKlik(e) {
       for (var i = 0; i < lista.length; i++) {
         if ('focus' in lista[i] && (!okno || (lista[i].visibilityState === 'visible' && okno.visibilityState !== 'visible'))) okno = lista[i];
       }
-      if (!okno) return self.clients.openWindow(r ? './?r=' + r : zdz ? './?z=1' : (d.u || './'));
-      if (r) okno.postMessage({ typ: 'rozmowa', rozmowa: r });
+      if (!okno) return self.clients.openWindow(r ? './?r=' + r + (gra ? '&g=1' : '') : zdz ? './?z=1' : (d.u || './'));
+      if (r) okno.postMessage(gra ? { typ: 'rozmowa', rozmowa: r, gra: true } : { typ: 'rozmowa', rozmowa: r });
       else if (zdz) okno.postMessage({ typ: 'zdzislaw' });
       return okno.focus();
     }).then(function () {}, function () { /* system nie pozwolił przenieść okna na wierzch */ })
