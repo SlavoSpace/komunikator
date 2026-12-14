@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-13 22:40 · 8f6438b">
+<meta name="zdzislaw-wersja" content="2026-12-14 14:28 · b704389">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -7862,7 +7862,7 @@ window.ZdzWiesci = W;
   // (puste pole — sposób bez kwoty — nie ma czego zaznaczać). Zaznaczam od razu i jeszcze raz po zdarzeniu (iPhone stawia
   // kursor po fokusie), ale tylko dopóki osoba nie zaczęła pisać. Fokus, który wraca do pola po narysowaniu rozmowy od
   // nowa (fokWraca), niczego nie zaznacza: kursor zostaje, gdzie był.
-  var fokWraca = false, wnKlik = null, zalegaRozmowa = '';      // zalegaRozmowa: odłożone rysowanie rozmowy („auto” albo „nowe”)
+  var fokWraca = false, wnKlik = null, zalegaRozmowa = '';      // zalegaRozmowa: odłożone rysowanie rozmowy („auto”, „nowe” albo „stoj”)
   // wGescie: trwa zdarzenie od osoby (kliknięcie, klawisz, wysłanie formularza). Okno słyszy je pierwsze (faza w dół)
   // i ostatnie (faza w górę); gdyby zdarzenie do okna nie wróciło, licznik zeruje się zaraz po nim.
   var wGescie = 0;
@@ -9690,7 +9690,9 @@ window.ZdzWiesci = W;
   /** przewijanie wiadomości: 'dol' — na koniec; 'zostan' — ta sama wiadomość zostaje na ekranie (doszły starsze, nad nią);
       'stoj' — ekran stoi w miejscu (po „OK” przy ogłoszeniu: odsłonięte wiadomości czyta się od kartki w dół);
       'auto' (albo nic) — na koniec tylko wtedy, gdy osoba była na końcu, inaczej ekran stoi; 'nowe' — jak 'auto', a gdy
-      osoba czyta starsze wiadomości, pojawia się przycisk „Nowe wiadomości” */
+      osoba czyta starsze wiadomości, pojawia się przycisk „Nowe wiadomości”.
+      „Ekran stoi” znaczy: kartka albo wiadomość, która stała na ekranie, zostaje w tym samym miejscu — także wtedy, gdy
+      nad nią coś przybyło (doczytane starsze wiadomości, karta zamówienia, reakcja); pilnują tego kotwice. */
   function render(przewin) {
     zastosujMotyw();
     var root = $('#app');
@@ -9722,9 +9724,10 @@ window.ZdzWiesci = W;
     var fok = akt && akt.getAttribute && zwoj.contains(akt) ? akt.getAttribute('data-fok') : null, fokZn = null;
     if (fok) { try { fokZn = [akt.selectionStart, akt.selectionEnd]; } catch (e) { fokZn = null; } }
     if (fok && !wGescie) {
-      zalegaRozmowa = przewin === 'nowe' || zalegaRozmowa === 'nowe' ? 'nowe' : 'auto';
+      zalegaRozmowa = przewin === 'stoj' || zalegaRozmowa === 'stoj' ? 'stoj' : przewin === 'nowe' || zalegaRozmowa === 'nowe' ? 'nowe' : 'auto';
     } else {
-      if (zalegaRozmowa === 'nowe' && (!przewin || przewin === 'auto')) przewin = 'nowe';      // odłożona nowa wiadomość: kto czyta starsze, dostaje „Nowe wiadomości”
+      // odłożona nowa wiadomość: kto czyta starsze, dostaje „Nowe wiadomości”; odłożone „ekran stoi” dalej znaczy „ekran stoi”
+      if ((zalegaRozmowa === 'nowe' || zalegaRozmowa === 'stoj') && (!przewin || przewin === 'auto')) przewin = zalegaRozmowa;
       zalegaRozmowa = '';
       rysujRozmowe(zwoj, przewin, bylo, odDolu, fok, fokZn, fokusRb);
     }
@@ -9740,9 +9743,39 @@ window.ZdzWiesci = W;
     if (odDolu < 60 && przewin !== 'zostan' && przewin !== 'stoj' && !S.nizej) zwoj.scrollTop = zwoj.scrollHeight;
     renderReszta(hz);
   }
+  // Kotwice ekranu, który ma stać: kartki ogłoszeń i dymki widoczne w oknie rozmowy, z odległością od jego górnej
+  // krawędzi. Najpierw kartki — przy „OK” to kartka ma zostać pod palcem; potem dymki, jedne i drugie od góry: gdy coś
+  // zmienia się na samym ekranie (reakcja, karta zamówienia pod wiadomością), to, co wyżej, stoi, a to, co niżej,
+  // przesuwa się — jak zawsze. Sama liczba przewinięcia nie wystarcza: po „OK” strona doczytuje więcej wiadomości,
+  // niż miała, i nad ekranem przybywa starszych, a chwilę później pod starszymi wiadomościami dochodzą jeszcze karty
+  // zamówień (zgłoszenie Sławka z 14.12.2026).
+  function kotwice(zwoj) {
+    var g = zwoj.getBoundingClientRect(), kartki = [], dymki = [];
+    [].forEach.call(zwoj.querySelectorAll('#zd-wiad-w .zd-og[data-id], #zd-wiad-w .zd-dymek[data-wid]'), function (el) {
+      var b = el.getBoundingClientRect();
+      if (b.bottom <= g.top || b.top >= g.bottom) return;
+      var wid = el.getAttribute('data-wid');
+      if (wid) dymki.push({ s: '.zd-dymek[data-wid="' + wid + '"]', y: b.top - g.top });
+      else kartki.push({ s: '.zd-og[data-id="' + el.getAttribute('data-id') + '"]', y: b.top - g.top });
+    });
+    return kartki.concat(dymki);
+  }
+  // pierwsza kotwica, która po narysowaniu dalej jest w rozmowie, wraca na swoje miejsce; false — żadnej już nie ma
+  function doKotwicy(zwoj, lista) {
+    var g = zwoj.getBoundingClientRect();
+    for (var i = 0; i < lista.length; i++) {
+      var el = zwoj.querySelector('#zd-wiad-w ' + lista[i].s);
+      if (el) { zwoj.scrollTop += el.getBoundingClientRect().top - g.top - lista[i].y; return true; }
+    }
+    return false;
+  }
   // środek rozmowy: wiadomości (albo rozmowa ze ZDZISŁAWEM), fokus pól wniosku i przycisku reakcji, przewinięcie
   function rysujRozmowe(zwoj, przewin, bylo, odDolu, fok, fokZn, fokusRb) {
-    if (ustaw($('#zd-wiad-w'), htmlWiadomosci()) || przewin === 'dol') {
+    var srodek = $('#zd-wiad-w'), h = htmlWiadomosci();
+    // ekran ma stać ('stoj' albo osoba nie jest na końcu rozmowy), a treść się zmienia: kotwice mierzę przed zmianą
+    var stoi = przewin === 'stoj' || (przewin !== 'dol' && przewin !== 'zostan' && odDolu >= 60);
+    var kot = stoi && srodek.__h !== h ? kotwice(zwoj) : null;
+    if (ustaw(srodek, h) || przewin === 'dol') {
       var nfok = fok ? $('#zd-wiad-w [data-fok="' + fok + '"]') : null;
       if (nfok && document.activeElement !== nfok && !nfok.disabled) {
         fokWraca = true;
@@ -9752,7 +9785,7 @@ window.ZdzWiesci = W;
       if (fokusRb) { var nb = $('#zd-wiad-w .zd-rb[data-id="' + fokusRb + '"]'); if (nb && nb.offsetParent) nb.focus({ preventScroll: true }); }   // przycisk reakcji narysowany od nowa
       if (przewin === 'dol' || (przewin !== 'zostan' && przewin !== 'stoj' && odDolu < 60)) { zwoj.scrollTop = zwoj.scrollHeight; S.nizej = false; }
       else if (przewin === 'zostan') zwoj.scrollTop = Math.max(0, zwoj.scrollHeight - zwoj.clientHeight - odDolu);
-      else { zwoj.scrollTop = bylo; if (przewin === 'nowe') S.nizej = true; }
+      else { zwoj.scrollTop = bylo; if (kot) doKotwicy(zwoj, kot); if (przewin === 'nowe') S.nizej = true; }
     }
   }
   // reszta ekranu: pole pisania i prawy kafel
