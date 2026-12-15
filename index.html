@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-15 10:01 · 8c8a762">
+<meta name="zdzislaw-wersja" content="2026-12-15 14:35 · 95434bb">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1011,6 +1011,10 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
 .zd .zd-pi-kp{display:flex;align-items:center;gap:8px;margin-top:2px}
 .zd .zd-btn.zd-pi-kg,.zd .zd-btn.zd-pi-przycisk{width:auto;min-width:120px;min-height:44px;padding:0 22px;border:0;border-radius:22px;font-size:15px}
 .zd .zd-btn.zd-pi-przycisk{min-width:148px}
+/* „Czekaj” (od 0.22.1): nieczynna ramka w miejscu „Postaw”, ten sam rozmiar i kształt — po postawieniu znaku i przy ruchu
+   drugiej osoby. Ramka to wyjątek od ustalenia nr 368 (bez ramek), z tej samej prośby Sławka */
+.zd .zd-btn.zd-pi-czekaj{background:transparent;border:1.5px solid var(--akcentRamka);color:var(--akcent);opacity:1;cursor:default}
+@supports (border-color:color-mix(in srgb,red 50%,transparent)){.zd .zd-btn.zd-pi-czekaj{border-color:color-mix(in srgb,var(--akcent) 55%,transparent)}}
 .zd .zd-btn.zd-pi-kg:focus-visible,.zd .zd-btn.zd-pi-przycisk:focus-visible{outline-offset:2px}
 .zd .zd-lacze.zd-pi-kn{padding:0 14px;font-size:15px;line-height:20px;color:var(--tekst2)}
 .zd .zd-lacze.zd-pi-kn:disabled{opacity:.55}
@@ -1033,7 +1037,14 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
 .zd .zd-pi-aureola{fill:var(--akcent);fill-opacity:.18}
 .zd .zd-pi[data-moj="1"] .zd-pi-rys{cursor:pointer}
 .zd .zd-waz-ster.zd-pi-ster{cursor:default;touch-action:auto}
-.zd .zd-waz-panel.zd-pi-panel{gap:8px;padding:30px 16px 12px}
+/* od 0.22.1 (prośba Sławka z 15.12.2026, 10:00): pole stanu bez napisu, czyj ruch; wiersze pola — „Ruch N” z wynikiem pary,
+   tytuł (tylko poza partią w toku), Ty vs druga osoba, przycisk, podpis — w równych odstępach od górnego do dolnego brzegu
+   pola (górny wiersz w układzie pola, nie przypięty); w układzie „obok” (okno szerokie i niskie) wiersze razem na środku */
+.zd .zd-waz-ster.zd-pi-ster{padding:0}
+.zd .zd-waz-panel.zd-pi-panel{justify-content:space-evenly;gap:0;padding:0 14px}
+.zd .zd-pi[data-uklad="obok"] .zd-waz-panel.zd-pi-panel{justify-content:center;gap:16px}
+.zd .zd-pi-gora{align-self:stretch;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:15px;line-height:20px;color:var(--tekst2);font-variant-numeric:tabular-nums}
+.zd .zd-pi-gora b{font-weight:500;color:var(--tekst)}
 .zd .zd-pi-t{margin:0;max-width:100%;font-size:17px;line-height:22px;font-weight:600;color:var(--tekst);overflow-wrap:anywhere}
 .zd .zd-pi-zs{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%}
 .zd .zd-pi-z{min-width:0;height:30px;box-sizing:border-box;padding:0 12px;border-radius:15px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--tekst2)}
@@ -3452,21 +3463,29 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     else if (st === 'wygasla') k.tekst = p.przyjeta || p.ruchy || p.stan === 'trwa' ? 'Partia wygasła — doba bez ruchu.' : 'Zaproszenie wygasło — doba bez odpowiedzi.';
     return k;
   }
-  /** pole stanu pod planszą. o: { ja, on, teraz, wybrane (pole albo -1), praca (ruch w drodze), blad, dotykowy, wygrane (moje na
-      wizytówce), rewanz (można zaprosić), nowa (w rozmowie czeka już nowa partia) } → { stan, ruch, bilans, tytul, aktywny: 'ja' | 'on' | '',
-      przycisk, podpis, wyroznij, zle } */
+  /** pole stanu pod planszą. o: { ja, on, teraz, wybrane (pole albo -1), praca (ruch w drodze), blad, dotykowy, podpowiedz („Postaw”
+      bez wybranego pola — podpis świeci chwilę), wygrane (moje na wizytówce), rewanz (można zaprosić), nowa (w rozmowie czeka już
+      nowa partia) } → { stan, ruch, bilans, tytul, opis, aktywny: 'ja' | 'on' | '', przycisk, podpis, wyroznij, zle }
+      Od wersji 0.22.1 (prośba Sławka z 15.12.2026, 10:00): w partii w toku pole stanu nie ma napisu, czyj ruch („Twój ruch”,
+      „Ruch: Aneta”) — tytuł jest pusty, a ten napis zostaje tylko w „opis” dla czytnika ekranu. Na swój ruch czynny „Postaw”
+      (także bez wybranego pola — wtedy podpis świeci), a po „Postaw” (już w drodze do bazy) i przy ruchu drugiej osoby —
+      nieczynna ramka „Czekaj”; zaznaczenie przy imieniu przechodzi wtedy na drugą osobę. */
   function piatkaPole(p, o) {
     o = o || {};
     var st = piatkaStan(p, o.teraz), ja = o.ja, on = o.on || 'Ktoś', b = piatkaBilans(p, ja);
-    var w = { stan: st, ruch: st === 'trwa' ? p.ruchy + 1 : p.ruchy, bilans: b.napis, tytul: '', aktywny: '', przycisk: null, podpis: '', wyroznij: false, zle: false };
+    var w = { stan: st, ruch: st === 'trwa' ? p.ruchy + 1 : p.ruchy, bilans: b.napis, tytul: '', opis: '', aktywny: '', przycisk: null, podpis: '', wyroznij: false, zle: false };
     var rewanz = piatkaRewanzZaczyna(p) === ja ? 'W rewanżu zaczynasz Ty.' : 'W rewanżu zaczyna ' + on + '.';
     if (st === 'trwa') {
-      var moj = p.kolej === ja;
-      w.tytul = moj ? 'Twój ruch' : 'Ruch: ' + on; w.aktywny = moj ? 'ja' : 'on';
+      var moj = p.kolej === ja && !o.praca;
+      w.opis = moj ? 'Twój ruch' : 'Ruch: ' + on; w.aktywny = moj ? 'ja' : 'on';
       if (moj) {
-        w.przycisk = { a: 'postaw', napis: o.praca ? 'Stawiam…' : 'Postaw', wylaczony: !!o.praca || !(o.wybrane >= 0) };
+        w.przycisk = { a: 'postaw', napis: 'Postaw', wylaczony: false };
         w.podpis = o.dotykowy ? 'Dotknij pola, potem „Postaw”' : 'Kliknij pole, potem Enter';
-      } else w.podpis = 'Możesz wrócić do rozmowy — partia poczeka.';
+        if (o.podpowiedz && !(o.wybrane >= 0)) w.wyroznij = true;
+      } else {
+        w.przycisk = { a: 'czekaj', napis: 'Czekaj', wylaczony: true };
+        w.podpis = 'Możesz wrócić do rozmowy — partia poczeka.';
+      }
     } else if (st === 'wygrana' || st === 'remis') {
       var wygralem = st === 'wygrana' && p.zwyciezca === ja;
       w.tytul = st === 'remis' ? 'Remis — plansza pełna' : wygralem ? 'Pięć w rzędzie — wygrana' : 'Pięć w rzędzie — wygrywa ' + on;
@@ -3478,6 +3497,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     } else if (st === 'wygasla') { w.tytul = 'Partia wygasła'; w.podpis = 'Doba bez ruchu — bez zwycięzcy.'; }
     else if (st === 'czeka') { w.tytul = 'Zaproszenie czeka'; w.podpis = p.gosc === ja ? 'Odpowiedz na karcie w rozmowie.' : 'Partia ruszy po „Gram”.'; }
     else if (st === 'odmowa') { w.tytul = 'Nie teraz'; w.podpis = 'Partia nie ruszyła.'; }
+    if (st !== 'trwa') w.opis = w.tytul;
     if (o.blad) { w.podpis = o.blad; w.zle = true; w.wyroznij = false; }
     return w;
   }
@@ -6117,9 +6137,12 @@ window.ZdzWiesci = W;
 /* zdzislaw.dysza.app — Piątka („Pięć w rzędzie”): plansza partii w rozmowie we dwoje (wersja 0.21, S40, 14.12.2026).
    Gra nr 5 komunikatora i pierwsza dla dwóch osób (prośba Sławka z 14.12.2026, 17:22; szkic trzech ekranów — 17:33; zasady
    potwierdzone — 17:42; znak ważki — wersja C „Żeton”, 17:46). Plansza stoi w oknie rozmowy tak jak gry u ZDZISŁAWA: górne pole
-   to plansza 15 × 15, dolne — pole stanu („Ruch 15”, wynik pary, czyj ruch, Ty i druga osoba, przycisk, podpis), w miejscu pola
-   pisania przycisk ROZMOWA (wraca do wiadomości, partia czeka). Wygląd i rozmiary jak w szkicu i jak w innych grach (klasy
-   zd-waz-*: pole planszy, pole pod nią, puste pola planszy).
+   to plansza 15 × 15, dolne — pole stanu („Ruch 15” i wynik pary, Ty i druga osoba, przycisk, podpis), w miejscu pola pisania
+   przycisk ROZMOWA (wraca do wiadomości, partia czeka). Wygląd i rozmiary jak w szkicu i jak w innych grach (klasy zd-waz-*:
+   pole planszy, pole pod nią, puste pola planszy).
+   Od wersji 0.22.1 (prośba Sławka z 15.12.2026, 10:00): w partii w toku pole stanu nie mówi, czyj ruch — mówi to przycisk:
+   na swój ruch czynny „Postaw”, po postawieniu i przy ruchu drugiej osoby nieczynna ramka „Czekaj” tego samego rozmiaru;
+   zaznaczenie przy imieniu idzie za ruchem. Wiersze pola stoją w równych odstępach od górnego do dolnego brzegu pola.
    Znaki: pastylka promieniowania (znak z pleców ZDZISŁAWA, bursztyn — jak w grze Obrona) dla osoby, która zaczyna, i żeton
    ważki (miętowa pastylka tej samej wielkości z ciemną ważką ze szczelin z tyłu głowy ZDZISŁAWA; w motywie jasnym ciemnozielona
    z białą ważką) dla drugiej. Ostatni ruch — w przerywanym kółku. Wybrane pole świeci, a znak stoi w nim na próbę (62%), dopóki
@@ -6167,6 +6190,7 @@ window.ZdzWiesci = W;
   }
 
   var el = null, cz = null, op = {}, wybrane = -1, partiaId = 0, wymiar = { bok: 0 }, obserwator = null, ostatniGlos = '';
+  var podpowiedzDo = 0, podpowiedzT = 0;          // „Postaw” bez wybranego pola: podpis świeci chwilę
 
   /* ───────────── budowa ekranu ───────────── */
   function zbuduj() {
@@ -6179,12 +6203,11 @@ window.ZdzWiesci = W;
           '<g class="zd-waz-puste">' + puste + '</g><g class="zd-pi-swiat"></g><g class="zd-pi-znaki"></g><g class="zd-pi-wyb"></g><g class="zd-pi-ost"></g>' +
         '</svg></div>' +
       '<div class="zd-waz-ster zd-pi-ster" data-test="pi-ster">' +
-        '<span class="zd-waz-pkt" data-test="pi-ruch"></span><span class="zd-waz-czas" data-test="pi-bilans"></span>' +
         '<div class="zd-waz-panel zd-pi-panel" data-test="pi-panel"></div></div>' +
       '<div class="zd-ukryte" aria-live="polite" data-test="pi-glos"></div>';
     var q = function (s) { return el.querySelector(s); };
     cz = { pole: q('.zd-pi-pole'), rys: q('.zd-pi-rys'), swiat: q('.zd-pi-swiat'), znaki: q('.zd-pi-znaki'), wyb: q('.zd-pi-wyb'), ost: q('.zd-pi-ost'),
-      ruch: q('[data-test="pi-ruch"]'), bilans: q('[data-test="pi-bilans"]'), panel: q('.zd-pi-panel'), glos: q('[data-test="pi-glos"]') };
+      panel: q('.zd-pi-panel'), glos: q('[data-test="pi-glos"]') };
     cz.rys.addEventListener('click', naPlansze);
     cz.panel.addEventListener('click', naPrzycisk);
     el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -6235,7 +6258,8 @@ window.ZdzWiesci = W;
   function dotykowy() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   function stanPola() {
     var p = op.partia;
-    return R.piatkaPole(p, { ja: op.ja, on: op.on, teraz: teraz(), wybrane: wybrane, praca: op.praca, blad: op.blad, dotykowy: dotykowy(), wygrane: op.wygrane, rewanz: op.rewanz });
+    return R.piatkaPole(p, { ja: op.ja, on: op.on, teraz: teraz(), wybrane: wybrane, praca: op.praca, blad: op.blad, dotykowy: dotykowy(),
+      podpowiedz: Date.now() < podpowiedzDo, wygrane: op.wygrane, rewanz: op.rewanz });
   }
   function mojRuch(w) { return w.stan === 'trwa' && op.partia.kolej === op.ja; }
   function rysuj() {
@@ -6271,18 +6295,23 @@ window.ZdzWiesci = W;
     el.setAttribute('data-stan', w.stan);
     el.setAttribute('data-moj', mojRuch(w) ? '1' : '0');
     cz.rys.setAttribute('aria-label', opisPlanszy(p, w));
-    // pole stanu
-    var hr = 'Ruch <b>' + w.ruch + '</b>';
-    if (cz.ruch.__h !== hr) { cz.ruch.__h = hr; cz.ruch.innerHTML = hr; }
-    if (cz.bilans.textContent !== w.bilans) { cz.bilans.textContent = w.bilans; cz.bilans.setAttribute('title', 'Wynik pary: Ty — ' + (op.on || '')); cz.bilans.setAttribute('aria-label', 'Wynik pary: Ty ' + w.bilans.replace(/\s/g, ' ') + ' ' + (op.on || '')); }
+    // pole stanu — od góry: „Ruch N” i wynik pary, tytuł (tylko poza partią w toku), Ty vs druga osoba, przycisk, podpis
     var moj = R.piatkaZnak(p, op.ja), jego = moj === 'a' ? 'w' : 'a';
     var zet = function (kto, rodzaj, imie) {
       return '<span class="zd-pi-z' + (w.aktywny === kto ? ' zd-pi-za' : '') + '" data-test="pi-' + kto + '">' + (kto === 'ja' ? ikona(rodzaj, 18) : '') + '<span>' + esc(imie) + '</span>' + (kto === 'on' ? ikona(rodzaj, 18) : '') + '</span>';
     };
-    var hp = '<p class="zd-pi-t" data-test="pi-tytul">' + esc(w.tytul) + '</p>' +
-      '<div class="zd-pi-zs">' + zet('ja', moj, 'Ty') + '<span class="zd-pi-vs">vs</span>' + zet('on', jego, op.on || '') + '</div>' +
-      '<div class="zd-pi-b">' + (w.przycisk ? '<button type="button" class="zd-btn zd-btn-m zd-glowny zd-pi-przycisk" data-pi="' + w.przycisk.a + '" data-test="pi-' + w.przycisk.a + '"' + (w.przycisk.wylaczony ? ' disabled' : '') + '>' + esc(w.przycisk.napis) + '</button>' : '') + '</div>' +
-      '<p class="zd-pi-p' + (w.wyroznij ? ' zd-pi-pw' : '') + (w.zle ? ' zd-pi-pz' : '') + '" data-test="pi-podpis"' + (w.zle ? ' role="alert"' : '') + '>' + esc(w.podpis) + '</p>';
+    var przycisk = '';
+    if (w.przycisk) {
+      var czekaj = w.przycisk.a === 'czekaj';      // nieczynna ramka „Czekaj” (od 0.22.1) w miejscu „Postaw”, tego samego rozmiaru
+      przycisk = '<div class="zd-pi-b"><button type="button" class="zd-btn zd-btn-m ' + (czekaj ? 'zd-pi-czekaj' : 'zd-glowny') + ' zd-pi-przycisk" data-pi="' + w.przycisk.a +
+        '" data-test="pi-' + w.przycisk.a + '"' + (w.przycisk.wylaczony ? ' disabled' : '') + '>' + esc(w.przycisk.napis) + '</button></div>';
+    }
+    var hp = '<div class="zd-pi-gora"><span class="zd-pi-nr" data-test="pi-ruch">Ruch <b>' + w.ruch + '</b></span>' +
+        '<span class="zd-pi-bil" data-test="pi-bilans" title="' + esc('Wynik pary: Ty — ' + (op.on || '')) + '" aria-label="' + esc('Wynik pary: Ty ' + w.bilans.replace(/\s/g, ' ') + ' ' + (op.on || '')) + '">' + esc(w.bilans) + '</span></div>' +
+      (w.tytul ? '<p class="zd-pi-t" data-test="pi-tytul">' + esc(w.tytul) + '</p>' : '') +
+      '<div class="zd-pi-zs" data-test="pi-gracze">' + zet('ja', moj, 'Ty') + '<span class="zd-pi-vs">vs</span>' + zet('on', jego, op.on || '') + '</div>' +
+      przycisk +
+      (w.podpis ? '<p class="zd-pi-p' + (w.wyroznij ? ' zd-pi-pw' : '') + (w.zle ? ' zd-pi-pz' : '') + '" data-test="pi-podpis"' + (w.zle ? ' role="alert"' : '') + '>' + esc(w.podpis) + '</p>' : '');
     if (cz.panel.__h !== hp) {
       var fok = document.activeElement && cz.panel.contains(document.activeElement) ? document.activeElement.getAttribute('data-pi') : null;
       cz.panel.__h = hp; cz.panel.innerHTML = hp;
@@ -6293,7 +6322,7 @@ window.ZdzWiesci = W;
   function opisPlanszy(p, w) {
     var pl = String(p.plansza || ''), ile = pl.replace(/\./g, '').length;
     return 'Plansza Piątki 15 na 15: ' + ile + ' znaków' + (p.ostatni != null ? '; ostatni ruch: ' + R.piatkaPoleNapis(p.ostatni) : '') +
-      (wybrane >= 0 ? '; wybrane pole: ' + R.piatkaPoleNapis(wybrane) : '') + '. ' + w.tytul + '.';
+      (wybrane >= 0 ? '; wybrane pole: ' + R.piatkaPoleNapis(wybrane) : '') + '. ' + (w.opis || w.tytul) + '.';
   }
   function glos(p, w) {                           // czytnik ekranu: ruch drugiej osoby i koniec partii
     var t = w.stan === 'trwa' && p.ostatni != null && p.kolej === op.ja ? 'Ruch ' + p.ruchy + ': ' + (op.on || '') + ' — ' + R.piatkaPoleNapis(p.ostatni) + '. Twój ruch.'
@@ -6305,9 +6334,15 @@ window.ZdzWiesci = W;
   function wybierz(pole) {
     var w = stanPola();
     if (!mojRuch(w) || op.praca || !(pole >= 0 && pole < 225) || String(op.partia.plansza).charAt(pole) !== '.') return false;
-    wybrane = pole;
+    wybrane = pole; podpowiedzDo = 0;
     rysuj();
     return true;
+  }
+  function podpowiedz() {                         // „Postaw” albo Enter bez wybranego pola: podpis („Dotknij pola, potem „Postaw””) świeci
+    podpowiedzDo = Date.now() + 2200;
+    clearTimeout(podpowiedzT);
+    podpowiedzT = setTimeout(function () { if (el) rysuj(); }, 2300);
+    rysuj();
   }
   function naPlansze(e) {
     if (!cz) return;
@@ -6319,7 +6354,8 @@ window.ZdzWiesci = W;
   }
   function postaw() {
     var w = stanPola();
-    if (!mojRuch(w) || op.praca || wybrane < 0 || typeof op.naPostaw !== 'function') return;
+    if (!mojRuch(w) || op.praca || typeof op.naPostaw !== 'function') return;
+    if (wybrane < 0) { podpowiedz(); return; }
     op.naPostaw(wybrane);
   }
   function naPrzycisk(e) {
@@ -6339,13 +6375,13 @@ window.ZdzWiesci = W;
       var p = R.piatkaKrok(wybrane >= 0 ? wybrane : -1, e.key), pl = String(op.partia.plansza), krok = 0;
       while (pl.charAt(p) !== '.' && krok++ < 15) { var n = R.piatkaKrok(p, e.key); if (n === p) break; p = n; }      // przez zajęte pola do najbliższego wolnego
       if (pl.charAt(p) === '.') wybierz(p);
-    } else if (e.key === 'Enter' && !(a && a.tagName === 'BUTTON') && wybrane >= 0) { e.preventDefault(); postaw(); }
+    } else if (e.key === 'Enter' && !(a && a.tagName === 'BUTTON') && mojRuch(w) && !op.praca) { e.preventDefault(); postaw(); }
     else if (e.key === 'Escape' && wybrane >= 0) { e.preventDefault(); wybrane = -1; rysuj(); }
   }
 
   /* ───────────── API ───────────── */
   function ustaw(miejsce, opcje) {
-    if (!miejsce) { if (el) zdejmij(); op = {}; wybrane = -1; partiaId = 0; ostatniGlos = ''; return; }
+    if (!miejsce) { if (el) zdejmij(); op = {}; wybrane = -1; partiaId = 0; ostatniGlos = ''; podpowiedzDo = 0; clearTimeout(podpowiedzT); return; }
     op = opcje || {};
     if (!op.partia) return;
     if (op.partia.id !== partiaId) { partiaId = op.partia.id; wybrane = -1; ostatniGlos = ''; }
@@ -6360,8 +6396,9 @@ window.ZdzWiesci = W;
   }
   function stan() {
     var p = op.partia || {}, w = el && op.partia ? stanPola() : {};
-    return { jest: !!el, partia: p.id || 0, wybrane: wybrane, stan: w.stan || '', tytul: w.tytul || '', ruch: w.ruch, bilans: w.bilans || '', aktywny: w.aktywny || '',
-      przycisk: w.przycisk ? w.przycisk.a : '', podpis: w.podpis || '', bok: wymiar.bok || 0, szer: wymiar.szer || 0, ster: wymiar.ster || 0, obok: !!wymiar.obok, razem: wymiar.razem || 0 };
+    return { jest: !!el, partia: p.id || 0, wybrane: wybrane, stan: w.stan || '', tytul: w.tytul || '', opis: w.opis || '', ruch: w.ruch, bilans: w.bilans || '', aktywny: w.aktywny || '',
+      przycisk: w.przycisk ? w.przycisk.a : '', wylaczony: w.przycisk ? !!w.przycisk.wylaczony : null, podpis: w.podpis || '', wyroznij: !!w.wyroznij,
+      bok: wymiar.bok || 0, szer: wymiar.szer || 0, ster: wymiar.ster || 0, obok: !!wymiar.obok, razem: wymiar.razem || 0 };
   }
   window.ZdzPiatka = { ustaw: ustaw, stan: stan, ikona: ikona };
 })();
