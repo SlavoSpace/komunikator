@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-14 18:51 · 556f56c">
+<meta name="zdzislaw-wersja" content="2026-12-15 10:01 · 8c8a762">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -237,12 +237,25 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
   .zd .zd-dymek.zd-dymek-u{padding:10px 10px 12px}
   .zd .zd-ut-w,.zd .zd-ut-d{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr);column-gap:4px;margin:0 -6px;padding:2px 6px}
   .zd .zd-ut-d{grid-template-columns:minmax(0,1fr) auto}
+  .zd .zd-ut-r,.zd .zd-ut-d{margin-top:9px}      /* odstęp nad Razem jak na szerszych ekranach (skrót margin wyżej go zerował) */
   .zd .zd-ut-h{font-size:11px}
   .zd .zd-ut-g{font-size:10px;letter-spacing:.02em}
   .zd .zd-ut-k b,.zd .zd-ut-k i{font-size:12px}
   .zd .zd-ut-k small,.zd .zd-ut-h small{font-size:10px}
   .zd .zd-ut-d .zd-ut-k b{font-size:17px;line-height:24px}
   .zd .zd-ut-r::before,.zd .zd-ut-d::before{left:6px;right:6px}
+}
+/* „Przyjęto” (słowo „przyjęto”, wersja 0.22): ta sama karta, siedem kolejnych dni zamiast godzin. Dzień od lewej — nazwa krojem
+   tekstu, pod nią data krojem liczb; liczba zamówień i kwota do prawej, na wspólnych liniach. Kwota w barwie „Przyjęto”
+   (bursztyn, jak w karcie „Utarg”), liczba zamówień w barwie tekstu. Kolumny liczb mają stałą szerokość (liczba do czterech
+   cyfr, kwota do „123 456 zł”), resztę bierze dzień — „Poniedziałek” mieści się także na telefonie 320 px. */
+.zd .zd-p7 .zd-ut-w{grid-template-columns:minmax(0,1fr) 44px 84px}
+.zd .zd-p7 .zd-ut-g .zd-p7-i{text-align:right}
+.zd .zd-p7 .zd-ut-h{font-family:inherit;font-size:14px}
+.zd .zd-p7 .zd-ut-h small{font-family:var(--mono);letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+@media (max-width:359px){
+  .zd .zd-p7 .zd-ut-w{grid-template-columns:minmax(0,1fr) 36px 68px}
+  .zd .zd-p7 .zd-ut-h{font-size:13px}
 }
 /* powiększone zdjęcie: na całym ekranie, zamknięcie przyciskiem, Esc albo stuknięciem obok */
 .zd .zd-podglad{position:fixed;inset:0;z-index:2200;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));background:rgba(6,9,8,.94);display:flex;align-items:center;justify-content:center}
@@ -3302,6 +3315,47 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     return b;
   }
 
+  /* ───────────── „przyjęto” u ZDZISŁAWA: zamówienia przyjęte na 7 kolejnych dni (wersja 0.22, 15.12.2026) ─────────────
+     Prośba Sławka z 15.12.2026, 09:01: słowo „przyjęto” pokazuje — w wyglądzie karty „Utarg” i też na minutę — ile zamówień
+     przyjęto na siedem następnych dni, licząc od jutra (we wtorek: środa … wtorek). Liczy się to samo „Przyjęto” co w „utargu”:
+     dowozy i odbiory potwierdzone w DYSZY, w dniu swojego przedziału; kwota brutto z DYSZY. Baza ma z DYSZY tylko dzień bieżący,
+     więc o kolejne dni pyta DYSZĘ funkcja „zdzislaw-przyjeto” (na prośbę osoby z rolą „Utarg”; migracja 023) — bez AI.
+     Migawka z bazy: { od: 'RRRR-MM-DD' (jutro doby pracy — do 4:00 trwa miniony dzień), dni: { 'RRRR-MM-DD': [zamówień, grosze] }
+     (tylko dni, w których coś jest), dzien i mi — kiedy DYSZA odpowiedziała, w zapisie migawki „utarg” (nagłówek: utargKiedy) }. */
+  /** polecenie w oknie ZDZISŁAWA: samo słowo „przyjęto” (wielkość liter dowolna, „przyjeto” bez ogonka też; może mieć znak na końcu) */
+  function przyjetoPolecenie(tekst) {
+    var t = String(tekst == null ? '' : tekst);
+    if (t.normalize) t = t.normalize('NFC');                         // „ę” złożone z „e” i osobnego ogonka (niektóre klawiatury)
+    return /^\s*przyj[ęe]to\s*[?!.]?\s*$/i.test(t);
+  }
+  var DNI_DUZE = ['Niedziela', 'Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota'];
+  /** migawka → { wiersze: [{ dzien: 'RRRR-MM-DD', nazwa: 'Środa', data: '16.12', p: [zamówień, pełne złote] } × 7], razem: [zamówień, pełne złote] };
+      dni liczone z zapisu „od” (bez strefy urządzenia); dzień bez zamówień ma parę [0, 0] — rysuje się jako „—”; bez „od” — bez wierszy.
+      Kwoty jak w „utargu”: wiersz w pełnych złotych (połówki w górę), „Razem” — zaokrąglona suma groszy. */
+  function przyjetoTabela(m) {
+    m = m || {};
+    var c = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(m.od || '')), dni = m.dni && typeof m.dni === 'object' ? m.dni : {}, wiersze = [], S = [0, 0], i, d, klucz, x, ile, gr;
+    if (!c) return { wiersze: [], razem: [0, 0] };
+    for (i = 0; i < 7; i++) {
+      d = new Date(Date.UTC(Number(c[1]), Number(c[2]) - 1, Number(c[3]) + i));
+      klucz = d.getUTCFullYear() + '-' + dwa(d.getUTCMonth() + 1) + '-' + dwa(d.getUTCDate());
+      x = dni[klucz];
+      ile = x && x.length === 2 ? Math.max(0, Math.round(Number(x[0]) || 0)) : 0;
+      gr = x && x.length === 2 ? Math.max(0, Math.round(Number(x[1]) || 0)) : 0;
+      S[0] += ile; S[1] += gr;
+      wiersze.push({ dzien: klucz, nazwa: DNI_DUZE[d.getUTCDay()], data: d.getUTCDate() + '.' + dwa(d.getUTCMonth() + 1), p: [ile, utargZlote(gr)] });
+    }
+    return { wiersze: wiersze, razem: [S[0], utargZlote(S[1])] };
+  }
+  /** notka pod tabelą, gdy DYSZA nie odpowiedziała i ZDZISŁAW pokazuje ostatnie liczby tych samych dni (godzina z migawki: „9:14”, po północy „0:05”) */
+  function przyjetoStare(m) {
+    var mi = Number(m && m.mi) || 0;
+    return 'DYSZA teraz nie odpowiada — liczby z ' + (Math.floor(mi / 60) % 24) + ':' + dwa(mi % 60) + '.';
+  }
+  /** odstępy dopytywania bazy po prośbie (ms): funkcja pyta DYSZĘ zwykle 2–4 sekundy; razem niecałe pół minuty */
+  var PRZYJETO_KIEDY = [1200, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 6000];
+  function przyjetoKiedy(n) { return PRZYJETO_KIEDY[n - 1] || 0; }
+
   /* ───────────── Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026) ─────────────
      Gra nr 5 komunikatora (prośba Sławka z 14.12.2026, 17:22; zasady potwierdzone 17:42; znak ważki — wersja C „Żeton”, 17:46):
      zwrot „play five” w rozmowie we dwoje wysyła zaproszenie, partia zaczyna się po „Gram”; zaczyna zapraszający (pastylki),
@@ -3465,6 +3519,7 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     ogPolecenie: ogPolecenie, ogKolor: ogKolor, ogCzas: ogCzas, ogDoNapis: ogDoNapis, ogDoKiedy: ogDoKiedy, ogMinelo: ogMinelo, ogCzeka: ogCzeka,
     utargPolecenie: utargPolecenie, utargZlote: utargZlote, utargZl: utargZl, utargTabela: utargTabela, utargKiedy: utargKiedy, utargStare: utargStare,
     UTARG_ZYJE: UTARG_ZYJE, utargZywe: utargZywe, utargBudzik: utargBudzik,
+    przyjetoPolecenie: przyjetoPolecenie, przyjetoTabela: przyjetoTabela, przyjetoStare: przyjetoStare, przyjetoKiedy: przyjetoKiedy,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
@@ -3563,10 +3618,11 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     }
     /** szturchnięcie funkcji „zdzislaw-push” (bez czekania i bez odczytu odpowiedzi): {} — wyślij, co czeka w kolejce;
         { akcja: 'klucz' } — przygotuj klucz aplikacji do powiadomień. Gdy się nie uda, kolejkę i tak bierze co minutę pg_cron.
-        nazwa 'zdzislaw-zamowienie' (wersja 0.11) — zapytaj DYSZĘ o zamówienia, które czekają na sprawdzenie (ta sama zasada). */
+        nazwa 'zdzislaw-zamowienie' (wersja 0.11) — zapytaj DYSZĘ o zamówienia, które czekają na sprawdzenie (ta sama zasada);
+        nazwa 'zdzislaw-przyjeto' (wersja 0.22) — zapytaj DYSZĘ o zamówienia przyjęte na 7 kolejnych dni, gdy w bazie czeka prośba. */
     function szturchnij(tresc, nazwa) {
       try {
-        fetch(url + '/functions/v1/' + (nazwa === 'zdzislaw-zamowienie' ? nazwa : 'zdzislaw-push'), { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
+        fetch(url + '/functions/v1/' + (nazwa === 'zdzislaw-zamowienie' || nazwa === 'zdzislaw-przyjeto' ? nazwa : 'zdzislaw-push'), { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
           headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(tresc || {}) }).catch(function () { /* wyśle cron */ });
       } catch (e) { /* wyśle cron */ }
     }
@@ -6365,7 +6421,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -6591,7 +6647,7 @@ window.ZdzWiesci = W;
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
-    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null;
+    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null; S.przyjeto = false;
     S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {}, wazka: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
@@ -6821,11 +6877,12 @@ window.ZdzWiesci = W;
   // utarg u ZDZISŁAWA („Sprzedano i przyjęto” po słowie „utarg”, wersja 0.20): rolę „Utarg” sprawdza baza (zdzislaw_utarg_ja) —
   // przy starcie, a u osoby bez roli jeszcze raz, gdy napisze „utarg” (rola nadana w Managerze działa bez ponownego logowania).
   // Bez roli słowo „utarg” jest zwykłym tekstem i ZDZISŁAW o utargu nie wspomina. Baza bez migracji 021: S.utargBaza = false
-  // i strona więcej nie pyta.
+  // i strona więcej nie pyta. Od wersji 0.22 ta sama odpowiedź mówi, czy baza zna słowo „przyjęto” (pole „przyjeto”, migracja 023;
+  // ta sama rola „Utarg”) — na bazie bez 023 pola nie ma i „przyjęto” jest zwykłym tekstem.
   async function sprawdzUtarg() {
     if (S.utargBaza === false) return;
-    try { var u = await baza.rpc('zdzislaw_utarg_ja', {}); S.utarg = !!(u && u.wolno); S.utargBaza = true; }
-    catch (e) { S.utarg = false; if (brakFunkcji(e)) S.utargBaza = false; }
+    try { var u = await baza.rpc('zdzislaw_utarg_ja', {}); S.utarg = !!(u && u.wolno); S.przyjeto = !!(u && u.wolno && u.przyjeto); S.utargBaza = true; }
+    catch (e) { S.utarg = false; S.przyjeto = false; if (brakFunkcji(e)) S.utargBaza = false; }
   }
   function nieprzeczytane() {
     return ((S.start && S.start.rozmowy) || []).reduce(function (s, r) { return s + (r.nowe || 0) + (r.blokada ? r.ukryte || 0 : 0); }, 0);
@@ -8402,6 +8459,11 @@ window.ZdzWiesci = W;
       if (S.etap !== 'app') return;
       if (S.utarg) { await utargOdZdzislawa(pyt); return; }
     }
+    if (R.przyjetoPolecenie(tekst)) {                                  // „przyjęto” — zamówienia przyjęte na 7 kolejnych dni (rola „Utarg”)
+      if (!S.przyjeto) await sprawdzUtarg();
+      if (S.etap !== 'app') return;
+      if (S.przyjeto) { await przyjetoOdZdzislawa(pyt); return; }
+    }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
     var zm = S.wn.ok ? R.zmianaPolecenie(tekst) : null;                // „Zmiana Ab12-Cd34”, „Ab12-Cd34 na gotówkę poproszę”
@@ -8439,6 +8501,8 @@ window.ZdzWiesci = W;
   // godzin z tabel, które DYSZA zasila co minutę), wiersze liczy R.utargTabela. Nic nie trafia do rozmów ani do powiadomień.
   // Od wersji 0.20.1 karta żyje minutę: potem znika z rozmowy razem ze słowem, którym ją wywołano (pyt — wpis z tym słowem).
   // Nowe „utarg” przed upływem minuty zastępuje poprzednią kartę — na ekranie jest najwyżej jedna, z minutą liczoną od nowa.
+  // Od wersji 0.22 minutę ma też karta „Przyjęto”; wpisy niosą znak `minuta` („utarg” albo „przyjeto”) i nowa karta zastępuje
+  // tylko poprzednią kartę tego samego rodzaju — obie mogą stać obok siebie, każda ze swoją minutą.
   async function utargOdZdzislawa(pyt) {
     var p = zdzDodaj({ od: 'z', typ: 'utarg-liczy' });
     render('dol');
@@ -8446,17 +8510,61 @@ window.ZdzWiesci = W;
       var odp = await baza.rpc('zdzislaw_utarg', {});
       if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;          // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
       if (odp && odp.wolno !== false && odp.migawka) {
-        S.zdz = S.zdz.filter(function (x) { return !x.znika; });     // poprzednia karta i jej słowo ustępują nowej
+        S.zdz = S.zdz.filter(function (x) { return !(x.znika && x.minuta !== 'przyjeto'); });     // poprzednia karta „Utarg” i jej słowo ustępują nowej
         p.typ = 'utarg'; p.u = odp.migawka;
-        p.znika = Date.now() + R.UTARG_ZYJE;
-        if (pyt) pyt.znika = p.znika;
+        p.znika = Date.now() + R.UTARG_ZYJE; p.minuta = 'utarg';
+        if (pyt) { pyt.znika = p.znika; pyt.minuta = 'utarg'; }
         utargSprzatnij();                                             // ustawia budzik na chwilę zniknięcia
       }
-      else if (odp && odp.wolno === false) { S.utarg = false; p.typ = 'tekst'; p.tekst = 'Utarg pokazuję osobom z rolą „Utarg”.'; }      // rola zdjęta w trakcie pracy
+      else if (odp && odp.wolno === false) { S.utarg = false; S.przyjeto = false; p.typ = 'tekst'; p.tekst = 'Utarg pokazuję osobom z rolą „Utarg”.'; }      // rola zdjęta w trakcie pracy
       else { p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.'; }
     } catch (e) {
       if (koniecSesji(e)) return;
       p.typ = 'blad'; p.tekst = 'Nie udało się policzyć utargu. Spróbuj za chwilę.';
+    }
+    if (S.etap === 'app') render('dol');
+  }
+  // słowo „przyjęto” u ZDZISŁAWA (wersja 0.22): ile zamówień przyjęto na siedem kolejnych dni, licząc od jutra — karta w wyglądzie
+  // „Utargu”, tylko na ekranie pytającego, dla osób z rolą „Utarg” (sprawdza ją baza przy każdym pytaniu), też na minutę.
+  // Baza ma z DYSZY tylko dzień bieżący, więc liczby kolejnych dni daje funkcja „zdzislaw-przyjeto”: baza zapisuje prośbę
+  // (zdzislaw_przyjeto, migracja 023), strona szturcha funkcję i dopytuje bazę (R.przyjetoKiedy: po 1,2 s, potem coraz rzadziej,
+  // razem niecałe pół minuty). Liczby nie starsze niż 5 minut baza oddaje od razu. Gdy DYSZA nie odpowie: ostatnie liczby tych
+  // samych dni z notką albo zdanie o niepowodzeniu. Nic nie trafia do rozmów ani do powiadomień.
+  var PRZYJETO_CO = Array.isArray(KONF.przyjetoKiedy) ? KONF.przyjetoKiedy : null;      // tylko testy: krótsze odstępy dopytywania
+  function przyjetoKiedy(n) { return PRZYJETO_CO ? PRZYJETO_CO[n - 1] || 0 : R.przyjetoKiedy(n); }
+  async function przyjetoOdZdzislawa(pyt) {
+    var p = zdzDodaj({ od: 'z', typ: 'przyjeto-pyta' }), n = 0;
+    var pokaz = function (m, stare) {
+      S.zdz = S.zdz.filter(function (x) { return !(x.znika && x.minuta === 'przyjeto'); });     // poprzednia karta „Przyjęto” i jej słowo ustępują nowej
+      p.typ = 'przyjeto'; p.u = m; p.stare = !!stare;
+      p.znika = Date.now() + R.UTARG_ZYJE; p.minuta = 'przyjeto';
+      if (pyt) { pyt.znika = p.znika; pyt.minuta = 'przyjeto'; }
+      utargSprzatnij();                                               // ustawia budzik na chwilę zniknięcia
+    };
+    render('dol');
+    try {
+      for (;;) {
+        var odp = await baza.rpc('zdzislaw_przyjeto', { p_zlec: n === 0 });
+        if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;        // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
+        if (odp && odp.wolno === false) {                             // rola zdjęta w trakcie pracy
+          S.utarg = false; S.przyjeto = false; p.typ = 'tekst'; p.tekst = 'Przyjęte zamówienia pokazuję osobom z rolą „Utarg”.'; break;
+        }
+        if (odp && odp.migawka) { pokaz(odp.migawka, false); break; }
+        if (odp && odp.czeka && przyjetoKiedy(n + 1)) {
+          n++;
+          if (n === 1 || n === 4) baza.szturchnij({}, 'zdzislaw-przyjeto');      // drugie szturchnięcie na wypadek, gdyby pierwsze zginęło (funkcja nie robi tej samej pracy dwa razy)
+          await czekaj(przyjetoKiedy(n));
+          if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;
+          continue;
+        }
+        if (odp && odp.stara) { pokaz(odp.stara, true); break; }      // DYSZA nie odpowiedziała: ostatnie liczby tych samych dni, z notką
+        p.typ = 'blad';
+        p.tekst = odp && odp.czeka ? 'DYSZA jeszcze nie odpowiedziała. Napisz „przyjęto” ponownie za chwilę.' : 'Nie udało się sprawdzić przyjętych zamówień. Spróbuj za chwilę.';
+        break;
+      }
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      p.typ = 'blad'; p.tekst = 'Nie udało się sprawdzić przyjętych zamówień. Spróbuj za chwilę.';
     }
     if (S.etap === 'app') render('dol');
   }
@@ -9846,11 +9954,28 @@ window.ZdzWiesci = W;
       '<span class="zd-ut-k"><b>' + esc(R.utargZl(t.dnia[1])) + '</b><small>' + t.dnia[0] + ' zam.</small></span></div>' +
       (R.utargStare(m) ? '<p class="zd-ut-u" data-test="utarg-stare">' + esc(R.utargStare(m)) + '</p>' : '') + '</div>';
   }
+  // karta „Przyjęto” (słowo „przyjęto”, wersja 0.22): siedem kolejnych dni w trzech kolumnach — Dzień, Zam. (liczba zamówień), Kwota — i Razem.
+  // m — migawka z bazy; wiersze liczy R.przyjetoTabela; stare — DYSZA nie odpowiedziała, to ostatnie liczby tych samych dni.
+  // Wygląd karty „Utarg” (te same klasy), kolumny w odmianie zd-p7.
+  function htmlPrzyjeto(m, stare) {
+    var t = R.przyjetoTabela(m), ile = function (x) { return '<span class="zd-ut-k zd-p7-i" role="cell">' + (x[0] ? '<b>' + x[0] + '</b>' : '<i>—</i>') + '</span>'; },
+      kw = function (x) { return '<span class="zd-ut-k zd-ut-p" role="cell">' + (x[0] || x[1] ? '<b>' + esc(R.utargZl(x[1])) + '</b>' : '<i>—</i>') + '</span>'; };
+    var h = '<div class="zd-ut zd-p7" data-test="przyjeto"><div class="zd-ut-n"><b>Przyjęto</b><span data-test="przyjeto-kiedy">' + esc(R.utargKiedy(m)) + '</span></div>' +
+      '<div class="zd-ut-t" role="table" aria-label="Zamówienia przyjęte na 7 kolejnych dni"><div class="zd-ut-w zd-ut-g" role="row"><span role="columnheader">Dzień</span>' +
+      '<span class="zd-p7-i" role="columnheader" aria-label="Zamówień">Zam.</span><span class="zd-ut-p" role="columnheader">Kwota</span></div>';
+    t.wiersze.forEach(function (w) {
+      h += '<div class="zd-ut-w" role="row" data-test="przyjeto-wiersz" data-dzien="' + esc(w.dzien) + '"><span class="zd-ut-h" role="rowheader">' + esc(w.nazwa) +
+        '<small>' + esc(w.data) + '</small></span>' + ile(w.p) + kw(w.p) + '</div>';
+    });
+    return h + '<div class="zd-ut-w zd-ut-r" role="row" data-test="przyjeto-razem"><span class="zd-ut-h" role="rowheader">Razem</span>' + ile(t.razem) + kw(t.razem) + '</div></div>' +
+      (stare ? '<p class="zd-ut-u" data-test="przyjeto-stare">' + esc(R.przyjetoStare(m)) + '</p>' : '') + '</div>';
+  }
   function htmlZdzislaw() {
     var j = ja(), kodem = S.zamOk ? ' Wpisz kod zamówienia z DYSZY (na przykład Ab12-Cd34), a pokażę zamówienie.' : '';
     var zmiana = S.wn.wnioskuje ? ' Napisz „Zmiana” i kod zamówienia, a przygotuję wniosek o zmianę płatności dowozu' + (S.wn.grupa ? ' — trafi do grupy ' + esc(S.wn.grupa.nazwa) : '') + '.' : '';
     if (baza015() && mojeGrupy().length) zmiana += ' Napisz „Ogłoszenie”, a przygotuję kartkę z ogłoszeniem dla grupy.';
     if (S.utarg) zmiana += ' Napisz „utarg”, a na minutę pokażę sprzedane i przyjęte według godzin.';
+    if (S.przyjeto) zmiana += ' Napisz „przyjęto”, a na minutę pokażę zamówienia przyjęte na 7 kolejnych dni.';
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -9863,7 +9988,7 @@ window.ZdzWiesci = W;
     var wDymkach = {};
     S.zdz.forEach(function (p) { if (p.typ === 'wniosek') wDymkach[p.wid] = true; });
     S.wn.moje.forEach(function (id) { var w = S.wn.lista[id]; if (w && !wDymkach[id]) h += dymekZdz(htmlWniosek(w, 'zdz'), 'zdz-wniosek', 'zd-dymek-w'); });
-    // wpis z polem `znika` (karta „Utarg” i słowo, którym ją wywołano) żyje do tej chwili; data-zn — po tym znaku
+    // wpis z polem `znika` (karta „Utarg” albo „Przyjęto” i słowo, którym ją wywołano) żyje do tej chwili; data-zn — po tym znaku
     // utargZEkranu() zdejmuje go z ekranu, gdy rysowanie rozmowy czeka
     var teraz = Date.now();
     S.zdz.forEach(function (p) {
@@ -9879,6 +10004,8 @@ window.ZdzWiesci = W;
         ? '<button type="button" class="zd-btn zd-btn-m zd-wn-b" data-a="wn-zmiana" data-kod="' + esc(p.z.kod) + '" data-test="wn-zmiana">Zmień płatność</button>' : ''), 'zdz-zamowienie', 'zd-dymek-z');
       else if (p.typ === 'utarg-liczy') h += dymekZdz('Liczę utarg…', 'zdz-szuka');
       else if (p.typ === 'utarg') h += dymekZdz(htmlUtarg(p.u), 'zdz-utarg', 'zd-dymek-u', zn);
+      else if (p.typ === 'przyjeto-pyta') h += dymekZdz('Pytam DYSZĘ o przyjęte zamówienia…', 'zdz-szuka');
+      else if (p.typ === 'przyjeto') h += dymekZdz(htmlPrzyjeto(p.u, p.stare), 'zdz-przyjeto', 'zd-dymek-u', zn);
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
