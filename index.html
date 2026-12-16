@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-16 03:56 · 8d1bc5b">
+<meta name="zdzislaw-wersja" content="2026-12-16 15:09 · 614fbdc">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1108,6 +1108,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-wrz-po b{font-size:15px;line-height:22px;font-weight:600;color:var(--tekst)}
 .zd .zd-wrz-po1{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--tekst2)}
 .zd .zd-wrz-po1 svg{flex:0 0 auto;color:var(--akcent)}
+.zd .zd-wrz-sj{font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
 .zd .zd-wrz-ml{font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
 .zd .zd-wrz-ml.zd-ok{color:var(--akcent)}
 .zd .zd-wrz-ml.zd-zle{color:var(--bursztyn)}
@@ -3543,11 +3544,14 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   }
   /** potwierdzenie po wysłaniu: „2 koperty · razem 2 100,00 zł” */
   function wrzPotwierdzenie(ile, suma) { return wrzIle(ile) + ' · razem ' + zl(suma); }
-  /** stan maila zgłoszenia → { tekst, rodzaj: '' | 'ok' | 'zle' }; koniec — strona przestała dopytywać bazę */
+  /** od wersji 0.23.1 (16.12.2026): zgłoszone koperty widać od razu w Sejfie, w kolumnie „Wrzutnia” — tam czekają na „Przyjmij” */
+  var WRZ_W_SEJFIE = 'Koperty czekają w Sejfie na przyjęcie.';
+  /** stan maila zgłoszenia → { tekst, rodzaj: '' | 'ok' | 'zle' }; koniec — strona przestała dopytywać bazę.
+      Od 0.23.1 bez słów „na skrzynkę sejfu”: mail idzie do grupy „Wrzutnia” (adres tylko w bazie). */
   function wrzPoczta(stan, koniec) {
-    if (stan === 'wyslano') return { tekst: 'Mail wysłany na skrzynkę sejfu.', rodzaj: 'ok' };
+    if (stan === 'wyslano') return { tekst: 'Mail wysłany.', rodzaj: 'ok' };
     if (stan === 'stoi') return { tekst: 'Mail nie wyszedł. Zgłoszenie jest zapisane — daj znać kierownikowi.', rodzaj: 'zle' };
-    return koniec ? { tekst: 'Mail jeszcze nie wyszedł — ponawiam wysyłkę co kilka minut.', rodzaj: 'zle' } : { tekst: 'Mail w drodze na skrzynkę sejfu.', rodzaj: '' };
+    return koniec ? { tekst: 'Mail jeszcze nie wyszedł — ponawiam wysyłkę co kilka minut.', rodzaj: 'zle' } : { tekst: 'Mail w drodze.', rodzaj: '' };
   }
   /** po ilu milisekundach n-te pytanie o stan maila (0 — koniec dopytywania) */
   function wrzKiedy(n) { return WRZ_CZEKA[n - 1] || 0; }
@@ -3727,7 +3731,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     przyjetoPolecenie: przyjetoPolecenie, przyjetoTabela: przyjetoTabela, przyjetoStare: przyjetoStare, przyjetoKiedy: przyjetoKiedy,
     WRZ_MAKS: WRZ_MAKS, WRZ_MAKS_GR: WRZ_MAKS_GR, WRZ_ZNACZKI: WRZ_ZNACZKI, wrzutniaPolecenie: wrzutniaPolecenie, wrzDzien: wrzDzien, wrzDni: wrzDni, wrzDzienOk: wrzDzienOk,
     wrzNowa: wrzNowa, wrzOdswiez: wrzOdswiez, wrzKwotaPole: wrzKwotaPole, wrzIle: wrzIle, wrzStan: wrzStan, wrzWiersz: wrzWiersz, wrzZnaczek: wrzZnaczek, wrzNastepna: wrzNastepna,
-    wrzUsun: wrzUsun, wrzDoWyslania: wrzDoWyslania, wrzPoWyslaniu: wrzPoWyslaniu, wrzPotwierdzenie: wrzPotwierdzenie, wrzPoczta: wrzPoczta, wrzKiedy: wrzKiedy,
+    wrzUsun: wrzUsun, wrzDoWyslania: wrzDoWyslania, wrzPoWyslaniu: wrzPoWyslaniu, wrzPotwierdzenie: wrzPotwierdzenie, WRZ_W_SEJFIE: WRZ_W_SEJFIE, wrzPoczta: wrzPoczta, wrzKiedy: wrzKiedy,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
@@ -10391,6 +10395,7 @@ window.ZdzWiesci = W;
       var m = R.wrzPoczta(p.poczta, p.pocztaKoniec);
       h += '<div class="zd-wrz-po" role="status" data-test="wrz-potwierdzenie"><b data-test="wrz-poinformowano">Poinformowano o wrzuceniu kopert</b>' +
         '<span class="zd-wrz-po1">' + WRZ_IK.ptaszek + '<span data-test="wrz-razem">' + esc(R.wrzPotwierdzenie(p.wyslane.ile, p.wyslane.suma)) + '</span></span>' +
+        '<span class="zd-wrz-sj" data-test="wrz-sejf">' + esc(R.WRZ_W_SEJFIE) + '</span>' +                  // 0.23.1: koperty są już w Sejfie (kolumna „Wrzutnia”)
         '<span class="zd-wrz-ml' + (m.rodzaj ? ' zd-' + m.rodzaj : '') + '" data-test="wrz-poczta" data-poczta="' + esc(p.pocztaKoniec && p.poczta === 'czeka' ? 'ponawia' : p.poczta) + '">' + esc(m.tekst) + '</span></div>';
     }
     return h + '</div>';
