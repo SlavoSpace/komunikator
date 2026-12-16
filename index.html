@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-15 14:35 · 95434bb">
+<meta name="zdzislaw-wersja" content="2026-12-16 03:56 · 8d1bc5b">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1056,6 +1056,73 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
 .zd .zd-pi-p.zd-pi-pw{color:var(--bursztyn);font-weight:600}
 .zd .zd-pi-p.zd-pi-pz{color:var(--bursztyn)}
 
+/* ───────── wersja 0.23 (16.12.2026): „wrzutnia” — koperty wrzucone do sejfu, koperta pocztowa u ZDZISŁAWA ─────────
+   Wygląd wybrany przez Sławka 16.12.2026 (wariant B „Koperta pocztowa”). Koperta stoi w rozmowie bez dymka: zaklejone koperty
+   (wiersze 44 px), koperta otwarta, dwa przyciski i wiersz z sumą albo uwagą to osobne pola na tle kafla — wszystkie w barwie
+   dymka ZDZISŁAWA, bez ramek. Na kopercie: okrągły stempel z dniem (pod nim niewidoczne pole daty — stuknięcie otwiera wybór
+   dnia), fale stempla, dwa znaczki z ząbkami (wybrany w barwie akcentu) i okienko z kwotą (bursztyn, krój liczb). Po wysłaniu
+   zamiast koperty stoi potwierdzenie w kształcie dymka. Na telefonie koperta sięga prawej krawędzi pola pisania, na komputerze
+   ma 348 px (jak karta „Utarg”). Pola dotykowe: stempel 66 px, znaczki 46 × 56 px, przyciski 48 px, usunięcie 44 × 44 px. */
+html.zd{--wrzPole:var(--tlo);--wrzZnaczek:#34483D}
+html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
+.zd .zd-dymek.zd-dymek-wrz{width:348px;padding:0;border-radius:0;background:transparent;white-space:normal}
+.zd .zd-wrz{display:flex;flex-direction:column;gap:8px;min-width:0;font-variant-numeric:tabular-nums}
+.zd .zd-wrz-l{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.zd .zd-wrz-z{display:flex;align-items:center;gap:10px;height:44px;padding-left:12px;border-radius:8px;background:var(--pow2);color:var(--tekst2)}
+.zd .zd-wrz-z.zd-wrz-zp{padding-right:10px}
+.zd .zd-wrz-z>svg{flex:0 0 auto}
+.zd .zd-wrz-zd{font-size:14px;line-height:20px;white-space:nowrap}
+.zd .zd-wrz-zm{flex:0 0 auto;width:20px;height:24px;border-radius:1px;outline:2px dotted var(--pow2);outline-offset:-1px;background:var(--akcent);color:var(--naAkcencie);font-size:12px;line-height:24px;font-weight:700;text-align:center}
+.zd .zd-wrz-zk{min-width:0;margin-left:auto;padding-right:2px;font-family:var(--mono);font-size:15px;line-height:20px;font-weight:500;color:var(--bursztyn);white-space:nowrap;word-spacing:-.32em}
+.zd .zd-wrz-x{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:var(--tekst2)}
+.zd .zd-wrz-f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.zd .zd-wrz-k{display:flex;flex-direction:column;gap:14px;padding:16px 16px 18px;border-radius:8px;background:var(--pow2)}
+.zd .zd-wrz-g{display:flex;align-items:center;gap:6px}
+.zd .zd-wrz-st{position:relative;flex:0 0 auto;width:66px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;border:1.5px solid var(--tekst2);box-shadow:inset 0 0 0 3px var(--pow2),inset 0 0 0 4px var(--tekst2);color:var(--tekst2);transform:rotate(-9deg)}
+.zd .zd-wrz-st1{font-size:9px;line-height:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.zd .zd-wrz-st2{font-family:var(--mono);font-size:16px;line-height:19px;font-weight:600;color:var(--tekst)}
+.zd .zd-wrz-st3{font-size:9px;line-height:11px;letter-spacing:.08em}
+.zd .zd-wrz-d{position:absolute;left:0;top:0;width:100%;height:100%;padding:0;border:0;border-radius:50%;opacity:0;font-size:16px;cursor:pointer}
+.zd .zd-wrz-d:disabled{cursor:default}
+.zd .zd-wrz-st:focus-within{outline:3px solid var(--fokus);outline-offset:2px}
+.zd .zd-wrz-fale{flex:0 0 auto;display:flex;color:var(--tekst2);opacity:.7;transform:rotate(-9deg)}
+.zd .zd-wrz-zn{flex:0 0 auto;margin-left:auto;display:flex;gap:12px}
+.zd .zd-wrz-m{flex:0 0 auto;width:46px;height:56px;border-radius:2px;outline:4px dotted var(--pow2);outline-offset:-2px;background:var(--wrzZnaczek);color:var(--tekst2);font-size:22px;line-height:56px;font-weight:700;text-align:center}
+.zd .zd-wrz-m[aria-pressed="true"]{background:var(--akcent);color:var(--naAkcencie)}
+.zd .zd-wrz-m:focus-visible{outline:4px dotted var(--pow2);outline-offset:-2px;box-shadow:0 0 0 3px var(--fokus)}
+.zd .zd-wrz-w{display:flex;flex-direction:column;gap:6px}
+.zd .zd-wrz-et{font-size:10px;line-height:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--tekst2)}
+.zd .zd-wrz-ok{height:76px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;background:var(--wrzPole);box-shadow:inset 0 2px 6px rgba(0,0,0,.18);cursor:text}
+.zd .zd-wrz-ok:focus-within{box-shadow:inset 0 2px 6px rgba(0,0,0,.18),0 0 0 1px var(--akcent)}
+.zd .zd-wrz-kw{min-width:0;max-width:calc(100% - 40px);padding:0;border:0;border-radius:0;background:transparent;color:var(--bursztyn);font-family:var(--mono);font-size:30px;line-height:38px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.zd .zd-wrz-kw::placeholder{color:var(--tekst2);opacity:.55}
+.zd .zd-wrz-kw:focus-visible{outline:none}
+.zd .zd-wrz-zl{flex:0 0 auto;font-size:16px;line-height:38px;color:var(--tekst2)}
+.zd .zd-wrz-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.zd .zd-wrz-b{height:48px;border-radius:8px;background:var(--pow2);color:var(--tekst);font-size:15px;line-height:20px;font-weight:600;text-align:center}
+.zd .zd-wrz-b.zd-wrz-bw{background:var(--akcent);color:var(--naAkcencie)}
+.zd .zd-wrz-b:disabled,.zd .zd-wrz-m:disabled,.zd .zd-wrz-kw:disabled{opacity:.55}
+.zd .zd-wrz-u{min-height:18px;font-size:13px;line-height:18px;color:var(--tekst2);text-align:center;text-wrap:pretty}
+.zd .zd-wrz-u.zd-zle{color:var(--bursztyn)}
+.zd .zd-wrz-po{display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:5px 16px 16px 16px;background:var(--pow2)}
+.zd .zd-wrz-po b{font-size:15px;line-height:22px;font-weight:600;color:var(--tekst)}
+.zd .zd-wrz-po1{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--tekst2)}
+.zd .zd-wrz-po1 svg{flex:0 0 auto;color:var(--akcent)}
+.zd .zd-wrz-ml{font-size:13px;line-height:18px;color:var(--tekst2);text-wrap:pretty}
+.zd .zd-wrz-ml.zd-ok{color:var(--akcent)}
+.zd .zd-wrz-ml.zd-zle{color:var(--bursztyn)}
+@media (hover:hover){
+  .zd .zd-wrz-b:hover:not(:disabled),.zd .zd-wrz-m:hover:not(:disabled){filter:brightness(1.08)}
+  .zd .zd-wrz-x:hover{color:var(--tekst)}
+}
+@media (max-width:719px){
+  .zd .zd-dymek.zd-dymek-wrz{flex:1 1 0;width:auto;max-width:none}
+}
+@media (max-width:359px){
+  .zd .zd-wrz-fale{display:none}
+  .zd .zd-wrz-k{padding:14px 12px 16px}
+}
+
 </style>
 </head>
 <body>
@@ -1856,6 +1923,12 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     if (/ZASTRZEZONE:przydomek/.test(m)) return 'To słowo jest zastrzeżone — nadać je może tylko Architekt.';
     if (/ZA_CZESTO:przydomek/.test(m)) return 'Przydomek zmienia się najwyżej raz na 30 dni.';
     if (/NIE_MA:osoba/.test(m)) return 'Tej osoby nie ma już w kartotece.';
+    // „wrzutnia” (wersja 0.23)
+    if (/BRAK_PRAWA:wrzutnia/.test(m)) return 'Koperty zgłasza osoba z rolą „Wrzutnia”.';
+    if (/ZA_CZESTO:wrzutnia/.test(m)) return 'Za dużo zgłoszeń w ciągu godziny. Spróbuj później.';
+    if (/ZLA_WARTOSC:koperta_dzien/.test(m)) return 'Dzień jednej z kopert jest spoza dozwolonych — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
+    if (/ZLA_WARTOSC:koperta_kwota/.test(m)) return 'Kwota jednej z kopert ma nietypowy zapis — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
+    if (/ZLA_WARTOSC:(koperty|koperta_znaczek|zgloszenie)/.test(m)) return 'Tego zgłoszenia nie umiem wysłać — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
     if (/ZA_CZESTO/.test(m)) return 'Za dużo prób naraz. Spróbuj za kilka minut.';
     if (/BRAK_URZADZEN/.test(m)) return 'Najpierw włącz powiadomienia na tym urządzeniu.';
     if (/ZLA_WARTOSC/.test(m)) return 'Przeglądarka podała nietypowe dane powiadomień. Wyłącz i włącz powiadomienia jeszcze raz.';
@@ -3367,6 +3440,118 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   var PRZYJETO_KIEDY = [1200, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 6000];
   function przyjetoKiedy(n) { return PRZYJETO_KIEDY[n - 1] || 0; }
 
+  /* ───────────── „wrzutnia” u ZDZISŁAWA: zgłoszenie kopert wrzuconych do sejfu (wersja 0.23, 16.12.2026) ─────────────
+     Słowo „wrzutnia”: dyspozytor po końcu dnia pracy zgłasza koperty wrzucone do sejfu. Koperta ma dzień (domyślnie dzień doby
+     pracy — do 4:00 trwa miniony dzień; liczy go baza), znaczek R (Restauracja) albo F (Fabryka) i kwotę. „Następna” zakleja
+     kopertę i otwiera kolejną, „Wyślij” wysyła wszystkie: baza zapisuje zgłoszenie (migracja 024), a mail idzie na skrzynkę
+     sejfu przez funkcję „zdzislaw-wrzutnia” — bez AI. Koperty żyją tylko w pamięci strony i znikają po wyjściu z rozmowy.
+     Tylko dla osób z rolą „Wrzutnia” (sprawdza ją baza).
+     Stan formularza: { dni: { dzien, dzis, od } — z bazy: domyślny, najpóźniejszy i najwcześniejszy dzień koperty,
+       k: [{ id, dzien, zn, gr }] — zaklejone koperty, f: { dzien, zn, kw } — koperta otwarta (kw to napis z pola kwoty),
+       nr — numer dla następnej zaklejonej }. Funkcje niczego nie zmieniają w podanym stanie — oddają nowy. */
+  var WRZ_MAKS = 20;                         // kopert w jednym zgłoszeniu (tyle przyjmuje baza)
+  var WRZ_MAKS_GR = 10000000;                // najwyższa kwota jednej koperty: 100 000 zł
+  var WRZ_ZNACZKI = [{ k: 'R', n: 'Restauracja' }, { k: 'F', n: 'Fabryka' }];
+  var WRZ_CZEKA = [1200, 2000, 3000, 4000, 6000, 8000];      // dopytywanie o stan maila po „Wyślij” (razem niecałe pół minuty)
+  var WRZ_PELNO = 'W jednym zgłoszeniu mieści się ' + WRZ_MAKS + ' kopert. Wyślij je i zacznij następne.';
+  var WRZ_PUSTO = 'Wybierz znaczek R albo F i wpisz kwotę.';
+  /** polecenie w oknie ZDZISŁAWA: samo słowo „wrzutnia” (wielkość liter dowolna, może mieć znak na końcu: „Wrzutnia.”) */
+  function wrzutniaPolecenie(tekst) { return /^\s*wrzutnia\s*[?!.]?\s*$/i.test(String(tekst == null ? '' : tekst)); }
+  /** „2026-12-15” → { dt: 'wt.', dm: '15.12', rok: '2026', txt: 'wt. 15.12' }; null — to nie jest prawdziwy dzień */
+  function wrzDzien(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso == null ? '' : iso));
+    if (!m) return null;
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    var dm = +m[3] + '.' + m[2];
+    return { dt: DNI_KR[d.getUTCDay()], dm: dm, rok: m[1], txt: DNI_KR[d.getUTCDay()] + ' ' + dm };
+  }
+  /** odpowiedź bazy (zdzislaw_wrzutnia_ja) → dni koperty { dzien, dzis, od }; null — osoba bez roli albo odpowiedź w nieznanej postaci */
+  function wrzDni(o) {
+    if (!o || o.wolno !== true || !wrzDzien(o.dzien) || !wrzDzien(o.dzis) || !wrzDzien(o.od)) return null;
+    if (!(o.od <= o.dzien && o.dzien <= o.dzis)) return null;
+    return { dzien: o.dzien, dzis: o.dzis, od: o.od };
+  }
+  /** czy dzień koperty mieści się w dozwolonych: od najwcześniejszego do dzisiejszego */
+  function wrzDzienOk(iso, dni) { return !!wrzDzien(iso) && !!dni && iso >= dni.od && iso <= dni.dzis; }
+  function wrzNowa(dni) { return { dni: dni, k: [], f: { dzien: dni.dzien, zn: '', kw: '' }, nr: 1 }; }
+  /** świeże dni z bazy dla zaczętego formularza: koperty i wpisana kwota zostają; dzień otwartej koperty spoza nowych
+      granic wraca do domyślnego (zaklejonych nie rusza — sprawdzi je baza przy wysyłce) */
+  function wrzOdswiez(w, dni) {
+    return { dni: dni, k: w.k, f: { dzien: wrzDzienOk(w.f.dzien, dni) ? w.f.dzien : dni.dzien, zn: w.f.zn, kw: w.f.kw }, nr: w.nr };
+  }
+  /** napis wpisany w pole kwoty → to, co pole przyjmuje: cyfry, spacja, przecinek i kropka, najwyżej 9 znaków */
+  function wrzKwotaPole(t) { return String(t == null ? '' : t).replace(/[^\d ,.\u00a0]/g, '').slice(0, 9); }
+  /** 1 koperta, 2 koperty, 5 kopert, 22 koperty (z twardą spacją) */
+  function wrzIle(n) {
+    var d = n % 10, s = n % 100;
+    return n + '\u00a0' + (n === 1 ? 'koperta' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'koperty' : 'kopert');
+  }
+  /** stan otwartej koperty i całego formularza: { gr — kwota pełnej koperty, pusta — bez znaczka i bez kwoty, pelna — dzień,
+      znaczek i poprawna kwota, zlaKwota — w polu stoi coś, co nie jest kwotą od 1 grosza do 100 000 zł, ile i suma — do
+      wysłania (zaklejone i pełna otwarta), brak — czego brakuje otwartej kopercie (zdanie dla osoby; puste, gdy niczego) } */
+  function wrzStan(w) {
+    var f = w.f, gr = kwotaZTekstu(f.kw), bezKwoty = !String(f.kw == null ? '' : f.kw).replace(/[\s\u00a0]/g, '');
+    var zlaKwota = !bezKwoty && (gr === null || gr < 1 || gr > WRZ_MAKS_GR);
+    var znOk = f.zn === 'R' || f.zn === 'F', dzOk = wrzDzienOk(f.dzien, w.dni);
+    var pusta = !znOk && bezKwoty, pelna = znOk && !bezKwoty && !zlaKwota && dzOk;
+    var brak = pelna || pusta ? '' : zlaKwota ? (gr !== null && gr > WRZ_MAKS_GR ? 'Najwyższa kwota jednej koperty to 100 000 zł.' : 'Wpisz kwotę, na przykład 1240 albo 1240,50.')
+      : !znOk ? 'Wybierz znaczek: R (Restauracja) albo F (Fabryka).' : bezKwoty ? 'Wpisz kwotę z koperty.' : 'Wybierz dzień koperty jeszcze raz.';
+    return { gr: pelna ? gr : 0, pusta: pusta, pelna: pelna, zlaKwota: zlaKwota, ile: w.k.length + (pelna ? 1 : 0),
+      suma: w.k.reduce(function (s, x) { return s + x.gr; }, 0) + (pelna ? gr : 0), brak: brak };
+  }
+  /** wiersz pod przyciskami: { tekst, rodzaj: '' | 'zle' } — błąd wysyłki, uwaga po stuknięciu, zła kwota w polu albo to, co
+      pójdzie („Do wysłania: 2 koperty · 2 100,00 zł”) */
+  function wrzWiersz(w, uwaga, blad) {
+    var s = wrzStan(w);
+    if (blad) return { tekst: blad, rodzaj: 'zle' };
+    if (uwaga) return { tekst: uwaga, rodzaj: 'zle' };
+    if (s.zlaKwota) return { tekst: s.brak, rodzaj: 'zle' };
+    return { tekst: s.ile ? 'Do wysłania: ' + wrzIle(s.ile) + ' · ' + zl(s.suma) : '', rodzaj: '' };
+  }
+  /** wybór znaczka: stuknięty drugi raz wraca do „bez znaczka” */
+  function wrzZnaczek(w, zn) {
+    if (zn !== 'R' && zn !== 'F') return w;
+    return { dni: w.dni, k: w.k, f: { dzien: w.f.dzien, zn: w.f.zn === zn ? '' : zn, kw: w.f.kw }, nr: w.nr };
+  }
+  /** „Następna”: { w: stan z zaklejoną kopertą i nową, pustą — na ten sam dzień } albo { uwaga: zdanie, czego brakuje } */
+  function wrzNastepna(w) {
+    var s = wrzStan(w);
+    if (w.k.length >= WRZ_MAKS) return { uwaga: WRZ_PELNO };
+    if (!s.pelna) return { uwaga: s.pusta ? WRZ_PUSTO : s.brak };
+    return { w: { dni: w.dni, k: w.k.concat([{ id: w.nr, dzien: w.f.dzien, zn: w.f.zn, gr: s.gr }]), f: { dzien: w.f.dzien, zn: '', kw: '' }, nr: w.nr + 1 } };
+  }
+  /** usunięcie zaklejonej koperty (przed wysłaniem) */
+  function wrzUsun(w, id) {
+    return { dni: w.dni, k: w.k.filter(function (x) { return String(x.id) !== String(id); }), f: w.f, nr: w.nr };
+  }
+  /** „Wyślij”: { koperty: [{ dzien, znaczek, grosze }] — zaklejone i pełna otwarta, w kolejności wpisania } albo { uwaga } */
+  function wrzDoWyslania(w) {
+    var s = wrzStan(w);
+    if (!s.pusta && !s.pelna) return { uwaga: 'Dokończ tę kopertę albo wyczyść kwotę i znaczek.' };
+    if (!s.ile) return { uwaga: WRZ_PUSTO };
+    if (s.ile > WRZ_MAKS) return { uwaga: WRZ_PELNO };
+    var l = w.k.map(function (x) { return { dzien: x.dzien, znaczek: x.zn, grosze: x.gr }; });
+    if (s.pelna) l.push({ dzien: w.f.dzien, znaczek: w.f.zn, grosze: s.gr });
+    return { koperty: l };
+  }
+  /** po wysłaniu: pełna otwarta koperta dołącza do zaklejonych — na ekranie zostaje lista tego, co poszło */
+  function wrzPoWyslaniu(w) {
+    var s = wrzStan(w);
+    if (!s.pelna) return w;
+    return { dni: w.dni, k: w.k.concat([{ id: w.nr, dzien: w.f.dzien, zn: w.f.zn, gr: s.gr }]), f: { dzien: w.dni.dzien, zn: '', kw: '' }, nr: w.nr + 1 };
+  }
+  /** potwierdzenie po wysłaniu: „2 koperty · razem 2 100,00 zł” */
+  function wrzPotwierdzenie(ile, suma) { return wrzIle(ile) + ' · razem ' + zl(suma); }
+  /** stan maila zgłoszenia → { tekst, rodzaj: '' | 'ok' | 'zle' }; koniec — strona przestała dopytywać bazę */
+  function wrzPoczta(stan, koniec) {
+    if (stan === 'wyslano') return { tekst: 'Mail wysłany na skrzynkę sejfu.', rodzaj: 'ok' };
+    if (stan === 'stoi') return { tekst: 'Mail nie wyszedł. Zgłoszenie jest zapisane — daj znać kierownikowi.', rodzaj: 'zle' };
+    return koniec ? { tekst: 'Mail jeszcze nie wyszedł — ponawiam wysyłkę co kilka minut.', rodzaj: 'zle' } : { tekst: 'Mail w drodze na skrzynkę sejfu.', rodzaj: '' };
+  }
+  /** po ilu milisekundach n-te pytanie o stan maila (0 — koniec dopytywania) */
+  function wrzKiedy(n) { return WRZ_CZEKA[n - 1] || 0; }
+
   /* ───────────── Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026) ─────────────
      Gra nr 5 komunikatora (prośba Sławka z 14.12.2026, 17:22; zasady potwierdzone 17:42; znak ważki — wersja C „Żeton”, 17:46):
      zwrot „play five” w rozmowie we dwoje wysyła zaproszenie, partia zaczyna się po „Gram”; zaczyna zapraszający (pastylki),
@@ -3540,6 +3725,9 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     utargPolecenie: utargPolecenie, utargZlote: utargZlote, utargZl: utargZl, utargTabela: utargTabela, utargKiedy: utargKiedy, utargStare: utargStare,
     UTARG_ZYJE: UTARG_ZYJE, utargZywe: utargZywe, utargBudzik: utargBudzik,
     przyjetoPolecenie: przyjetoPolecenie, przyjetoTabela: przyjetoTabela, przyjetoStare: przyjetoStare, przyjetoKiedy: przyjetoKiedy,
+    WRZ_MAKS: WRZ_MAKS, WRZ_MAKS_GR: WRZ_MAKS_GR, WRZ_ZNACZKI: WRZ_ZNACZKI, wrzutniaPolecenie: wrzutniaPolecenie, wrzDzien: wrzDzien, wrzDni: wrzDni, wrzDzienOk: wrzDzienOk,
+    wrzNowa: wrzNowa, wrzOdswiez: wrzOdswiez, wrzKwotaPole: wrzKwotaPole, wrzIle: wrzIle, wrzStan: wrzStan, wrzWiersz: wrzWiersz, wrzZnaczek: wrzZnaczek, wrzNastepna: wrzNastepna,
+    wrzUsun: wrzUsun, wrzDoWyslania: wrzDoWyslania, wrzPoWyslaniu: wrzPoWyslaniu, wrzPotwierdzenie: wrzPotwierdzenie, wrzPoczta: wrzPoczta, wrzKiedy: wrzKiedy,
     rozmiarTxt: rozmiarTxt, plikNazwa: plikNazwa, plikRodzaj: plikRodzaj, sciezkaPliku: sciezkaPliku, plikPobierany: plikPobierany,
     ogFormularz: ogFormularz, ogKomunikat: ogKomunikat, odczyt: odczyt, odczytNapis: odczytNapis,
     gdziePytanie: gdziePytanie, telefon: telefon, opisGdzie: opisGdzie, gdzieKiedy: gdzieKiedy,
@@ -3639,10 +3827,11 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
     /** szturchnięcie funkcji „zdzislaw-push” (bez czekania i bez odczytu odpowiedzi): {} — wyślij, co czeka w kolejce;
         { akcja: 'klucz' } — przygotuj klucz aplikacji do powiadomień. Gdy się nie uda, kolejkę i tak bierze co minutę pg_cron.
         nazwa 'zdzislaw-zamowienie' (wersja 0.11) — zapytaj DYSZĘ o zamówienia, które czekają na sprawdzenie (ta sama zasada);
-        nazwa 'zdzislaw-przyjeto' (wersja 0.22) — zapytaj DYSZĘ o zamówienia przyjęte na 7 kolejnych dni, gdy w bazie czeka prośba. */
+        nazwa 'zdzislaw-przyjeto' (wersja 0.22) — zapytaj DYSZĘ o zamówienia przyjęte na 7 kolejnych dni, gdy w bazie czeka prośba;
+        nazwa 'zdzislaw-wrzutnia' (wersja 0.23) — wyślij maile o kopertach wrzuconych do sejfu, które czekają w kolejce bazy. */
     function szturchnij(tresc, nazwa) {
       try {
-        fetch(url + '/functions/v1/' + (nazwa === 'zdzislaw-zamowienie' || nazwa === 'zdzislaw-przyjeto' ? nazwa : 'zdzislaw-push'), { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
+        fetch(url + '/functions/v1/' + (nazwa === 'zdzislaw-zamowienie' || nazwa === 'zdzislaw-przyjeto' || nazwa === 'zdzislaw-wrzutnia' ? nazwa : 'zdzislaw-push'), { method: 'POST', mode: 'no-cors', keepalive: true, cache: 'no-store',
           headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(tresc || {}) }).catch(function () { /* wyśle cron */ });
       } catch (e) { /* wyśle cron */ }
     }
@@ -6458,7 +6647,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -6575,6 +6764,9 @@ window.ZdzWiesci = W;
       if (history.length > 1) history.back(); else history.replaceState(null, '');
     }
   } catch (e) { /* bez historii — nic do sprzątania */ }
+  // telefon: powrót z rozmowy do listy rozmów. Z rozmowy ze ZDZISŁAWEM to wyjście z rozmowy dla kopert „wrzutni” — znikają
+  // (wersja 0.23); reszta tej rozmowy zostaje jak dotąd, do wybrania innej rozmowy.
+  function doListy() { if (S.wybrana === 'z') wrzZniknij(); S.widok = 'lista'; render(); }
   function naWstecz() {              // co zamknie „Wstecz” — funkcja; null, gdy nie ma czego zamykać (wtedy „Wstecz” wychodzi)
     if (S.etap !== 'app') return null;
     if (S.foto) return zamknijFoto;
@@ -6590,7 +6782,7 @@ window.ZdzWiesci = W;
     }
     if (S.gra && S.wybrana === 'z' && (S.widok === 'rozmowa' || !wasko())) return graKoniec;
     if (piPlansza() && (S.widok === 'rozmowa' || !wasko())) return piZamknijPlansze;
-    if (S.widok === 'rozmowa' && wasko()) return function () { S.widok = 'lista'; render(); };
+    if (S.widok === 'rozmowa' && wasko()) return doListy;
     return null;
   }
   function pilnujWstecz() {          // po każdej zmianie tego, co widać: strażnik leży w historii dokładnie wtedy, gdy jest co zamknąć
@@ -6684,7 +6876,7 @@ window.ZdzWiesci = W;
     S.d = null; S.blad = ''; S.praca = ''; S.szybkoDo = 0;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
-    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null; S.przyjeto = false;
+    S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null; S.przyjeto = false; S.wrz = false; S.wrzBaza = null; S.wrzDni = null;
     S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {}, wazka: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
@@ -6742,7 +6934,7 @@ window.ZdzWiesci = W;
     if (S.d && S.d.ja && S.d.ja.id !== j.id) wyczysc();
     S.etap = 'app';
     okno.ukryj();
-    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), wczytajPlatnosci(), piWczytaj(true)]);
+    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), sprawdzWrzutnie(), wczytajPlatnosci(), piWczytaj(true)]);
     if (S.etap !== 'app') return;
     render();
     var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia, doZdz = R.zdzislawZAdresu(location.search) || doZdzislawa;
@@ -6920,6 +7112,16 @@ window.ZdzWiesci = W;
     if (S.utargBaza === false) return;
     try { var u = await baza.rpc('zdzislaw_utarg_ja', {}); S.utarg = !!(u && u.wolno); S.przyjeto = !!(u && u.wolno && u.przyjeto); S.utargBaza = true; }
     catch (e) { S.utarg = false; S.przyjeto = false; if (brakFunkcji(e)) S.utargBaza = false; }
+  }
+  // „wrzutnia” u ZDZISŁAWA (zgłoszenie kopert wrzuconych do sejfu, wersja 0.23): rolę „Wrzutnia” sprawdza baza (zdzislaw_wrzutnia_ja,
+  // migracja 024) — przy starcie (powitanie ZDZISŁAWA) i przy każdym słowie „wrzutnia”: odpowiedź niesie też świeże dni koperty
+  // (domyślny, najpóźniejszy, najwcześniejszy), a rola nadana albo zdjęta w Managerze działa bez ponownego logowania. Bez roli słowo
+  // „wrzutnia” jest zwykłym tekstem i ZDZISŁAW o nim nie wspomina. Baza bez migracji 024: S.wrzBaza = false i strona więcej nie pyta.
+  // Gdy pytanie nie doszło (brak połączenia), zostaje to, co strona wiedziała.
+  async function sprawdzWrzutnie() {
+    if (S.wrzBaza === false) return;
+    try { var u = await baza.rpc('zdzislaw_wrzutnia_ja', {}), d = R.wrzDni(u); S.wrz = !!d; S.wrzDni = d; S.wrzBaza = true; }
+    catch (e) { if (brakFunkcji(e)) { S.wrzBaza = false; S.wrz = false; S.wrzDni = null; } else if (!(e && e.siec)) { S.wrz = false; S.wrzDni = null; } }
   }
   function nieprzeczytane() {
     return ((S.start && S.start.rozmowy) || []).reduce(function (s, r) { return s + (r.nowe || 0) + (r.blokada ? r.ukryte || 0 : 0); }, 0);
@@ -8501,6 +8703,12 @@ window.ZdzWiesci = W;
       if (S.etap !== 'app') return;
       if (S.przyjeto) { await przyjetoOdZdzislawa(pyt); return; }
     }
+    if (R.wrzutniaPolecenie(tekst) && S.wrzBaza !== false) {           // „wrzutnia” — zgłoszenie kopert wrzuconych do sejfu (rola „Wrzutnia”)
+      render('dol');
+      await sprawdzWrzutnie();                                          // zawsze: świeże dni koperty, rola nadana albo zdjęta w trakcie pracy
+      if (S.etap !== 'app' || S.zdz.indexOf(pyt) < 0) return;          // osoba wyszła z rozmowy, zanim baza odpowiedziała
+      if (S.wrz && S.wrzDni) { wrzOtworz(pyt); return; }
+    }
     var ogl = baza015() ? R.ogPolecenie(tekst) : null;                 // „ogłoszenie” — formularz ogłoszenia dla grupy
     if (ogl) { ogOtworzFormularz(ogl.tresc); return; }
     var zm = S.wn.ok ? R.zmianaPolecenie(tekst) : null;                // „Zmiana Ab12-Cd34”, „Ab12-Cd34 na gotówkę poproszę”
@@ -8633,6 +8841,138 @@ window.ZdzWiesci = W;
       if (!zywe[el.getAttribute('data-zn')] && el.parentNode) { el.parentNode.removeChild(el); bylo = true; }
     });
     if (bylo) zwoj.scrollTop = Math.max(0, zwoj.scrollHeight - zwoj.clientHeight - odDolu);
+  }
+  /* ───────────── „wrzutnia” (wersja 0.23): koperty wrzucone do sejfu — koperta pocztowa w rozmowie ze ZDZISŁAWEM ─────────────
+     Po słowie „wrzutnia” osoba z rolą „Wrzutnia” dostaje kopertę: stempel z dniem (stuknięcie otwiera wybór dnia), dwa znaczki —
+     R (Restauracja) i F (Fabryka) — i okienko z kwotą. „Następna” zakleja kopertę (staje nad otwartą, można ją usunąć) i otwiera
+     kolejną, „Wyślij” wysyła wszystkie: baza zapisuje zgłoszenie (zdzislaw_wrzutnia_wyslij, migracja 024), strona szturcha funkcję
+     „zdzislaw-wrzutnia” i mail idzie na skrzynkę sejfu. Na ekranie staje „Poinformowano o wrzuceniu kopert” ze stanem maila.
+     Wszystko żyje tylko w pamięci strony (wpisy rozmowy ze znakiem `wrz`): znika po wyjściu z rozmowy — po wybraniu innej,
+     na telefonie także po powrocie do listy rozmów — i przy wyjściu ze strony. Nic nie trafia do rozmów ani do powiadomień.
+     Stan wpisu: w — formularz (R.wrzNowa), uwaga — zdanie po stuknięciu, blad — błąd wysyłki, praca — trwa wysyłka,
+     zamrozone — wysyłka urwała się bez odpowiedzi bazy (koperty zostają nietknięte, „Wyślij” ponawia z tym samym znakiem —
+     bez dubla), znak — znak zgłoszenia, wyslane — { ile, suma } z bazy, poczta i pocztaKoniec — stan maila. */
+  var WRZ_CO = Array.isArray(KONF.wrzutniaKiedy) ? KONF.wrzutniaKiedy : null;      // tylko testy: krótsze odstępy dopytywania o stan maila
+  function wrzKiedy(n) { return WRZ_CO ? WRZ_CO[n - 1] || 0 : R.wrzKiedy(n); }
+  function wrzPoLid(lid) { var p = zdzPoLid(lid); return p && p.typ === 'wrzutnia' ? p : null; }
+  function wrzForm(lid) { var p = wrzPoLid(lid); return p && !p.praca && !p.wyslane && !p.zamrozone ? p : null; }
+  // wszystko, co „wrzutnia” postawiła w rozmowie (słowo, koperty, potwierdzenie), znika; true — coś zniknęło
+  function wrzZniknij() { var bylo = S.zdz.length; S.zdz = S.zdz.filter(function (x) { return !x.wrz; }); return S.zdz.length !== bylo; }
+  function wrzFokus(s) { if (dotyk()) return; var el = $('#zd-wiad-w ' + s); if (el && !el.disabled) el.focus({ preventScroll: true }); }
+  function wrzSzer(v) { return Math.max(4, String(v == null ? '' : v).length) + 'ch'; }
+  function wrzOtworz(pyt) {
+    // jedna otwarta koperta naraz: zaczęte wcześniej (niewysłane) zgłoszenie przechodzi na koniec rozmowy ze swoją treścią
+    var stary = S.zdz.filter(function (x) { return x.typ === 'wrzutnia' && !x.wyslane && !x.praca; })[0];
+    S.zdz = S.zdz.filter(function (x) { return x !== stary; });
+    if (pyt) pyt.wrz = true;
+    var p = zdzDodaj({ od: 'z', typ: 'wrzutnia', wrz: true, w: !stary ? R.wrzNowa(S.wrzDni) : stary.zamrozone ? stary.w : R.wrzOdswiez(stary.w, S.wrzDni), uwaga: '',
+      blad: stary ? stary.blad : '', praca: false, zamrozone: stary ? stary.zamrozone : false, znak: stary ? stary.znak : null, wyslane: null, poczta: '', pocztaKoniec: false });
+    render('dol');
+    return p;
+  }
+  function wrzZnaczekKlik(lid, zn) {
+    var p = wrzForm(lid);
+    if (!p) return;
+    p.w = R.wrzZnaczek(p.w, zn); p.uwaga = ''; p.blad = '';
+    render();
+    wrzFokus('.zd-wrz-m[data-id="' + p.lid + '"][data-v="' + (zn === 'F' ? 'F' : 'R') + '"]');
+  }
+  function wrzNastepnaKlik(lid) {
+    var p = wrzForm(lid);
+    if (!p) return;
+    var n = R.wrzNastepna(p.w);
+    p.blad = '';
+    if (n.w) { p.w = n.w; p.uwaga = ''; } else p.uwaga = n.uwaga;
+    render();
+    wrzFokus(n.w ? '.zd-wrz-kw[data-lid="' + p.lid + '"]' : '.zd-wrz-b[data-a="wrz-nastepna"][data-id="' + p.lid + '"]');
+  }
+  function wrzUsunKlik(lid, id) {
+    var p = wrzForm(lid);
+    if (!p) return;
+    p.w = R.wrzUsun(p.w, id); p.uwaga = ''; p.blad = '';
+    render();
+  }
+  // wiersz pod przyciskami zmienia się na ekranie wprost — pole, w którym osoba pisze, zostaje nietknięte (kursor i klawiatura telefonu zostają)
+  function wrzWierszNaEkran(p, el) {
+    var k = el.closest('[data-test="wrzutnia"]'), u = k && k.querySelector('[data-test="wrz-wiersz"]'), x = R.wrzWiersz(p.w, p.uwaga, p.blad);
+    if (u) { u.textContent = x.tekst; u.className = 'zd-wrz-u' + (x.rodzaj ? ' zd-' + x.rodzaj : ''); }
+  }
+  // pisanie kwoty: pole przyjmuje cyfry, spację, przecinek i kropkę; szerokość pola idzie za napisem (kwota stoi na środku okienka)
+  function wrzPisze(pole) {
+    var p = wrzForm(pole.getAttribute('data-lid'));
+    if (!p) return;
+    var v = R.wrzKwotaPole(pole.value);
+    if (v !== pole.value) pole.value = v;
+    p.w = { dni: p.w.dni, k: p.w.k, f: { dzien: p.w.f.dzien, zn: p.w.f.zn, kw: v }, nr: p.w.nr };
+    p.uwaga = ''; p.blad = '';
+    pole.style.width = wrzSzer(v);
+    wrzWierszNaEkran(p, pole);
+    zapamietajRozmowe();
+  }
+  // wybór dnia na stemplu. koniec — przeglądarka zgłosiła gotową zmianę: dzień spoza dozwolonych (albo wyczyszczony) wraca do
+  // poprzedniego, ze zdaniem o granicach; w trakcie pisania daty po kawałku (komputer) czekam na całość
+  function wrzDzienZmiana(pole, koniec) {
+    var p = wrzForm(pole.getAttribute('data-lid'));
+    if (!p) return;
+    var v = pole.value, ok = R.wrzDzienOk(v, p.w.dni);
+    if (!ok && !koniec) return;
+    p.blad = '';
+    if (ok) { p.w = { dni: p.w.dni, k: p.w.k, f: { dzien: v, zn: p.w.f.zn, kw: p.w.f.kw }, nr: p.w.nr }; p.uwaga = ''; }
+    else {
+      pole.value = p.w.f.dzien;
+      p.uwaga = v ? 'Koperta może mieć dzień od ' + R.wrzDzien(p.w.dni.od).txt + ' do ' + R.wrzDzien(p.w.dni.dzis).txt + '.' : '';
+    }
+    var st = pole.closest('.zd-wrz-st'), dz = R.wrzDzien(p.w.f.dzien);
+    if (st && dz) [['.zd-wrz-st1', dz.dt], ['.zd-wrz-st2', dz.dm], ['.zd-wrz-st3', dz.rok]].forEach(function (x) { var el = st.querySelector(x[0]); if (el) el.textContent = x[1]; });
+    wrzWierszNaEkran(p, pole);
+    zapamietajRozmowe();
+  }
+  async function wrzWyslij(lid) {
+    var p = wrzPoLid(lid);
+    if (!p || p.praca || p.wyslane) return;
+    var d = R.wrzDoWyslania(p.w), st = R.wrzStan(p.w);
+    if (!d.koperty) { p.uwaga = d.uwaga; p.blad = ''; render(); wrzFokus('.zd-wrz-b[data-a="wrz-wyslij"][data-id="' + p.lid + '"]'); return; }
+    p.praca = true; p.blad = ''; p.uwaga = ''; p.znak = p.znak || R.znakWiadomosci();     // ten sam znak przy ponowieniu: bez dubla i bez drugiego maila
+    render();
+    try {
+      var o = await baza.rpc('zdzislaw_wrzutnia_wyslij', { p_koperty: d.koperty, p_znak: p.znak });
+      baza.szturchnij({}, 'zdzislaw-wrzutnia');                       // mail rusza od razu — także wtedy, gdy osoba wyszła już z rozmowy
+      if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;
+      p.praca = false; p.zamrozone = false;
+      p.wyslane = { ile: o && o.ile > 0 ? o.ile : st.ile, suma: o && o.suma > 0 ? o.suma : st.suma };
+      p.w = R.wrzPoWyslaniu(p.w);
+      p.poczta = o && o.poczta === 'wyslano' ? 'wyslano' : o && o.poczta === 'stoi' ? 'stoi' : 'czeka';
+      p.pocztaKoniec = p.poczta !== 'czeka';
+      render('auto');
+      if (!p.pocztaKoniec) wrzPilnujPoczty(p);
+      return;
+    } catch (e) {
+      if (koniecSesji(e) || S.zdz.indexOf(p) < 0) return;
+      p.praca = false;
+      if (e && e.siec) { p.zamrozone = true; p.blad = 'Zgłoszenie nie wyszło — brak połączenia. Stuknij „Wyślij” jeszcze raz.'; }      // nie wiadomo, czy baza zapisała: koperty zostają nietknięte
+      else {                                                           // baza odmówiła — zgłoszenia nie ma: można poprawić i wysłać jako nowe
+        p.zamrozone = false; p.znak = null; p.blad = R.komunikat(e);
+        if (/BRAK_PRAWA:wrzutnia/.test(String(e && e.message))) S.wrz = false;
+      }
+    }
+    if (S.etap === 'app') render('auto');
+  }
+  // stan maila zgłoszenia: baza mówi „czeka”, „wyslano” albo „stoi” (zdzislaw_wrzutnia_stan). Strona dopytuje według wrzKiedy
+  // (razem niecałe pół minuty), a po trzecim pytaniu szturcha funkcję jeszcze raz — na wypadek, gdyby pierwsze szturchnięcie
+  // zginęło (ten sam mail nie wyjdzie dwa razy: zgłoszenie jest zarezerwowane, a poczta ma klucz wysyłki).
+  async function wrzPilnujPoczty(p) {
+    for (var n = 1; wrzKiedy(n); n++) {
+      await czekaj(wrzKiedy(n));
+      if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;          // osoba wyszła z rozmowy
+      try {
+        var o = await baza.rpc('zdzislaw_wrzutnia_stan', { p_znak: p.znak });
+        if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;
+        if (o && (o.poczta === 'wyslano' || o.poczta === 'stoi')) { p.poczta = o.poczta; break; }
+      } catch (e) { if (koniecSesji(e)) return; }
+      if (n === 3) baza.szturchnij({}, 'zdzislaw-wrzutnia');
+    }
+    p.pocztaKoniec = true;
+    if (S.etap === 'app' && S.zdz.indexOf(p) >= 0) render('auto');
   }
   // jedno pytanie o kod: { z: karta albo null, stan: 'jest' | 'szukam' (pytanie do DYSZY czeka albo trwa) | 'brak' (DYSZA nie zna)
   // | 'pozniej' (limit pytań) | 'nieznane' (baza bez migracji 013 albo to nie kod) }
@@ -10007,12 +10347,61 @@ window.ZdzWiesci = W;
     return h + '<div class="zd-ut-w zd-ut-r" role="row" data-test="przyjeto-razem"><span class="zd-ut-h" role="rowheader">Razem</span>' + ile(t.razem) + kw(t.razem) + '</div></div>' +
       (stare ? '<p class="zd-ut-u" data-test="przyjeto-stare">' + esc(R.przyjetoStare(m)) + '</p>' : '') + '</div>';
   }
+  // koperta pocztowa „wrzutni” (wersja 0.23; wygląd wybrany przez Sławka 16.12.2026 — wariant B): zaklejone koperty jako wiersze
+  // (kopertka, dzień, mały znaczek, kwota, usunięcie), pod nimi koperta otwarta — okrągły stempel z dniem (pod nim niewidoczne
+  // pole daty), fale stempla, dwa znaczki z ząbkami, okienko z kwotą — dwa przyciski i wiersz z sumą albo uwagą. Po wysłaniu
+  // zamiast koperty stoi potwierdzenie ze stanem maila. Bez ramek; pola stoją na tle kafla rozmowy (dymek bez tła).
+  var WRZ_IK = {
+    kopertka: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect><path d="M3 6.5l9 7 9-7"></path></svg>',
+    krzyzyk: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
+    ptaszek: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>',
+    fale: '<svg width="54" height="30" viewBox="0 0 54 30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M1 5q6.5-5 13 0t13 0 13 0 13 0M1 12q6.5-5 13 0t13 0 13 0 13 0M1 19q6.5-5 13 0t13 0 13 0 13 0M1 26q6.5-5 13 0t13 0 13 0 13 0"></path></svg>'
+  };
+  function htmlWrzutnia(p) {
+    var w = p.w, lid = p.lid, wyslane = !!p.wyslane, zamkn = wyslane || p.praca || p.zamrozone, wyl = zamkn ? ' disabled' : '';
+    var h = '<div class="zd-wrz" data-test="wrzutnia" data-lid="' + lid + '" data-stan="' + (wyslane ? 'wyslane' : p.praca ? 'wysyla' : p.zamrozone ? 'ponow' : 'pisze') + '">';
+    if (w.k.length) {
+      h += '<ul class="zd-wrz-l" aria-label="' + (wyslane ? 'Zgłoszone koperty' : 'Zaklejone koperty') + '" data-test="wrz-zaklejone">';
+      w.k.forEach(function (k) {
+        var dz = R.wrzDzien(k.dzien), dzien = dz ? dz.txt : '', nazwa = k.zn === 'R' ? 'Restauracja' : 'Fabryka';
+        h += '<li class="zd-wrz-z' + (zamkn ? ' zd-wrz-zp' : '') + '" data-test="wrz-zaklejona" data-id="' + k.id + '">' + WRZ_IK.kopertka +
+          '<span class="zd-wrz-zd" data-test="wrz-z-dzien">' + esc(dzien) + '</span>' +
+          '<span class="zd-wrz-zm" role="img" aria-label="' + nazwa + '" title="' + nazwa + '" data-test="wrz-z-znaczek">' + esc(k.zn) + '</span>' +
+          '<span class="zd-wrz-zk" data-test="wrz-z-kwota">' + esc(R.zl(k.gr)) + '</span>' +
+          (zamkn ? '' : '<button type="button" class="zd-wrz-x" data-a="wrz-usun" data-id="' + lid + '" data-v="' + k.id + '" aria-label="Usuń kopertę: ' + esc(dzien + ', ' + nazwa + ', ' + R.zl(k.gr)) + '" data-test="wrz-usun">' + WRZ_IK.krzyzyk + '</button>') + '</li>';
+      });
+      h += '</ul>';
+    }
+    if (!wyslane) {
+      var f = w.f, dn = R.wrzDzien(f.dzien) || { dt: '', dm: '', rok: '' }, x = R.wrzWiersz(w, p.uwaga, p.blad);
+      h += '<div class="zd-wrz-f" data-test="wrz-formularz"><div class="zd-wrz-k" data-test="wrz-koperta"><div class="zd-wrz-g">' +
+        '<label class="zd-wrz-st" data-test="wrz-dzien"><span class="zd-wrz-st1">' + esc(dn.dt) + '</span><span class="zd-wrz-st2">' + esc(dn.dm) + '</span><span class="zd-wrz-st3">' + esc(dn.rok) + '</span>' +
+        '<input class="zd-wrz-d" type="date" aria-label="Dzień, którego dotyczy koperta" value="' + esc(f.dzien) + '" min="' + esc(w.dni.od) + '" max="' + esc(w.dni.dzis) + '" data-lid="' + lid + '" data-fok="wrz-dzien-' + lid + '" data-test="wrz-dzien-pole"' + wyl + '></label>' +
+        '<span class="zd-wrz-fale" aria-hidden="true">' + WRZ_IK.fale + '</span><div class="zd-wrz-zn" role="group" aria-label="Znaczek: skąd jest koperta">';
+      R.WRZ_ZNACZKI.forEach(function (z) {
+        h += '<button type="button" class="zd-wrz-m" data-a="wrz-znaczek" data-id="' + lid + '" data-v="' + z.k + '" aria-pressed="' + (f.zn === z.k ? 'true' : 'false') + '" aria-label="' + z.n + '" title="' + z.n + '" data-test="wrz-znaczek-' + z.k + '"' + wyl + '>' + z.k + '</button>';
+      });
+      h += '</div></div><div class="zd-wrz-w"><span class="zd-wrz-et" aria-hidden="true">W kopercie</span><label class="zd-wrz-ok">' +
+        '<input class="zd-wrz-kw" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="9" enterkeyhint="done" placeholder="0,00" aria-label="Kwota w kopercie, w złotych" value="' + esc(f.kw) + '" style="width:' + wrzSzer(f.kw) + '" data-lid="' + lid + '" data-fok="wrz-kwota-' + lid + '" data-test="wrz-kwota"' + wyl + '>' +
+        '<span class="zd-wrz-zl" aria-hidden="true">zł</span></label></div></div>' +
+        '<div class="zd-wrz-p"><button type="button" class="zd-wrz-b" data-a="wrz-nastepna" data-id="' + lid + '" data-test="wrz-nastepna"' + wyl + '>Następna</button>' +
+        '<button type="button" class="zd-wrz-b zd-wrz-bw" data-a="wrz-wyslij" data-id="' + lid + '" data-test="wrz-wyslij"' + (p.praca ? ' disabled' : '') + '>' + (p.praca ? 'Wysyłam…' : 'Wyślij') + '</button></div>' +
+        '<p class="zd-wrz-u' + (x.rodzaj ? ' zd-' + x.rodzaj : '') + '" role="status" data-test="wrz-wiersz">' + esc(x.tekst) + '</p></div>';
+    } else {
+      var m = R.wrzPoczta(p.poczta, p.pocztaKoniec);
+      h += '<div class="zd-wrz-po" role="status" data-test="wrz-potwierdzenie"><b data-test="wrz-poinformowano">Poinformowano o wrzuceniu kopert</b>' +
+        '<span class="zd-wrz-po1">' + WRZ_IK.ptaszek + '<span data-test="wrz-razem">' + esc(R.wrzPotwierdzenie(p.wyslane.ile, p.wyslane.suma)) + '</span></span>' +
+        '<span class="zd-wrz-ml' + (m.rodzaj ? ' zd-' + m.rodzaj : '') + '" data-test="wrz-poczta" data-poczta="' + esc(p.pocztaKoniec && p.poczta === 'czeka' ? 'ponawia' : p.poczta) + '">' + esc(m.tekst) + '</span></div>';
+    }
+    return h + '</div>';
+  }
   function htmlZdzislaw() {
     var j = ja(), kodem = S.zamOk ? ' Wpisz kod zamówienia z DYSZY (na przykład Ab12-Cd34), a pokażę zamówienie.' : '';
     var zmiana = S.wn.wnioskuje ? ' Napisz „Zmiana” i kod zamówienia, a przygotuję wniosek o zmianę płatności dowozu' + (S.wn.grupa ? ' — trafi do grupy ' + esc(S.wn.grupa.nazwa) : '') + '.' : '';
     if (baza015() && mojeGrupy().length) zmiana += ' Napisz „Ogłoszenie”, a przygotuję kartkę z ogłoszeniem dla grupy.';
     if (S.utarg) zmiana += ' Napisz „utarg”, a na minutę pokażę sprzedane i przyjęte według godzin.';
     if (S.przyjeto) zmiana += ' Napisz „przyjęto”, a na minutę pokażę zamówienia przyjęte na 7 kolejnych dni.';
+    if (S.wrz) zmiana += ' Napisz „wrzutnia”, a zgłosisz koperty wrzucone do sejfu.';
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -10043,6 +10432,7 @@ window.ZdzWiesci = W;
       else if (p.typ === 'utarg') h += dymekZdz(htmlUtarg(p.u), 'zdz-utarg', 'zd-dymek-u', zn);
       else if (p.typ === 'przyjeto-pyta') h += dymekZdz('Pytam DYSZĘ o przyjęte zamówienia…', 'zdz-szuka');
       else if (p.typ === 'przyjeto') h += dymekZdz(htmlPrzyjeto(p.u, p.stare), 'zdz-przyjeto', 'zd-dymek-u', zn);
+      else if (p.typ === 'wrzutnia') h += dymekZdz(htmlWrzutnia(p), 'zdz-wrzutnia', 'zd-dymek-wrz');
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
@@ -10832,7 +11222,7 @@ window.ZdzWiesci = W;
     else if (a === 'instaluj') instaluj();
     else if (a === 'wybierz') { var co = b.getAttribute('data-co'); wybierz(co === 'z' || co.indexOf('o:') === 0 ? co : Number(co)); }
     else if (a === 'osoba') { var r = ((S.start && S.start.rozmowy) || []).filter(function (x) { return x.rodzaj === 'para' && x.z === id; })[0]; wybierz(r ? r.id : 'o:' + id); }
-    else if (a === 'lista') { S.widok = 'lista'; render(); }
+    else if (a === 'lista') doListy();
     else if (a === 'panel') { S.widok = 'panel'; render(); }
     else if (a === 'do-rozmowy') { S.widok = 'rozmowa'; render(); if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana); }
     else if (a === 'starsze') { if (typeof S.wybrana === 'number') wczytajWiadomosci(S.wybrana, true); }
@@ -10865,6 +11255,10 @@ window.ZdzWiesci = W;
     else if (a === 'reak-zamknij') zamknijReakcje(true);
     else if (a === 'wn-zmiana') zmianaOdZdzislawa(b.getAttribute('data-kod'), null);
     else if (a === 'wn-sposob') wnSposob(id, v);
+    else if (a === 'wrz-znaczek') wrzZnaczekKlik(id, v);
+    else if (a === 'wrz-nastepna') wrzNastepnaKlik(id);
+    else if (a === 'wrz-wyslij') wrzWyslij(id);
+    else if (a === 'wrz-usun') wrzUsunKlik(id, v);
     else if (a === 'wn-zatwierdz') wnDecyzja(id, 'zatwierdz');
     else if (a === 'wn-wycofaj') wnDecyzja(id, 'wycofaj');
     else if (a === 'wn-odrzuc') wnOdrzutOtworz(id);
@@ -10977,7 +11371,24 @@ window.ZdzWiesci = W;
     else if (t.id === 'zd-przyd' && S.przyd) { S.przyd.tekst = t.value; zapamietajPanel(); }      // wpisany przydomek zostaje przy kolejnym rysowaniu
     else if (t.classList && t.classList.contains('zd-wn-k')) wnPisze(t);                          // kwota w formularzu zmiany płatności
     else if (t.classList && t.classList.contains('zd-ogf-t')) ogPisze(t);                         // treść ogłoszenia
+    else if (t.classList && t.classList.contains('zd-wrz-kw')) wrzPisze(t);                       // kwota w kopercie „wrzutni”
+    else if (t.classList && t.classList.contains('zd-wrz-d')) wrzDzienZmiana(t, false);           // dzień koperty: wybór w trakcie (telefon zgłasza go od razu)
     else if (t.classList && t.classList.contains('zd-wn-powod') && S.wn.odrzut) { S.wn.odrzut.tekst = t.value; zapamietajRozmowe(); }
+  });
+  document.addEventListener('change', function (e) {        // koperta „wrzutni”: wybrany dzień (dzień spoza dozwolonych wraca do poprzedniego)
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('zd-wrz-d')) wrzDzienZmiana(t, true);
+  });
+  document.addEventListener('click', function (e) {         // koperta „wrzutni”, komputer: kliknięcie w stempel otwiera wybór dnia (telefon otwiera go sam)
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains('zd-wrz-d') || t.disabled || dotyk() || typeof t.showPicker !== 'function') return;
+    try { t.showPicker(); } catch (err) { /* przeglądarka otwiera wybór po swojemu */ }
+  });
+  document.addEventListener('keydown', function (e) {       // kwota koperty: Enter zamyka klawiaturę — zgłoszenie wysyła dopiero „Wyślij”
+    var t = e.target;
+    if (e.key !== 'Enter' || e.isComposing || !t || !t.classList || !t.classList.contains('zd-wrz-kw')) return;
+    e.preventDefault();
+    t.blur();
   });
   document.addEventListener('focusin', function (e) {       // wejście w pole kwoty: kwota zaznaczona, pisanie ją zastępuje
     if (e.target && e.target.classList && e.target.classList.contains('zd-wn-k')) wnWchodzi(e.target);
