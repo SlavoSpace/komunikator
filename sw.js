@@ -1,4 +1,4 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-16 15:09 · 614fbdc. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-17 00:18 · fb75a63. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
@@ -41,7 +41,8 @@ function powiedzOknom(wiadomosc) {
 }
 
 // pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”, od 0.21 „gra:12” —
-// ruch w Piątce); próbne: „proba”; decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM)
+// ruch w Piątce); próbne: „proba”; decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM);
+// od 0.24 alarm: „alarm:12” (padł w rozmowie, do której osoba należy) albo samo „alarm” (prowadzi do aplikacji — tam stoi ekran alarmu)
 function zRozmowy(d) {
   var r = String((d && d.r) || ''), m = /^([a-z]+):([0-9]{1,15})$/.exec(r);
   return m ? { rodzaj: m[1], rozmowa: Number(m[2]) } : { rodzaj: r, rozmowa: 0 };
@@ -54,7 +55,8 @@ function naPush(e) {
   var opcje = { body: d.b || '', icon: 'ikona-192.png?v=cf73da56', badge: 'znaczek-96.png?v=fde1703e', lang: 'pl', data: { id: d.id, z: d.z, u: d.u || './', r: z.rozmowa, k: z.rodzaj } };
   // z jednej rozmowy na ekranie zostaje jedno powiadomienie o wiadomościach i jedno o oznaczeniu: nowe zastępuje stare
   // i znów daje znać; pozostałe (próbne): ponowiona wysyłka zastępuje to samo powiadomienie
-  if (z.rozmowa) { opcje.tag = (z.rodzaj === 'wzmianka' ? 'zdz-w' : 'zdz-r') + z.rozmowa; opcje.renotify = true; }
+  if (z.rodzaj === 'alarm') { opcje.tag = 'zdz-alarm'; opcje.renotify = true; opcje.requireInteraction = true; }      // alarm: jedno powiadomienie, powtórka znów daje znać; zostaje na ekranie do stuknięcia (albo do „OK” w aplikacji)
+  else if (z.rozmowa) { opcje.tag = (z.rodzaj === 'wzmianka' ? 'zdz-w' : 'zdz-r') + z.rozmowa; opcje.renotify = true; }
   else if (d.id) opcje.tag = 'zdz-' + d.id;
   e.waitUntil(self.registration.showNotification(d.t || 'ZDZISŁAW', opcje)
     .then(function () { return potwierdz(d.id, d.z, 'pokazano'); })

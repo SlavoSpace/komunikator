@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-16 15:09 · 614fbdc">
+<meta name="zdzislaw-wersja" content="2026-12-17 00:18 · fb75a63">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1123,6 +1123,55 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   .zd .zd-wrz-fale{display:none}
   .zd .zd-wrz-k{padding:14px 12px 16px}
 }
+/* ───────── wersja 0.24 (16.12.2026): alarm — „alarm @Imię” ─────────
+   Ekran alarmu (propozycja A, wybrana przez Sławka 16.12.2026): cały ekran nad wszystkim — nad kaflami, oknem ustawień,
+   powiększonym zdjęciem i paskiem stanu telefonu — czerwień #CF3327 z białym tekstem (kontrast 5,05:1), znak osoby
+   w białym kole z trzema falami, „ALARM”, kto, skąd, kiedy i jeden biały przycisk „OK” (tekst #7A1611). W obu motywach
+   wygląda tak samo. Fale rozchodzą się od znaku; przy ograniczonym ruchu stoją jako trzy kręgi.
+   Zdanie dla zgłaszającego: pastylka pod jego wiadomością — „alarm wysłany” (szara), „@Imię powiadomiony” (miętowa). */
+.zd .zd-al{position:fixed;inset:0;z-index:2300;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 17px calc(26px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;background:#CF3327;color:#FFFFFF;overflow:hidden}
+.zd .zd-al[hidden]{display:none}
+.zd .zd-al-s{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.zd .zd-al-k{position:relative;flex:0 0 auto;width:232px;height:232px;display:flex;align-items:center;justify-content:center}
+.zd .zd-al-f{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;background:#FFFFFF;opacity:.1;animation:zd-al-fala 2.4s cubic-bezier(.2,.6,.4,1) infinite backwards}
+.zd .zd-al-f:nth-child(1){transform:scale(.72)}
+.zd .zd-al-f:nth-child(2){transform:scale(.86);animation-delay:.8s}
+.zd .zd-al-f:nth-child(3){transform:scale(1);animation-delay:1.6s}
+@keyframes zd-al-fala{from{transform:scale(.5);opacity:.42}to{transform:scale(1);opacity:0}}
+.zd .zd-al-i{position:relative;width:50%;height:50%;border-radius:50%;background:#FFFFFF;color:#7A1611;font-size:38px;line-height:1;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
+.zd .zd-al-t{margin:4px -.1em 0 0;font-size:54px;line-height:60px;font-weight:700;letter-spacing:.1em;color:#FFFFFF}
+.zd .zd-al-o{max-width:100%;display:flex;flex-direction:column;align-items:center}
+.zd .zd-al-o p{margin:0;max-width:100%;color:#FFFFFF}
+.zd .zd-al-o .zd-al-n{margin-top:14px;font-size:26px;line-height:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-al-o .zd-al-g{margin-top:2px;font-size:15px;line-height:22px;text-wrap:balance}
+.zd .zd-al-o .zd-al-c{margin-top:10px;font-family:var(--mono);font-size:13px;line-height:18px;font-variant-numeric:tabular-nums}
+.zd .zd-al-o .zd-al-w{margin-top:10px;font-size:13px;line-height:18px;text-wrap:balance}
+.zd .zd-al-b{flex:0 0 auto;margin:0 0 12px;max-width:420px;font-size:14px;line-height:20px;font-weight:600;text-align:center;color:#FFFFFF;text-wrap:balance}
+.zd .zd-al-b[hidden]{display:none}
+.zd .zd-al-ok{flex:0 0 auto;width:100%;max-width:420px;height:72px;border-radius:22px;background:#FFFFFF;color:#7A1611;font-size:24px;line-height:30px;font-weight:700;letter-spacing:.06em;text-align:center}
+.zd .zd-al-ok:focus-visible{outline:3px solid #FFFFFF;outline-offset:3px}
+.zd .zd-al-ok:active{filter:brightness(.92)}
+.zd .zd-al-ok[aria-disabled="true"]{opacity:.7}
+.zd .zd-al-st{margin-top:-2px;padding-right:44px;min-height:26px;display:flex;justify-content:flex-end;align-items:center}
+.zd .zd-al-zn{display:inline-flex;align-items:center;gap:6px;max-width:100%;height:26px;padding:0 10px;border-radius:13px;background:var(--pow2);color:var(--tekst2);font-family:var(--mono);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zd .zd-al-zn>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-al-zn .zd-ikona{flex:0 0 auto;width:14px;height:14px}
+.zd .zd-al-zn[data-stan="powiadomiono"],.zd .zd-al-zn[data-stan="ok"]{background:color-mix(in srgb,var(--akcent) 20%,transparent);color:var(--akcent);font-weight:500}
+.zd .zd-dymek.zd-dymek-al{max-width:calc(100% - 44px);margin-top:8px;padding:0;border-radius:13px;background:transparent;white-space:normal;line-height:0}
+@media (prefers-reduced-motion:reduce){.zd .zd-al-f{animation:none}}
+@media (max-height:599px){
+  .zd .zd-al-k{width:132px;height:132px}
+  .zd .zd-al-i{font-size:24px}
+  .zd .zd-al-t{font-size:40px;line-height:46px}
+  .zd .zd-al-o .zd-al-n{margin-top:6px;font-size:22px;line-height:28px}
+  .zd .zd-al-o .zd-al-c,.zd .zd-al-o .zd-al-w{margin-top:6px}
+  .zd .zd-al{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .zd .zd-al-ok{height:56px;border-radius:18px}
+}
+@media (max-height:419px){
+  .zd .zd-al-k{display:none}
+  .zd .zd-al-t{margin-top:0}
+}
 
 </style>
 </head>
@@ -1930,6 +1979,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (/ZLA_WARTOSC:koperta_dzien/.test(m)) return 'Dzień jednej z kopert jest spoza dozwolonych — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
     if (/ZLA_WARTOSC:koperta_kwota/.test(m)) return 'Kwota jednej z kopert ma nietypowy zapis — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
     if (/ZLA_WARTOSC:(koperty|koperta_znaczek|zgloszenie)/.test(m)) return 'Tego zgłoszenia nie umiem wysłać — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
+    // alarm (wersja 0.24)
+    if (/ZA_CZESTO:alarm/.test(m)) return 'Ta osoba dostała już Twój alarm. Następny po minucie.';
+    if (/ZLA_WARTOSC:alarm/.test(m)) return 'Tej osoby nie da się zaalarmować — nie ma teraz aplikacji ZDZISŁAW.';
     if (/ZA_CZESTO/.test(m)) return 'Za dużo prób naraz. Spróbuj za kilka minut.';
     if (/BRAK_URZADZEN/.test(m)) return 'Najpierw włącz powiadomienia na tym urządzeniu.';
     if (/ZLA_WARTOSC/.test(m)) return 'Przeglądarka podała nietypowe dane powiadomień. Wyłącz i włącz powiadomienia jeszcze raz.';
@@ -2891,6 +2943,126 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return n + ' ' + (n === 1 ? 'osobę' : (d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'osoby' : 'osób'));
   }
 
+  /* ───────────── alarm: „alarm @Imię” (wersja 0.24, 16.12.2026) ─────────────
+     Wiadomość, która zaczyna się od słowa „alarm” i oznaczenia jednej osoby („alarm @Darek”; wielkość liter dowolna), alarmuje
+     tę osobę — w każdej rozmowie i w oknie ZDZISŁAWA. Osoba dostaje ekran alarmu (cały ekran, znika po „OK”) i powiadomienie
+     „ALARM · Imię”; zgłaszający widzi pod swoją wiadomością zdanie: „alarm wysłany” → „@Darek powiadomiony” → „… · OK 16:44”.
+     Kogo alarmuje treść, rozstrzyga strona (baza dostaje osobę wprost i sprawdza tylko początek treści): po „alarm @” stoi napis
+     jednej z osób z aplikacją — taki, pod jakim pokazuje ją lista po „alarm @” (R.wzmOsoby na wszystkich osobach) albo, w grupie,
+     taki, pod jakim zna ją lista oznaczeń tej grupy (bywa krótszy: „Tomek” zamiast „Tomek K.”). Jedna osoba na alarm:
+     „@wszyscy”, siebie ani nieznanej osoby zaalarmować się nie da — wiadomość wtedy nie wychodzi i strona mówi dlaczego.
+     Baza bez migracji 025: „alarm @Imię” jest zwykłym tekstem. */
+  var ALARM_POCZATEK = /^\s*alarm\s+@/i;
+  var ALARM_UWAGI = {
+    nikt: 'Nie znam tej osoby. Napisz „alarm @” i wybierz osobę z listy.',
+    wszyscy: 'Alarm idzie do jednej osoby. Napisz „alarm @” i wybierz ją z listy.',
+    siebie: 'Siebie nie zaalarmujesz. Napisz „alarm @” i wybierz osobę z listy.'
+  };
+  /** czy treść zaczyna się jak polecenie alarmu („alarm @…”) */
+  function alarmPolecenie(tekst) { return ALARM_POCZATEK.test(String(tekst == null ? '' : tekst)); }
+  /** czy przed znakiem @ (miejsce `od` w treści) stoi samo słowo „alarm” — wtedy lista po @ podpowiada osoby do alarmu */
+  function alarmPrzedZnakiem(tekst, od) { return /^\s*alarm\s+$/i.test(String(tekst == null ? '' : tekst).slice(0, Math.max(0, od))); }
+  /** kogo alarmuje treść: { id, et, od, ile } (od, ile — miejsce oznaczenia w treści w znakach Unicode, jak w oznaczeniach)
+   *  albo { blad: 'nikt' | 'wszyscy' | 'siebie' }; null — treść nie jest poleceniem alarmu.
+   *  osoby — wszystkie osoby z aplikacją poza mną (R.wzmOsoby); lokalne — osoby tej grupy pod napisami z jej listy oznaczeń;
+   *  mojeNapisy — napisy, pod którymi inni znają mnie (do rozpoznania alarmu na siebie) */
+  function alarmCel(tekst, osoby, lokalne, mojeNapisy) {
+    var t = String(tekst == null ? '' : tekst), m = ALARM_POCZATEK.exec(t);
+    if (!m) return null;
+    var po = t.slice(m[0].length), male = po.toLowerCase();
+    function pasuje(et) {
+      var e = String(et || ''), em = e.toLowerCase();
+      return !!e && em.length === e.length && male.length === po.length && male.substr(0, e.length) === em && !litera(znakOd(po, e.length));
+    }
+    function szukaj(lista) {
+      var k = (lista || []).filter(function (o) { return o && o.id && o.et; }).sort(function (a, b) { return b.et.length - a.et.length; });
+      for (var i = 0; i < k.length; i++) if (pasuje(k[i].et)) return k[i];
+      return null;
+    }
+    var o = szukaj(osoby) || szukaj(lokalne);
+    if (o) return { id: o.id, et: o.et, od: Array.from(t.slice(0, m[0].length - 1)).length, ile: Array.from(o.et).length + 1 };
+    if (pasuje(WZM_WSZYSCY)) return { blad: 'wszyscy' };
+    if ((mojeNapisy || []).some(pasuje)) return { blad: 'siebie' };
+    return { blad: 'nikt' };
+  }
+  /** zdanie dla osoby, gdy alarm nie może wyjść (R.alarmCel oddał błąd) */
+  function alarmUwaga(blad) { return ALARM_UWAGI[blad] || ALARM_UWAGI.nikt; }
+  /** oznaczenia wiadomości z alarmem: oznaczenie osoby alarmowanej stoi w miejscu jej napisu po „alarm ” — tylko gdy należy
+   *  do tej grupy (czlonek) — a żadne inne oznaczenie na to miejsce nie zachodzi (napis z całej firmy bywa dłuższy niż napis
+   *  z listy grupy i mógłby wskazać inną osobę o tym samym imieniu) */
+  function alarmWzmianki(wzmianki, cel, czlonek) {
+    var kon = cel.od + cel.ile, w = (wzmianki || []).filter(function (x) { return x.od + x.ile <= cel.od || x.od >= kon; });
+    if (czlonek) w.push({ o: cel.id, od: cel.od, ile: cel.ile });
+    return w.sort(function (a, b) { return a.od - b.od; }).slice(0, 20);
+  }
+  // rodzaj imienia do „powiadomiony / powiadomiona” — ta sama zasada co w pochwałach ZDZISŁAWA (zewn/tablica): imię na -a jest
+  // żeńskie, poza wyjątkami; do tego kilka imion, które u nas się zdarzają
+  var ALARM_MESKIE_NA_A = ['kuba', 'kosma', 'barnaba', 'bonawentura', 'jarema', 'dyzma', 'sasza', 'misza', 'grisza', 'nikita', 'luca', 'ilja', 'juda',
+    'kostia', 'wania', 'mykola', 'mykoła', 'mykyta', 'illia', 'ilia', 'kola', 'sawa', 'kuzma', 'foma', 'luka', 'dima', 'jura'];
+  var ALARM_ZENSKIE_BEZ_A = ['beatrycze', 'nicole', 'michelle', 'karin', 'ingrid', 'miriam', 'rut', 'ruth', 'ester', 'esther', 'noemi', 'naomi',
+    'abigail', 'carmen', 'dolores', 'mercedes', 'agnes', 'nel', 'iris', 'doris', 'lubow', 'liubow', 'liubov', 'nelli', 'nelly', 'ines'];
+  /** czy imię (pierwsze słowo imienia i nazwiska z kartoteki) jest żeńskie */
+  function kobieta(pelne) {
+    var i = String(pelne || '').trim().split(/[\s&+,]+/)[0].toLowerCase().replace(/[^a-ząćęłńóśźż]/g, '');
+    if (!i || ALARM_MESKIE_NA_A.indexOf(i) >= 0) return false;
+    return ALARM_ZENSKIE_BEZ_A.indexOf(i) >= 0 || i.charAt(i.length - 1) === 'a';
+  }
+  /** chwila zdarzenia obok dnia: dziś „16:44”, dawniej „wczoraj 16:44”, „pon. 16:44”, „30.11 16:44” */
+  function alarmGodzina(iso, teraz) {
+    var ile = dniTemu(iso, teraz);
+    return ile === null ? '' : ile > 0 ? czasListy(iso, teraz) + ' ' + czasKrotki(iso) : czasKrotki(iso);
+  }
+  /** zdanie dla zgłaszającego: { stan: 'wyslany' | 'powiadomiono' | 'ok', tekst } — „alarm wysłany”, „@Darek powiadomiony”,
+   *  „@Oksana powiadomiona · OK 16:44”. a — alarm z bazy ({ dla, powiadomiono, ok }), o — osoba alarmowana (może już nie mieć aplikacji) */
+  function alarmStan(a, o, teraz) {
+    if (!a) return null;
+    if (!a.powiadomiono && !a.ok) return { stan: 'wyslany', tekst: 'alarm wysłany' };
+    var kto = o && String(o.imie || '').trim() ? '@' + String(o.imie).trim() + ' ' : '', pow = kto + (o && kobieta(o.pelne || o.imie) ? 'powiadomiona' : 'powiadomiony');
+    return a.ok ? { stan: 'ok', tekst: pow + ' · OK ' + alarmGodzina(a.ok, teraz) } : { stan: 'powiadomiono', tekst: pow };
+  }
+  /** czy stan alarmu z bazy idzie dalej niż ten, który strona już ma (odpowiedź wysłana wcześniej nie cofa zdania) */
+  function alarmNowszy(stary, nowy) {
+    if (!nowy) return false;
+    if (!stary) return true;
+    return (!!nowy.ok && !stary.ok) || (!!nowy.powiadomiono && !stary.powiadomiono);
+  }
+  /** kiedy padł alarm: „16:42 · przed chwilą”, „16:42 · 3 min temu”, „16:42 · 2 godz. temu”; z poprzednich dni „wczoraj 16:42” */
+  function alarmKiedy(iso, teraz) {
+    var d = new Date(iso), t = teraz ? new Date(teraz) : new Date(), ile = dniTemu(iso, teraz);
+    if (isNaN(d) || ile === null) return '';
+    if (ile > 0) return czasListy(iso, teraz) + ' ' + czasKrotki(iso);
+    var s = Math.floor((t.getTime() - d.getTime()) / 1000);      // zegar urządzenia spóźniony (wynik ujemny): też „przed chwilą”
+    return czasKrotki(iso) + ' · ' + (s < 60 ? 'przed chwilą' : s < 3600 ? Math.floor(s / 60) + ' min temu' : Math.floor(s / 3600) + ' godz. temu');
+  }
+  /** skąd alarm: zespół zgłaszającego i miejsce — tylko rozmowa, do której należę („Biuro · grupa Transport”, „Biuro · rozmowa z Tobą”) */
+  function alarmSkad(o, r) {
+    var cz = [];
+    if (napisRoli(o)) cz.push(napisRoli(o));
+    if (r && r.rodzaj === 'grupa' && String(r.nazwa || '').trim()) cz.push('grupa ' + String(r.nazwa).trim());
+    else if (r && r.rodzaj === 'para') cz.push('rozmowa z Tobą');
+    return cz.join(' · ');
+  }
+  /** ekran alarmu z listy moich alarmów bez „OK”: na górze najnowszy, pod nim do trzech wcześniejszych; null — alarmu nie ma.
+   *  Wynik: { doId — numer, do którego „OK” gasi alarmy; ile; glowny, wczesniej: [{ id, imie, inicjaly, skad, kiedy, czas }];
+   *  wiecej — ilu wcześniejszych nie widać; nowe — czy któryś nie ma jeszcze „powiadomiono” } */
+  function alarmEkran(lista, osoby, rozmowy, teraz) {
+    var l = (lista || []).filter(function (a) { return a && Number(a.id) > 0; }).sort(function (a, b) { return b.id - a.id; });
+    if (!l.length) return null;
+    function opis(a) {
+      var o = (osoby && osoby[a.od]) || null, r = null;
+      if (a.rozmowa != null) (rozmowy || []).forEach(function (x) { if (x && x.id === a.rozmowa) r = x; });
+      return { id: a.id, imie: o && String(o.imie || '').trim() ? String(o.imie).trim() : 'Ktoś', inicjaly: inicjaly(o ? o.pelne || o.imie : ''),
+        skad: alarmSkad(o, r), kiedy: alarmKiedy(a.utworzono, teraz), czas: czasKrotki(a.utworzono) };
+    }
+    return { doId: l[0].id, ile: l.length, glowny: opis(l[0]), wczesniej: l.slice(1, 4).map(opis), wiecej: Math.max(0, l.length - 4),
+      nowe: l.some(function (a) { return !a.powiadomiono; }) };
+  }
+  /** wiersz „Wcześniej: Tomek 16:40 · Oksana 16:38 · i jeszcze 2” pod głównym alarmem; '' — innych alarmów nie ma */
+  function alarmWczesniej(e) {
+    if (!e || !e.wczesniej || !e.wczesniej.length) return '';
+    return 'Wcześniej: ' + e.wczesniej.map(function (x) { return x.imie + ' ' + x.czas; }).join(' · ') + (e.wiecej ? ' · i jeszcze ' + e.wiecej : '');
+  }
+
   /* ───────────── przydomki (wersja 0.7, 6.12.2026) ───────────── */
   // Przydomek: jedno słowo, 2–16 znaków, litery (także polskie) i cyfry, pierwsza jest litera — te same zasady pilnuje baza
   // (zdzislaw_przydomek_ustaw). Niepowtarzalność, słowa zastrzeżone i limit zmian sprawdza tylko baza.
@@ -3746,7 +3918,10 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel,
     PIATKA: PIATKA, piatkaPolecenie: piatkaPolecenie, piatkaLinie: piatkaLinie, piatkaZnak: piatkaZnak, piatkaDruga: piatkaDruga, piatkaStan: piatkaStan,
     piatkaNowsza: piatkaNowsza, piatkaWygrane: piatkaWygrane, piatkaRuchow: piatkaRuchow, piatkaBilans: piatkaBilans, piatkaRewanzZaczyna: piatkaRewanzZaczyna, piatkaKarta: piatkaKarta,
-    piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu };
+    piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu,
+    alarmPolecenie: alarmPolecenie, alarmPrzedZnakiem: alarmPrzedZnakiem, alarmCel: alarmCel, alarmUwaga: alarmUwaga, alarmWzmianki: alarmWzmianki,
+    kobieta: kobieta, alarmStan: alarmStan, alarmNowszy: alarmNowszy, alarmKiedy: alarmKiedy, alarmSkad: alarmSkad, alarmEkran: alarmEkran,
+    alarmWczesniej: alarmWczesniej };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -6660,13 +6835,18 @@ window.ZdzWiesci = W;
     wn: pustyWn(),                                       // zmiana płatności przez wniosek (wersja 0.10)
     og: pustyOg(), baza015: false,                       // ogłoszenia w grupach (wersja 0.14); baza015 — czy baza je zna
     odczyt: null,                                        // otwarty kafel „Kto przeczytał” (wersja 0.15): { id, rozmowa, stan, osoby, przeczytalo, osob, blad }
-    pi: pustyPi()                                        // Piątka — gra dla dwóch osób w rozmowie we dwoje (wersja 0.21)
+    pi: pustyPi(),                                       // Piątka — gra dla dwóch osób w rozmowie we dwoje (wersja 0.21)
+    al: pustyAl()                                        // alarm — „alarm @Imię” (wersja 0.24)
   };
   // Piątka: baza — czy zna gry (null: jeszcze nie wiem, false: baza bez migracji 022); partie — znane partie po numerze (najnowszy
   // stan); wygrane — liczba wygranych osób (wizytówka); kiedy — ostatni odczyt; widok — otwarta plansza { rozmowa, partia };
   // praca i blad — działanie w drodze i odmowa bazy, po numerze partii; uwaga — podpowiedź nad polem pisania { rozmowa, tekst };
   // doPlanszy — rozmowa z powiadomienia o ruchu: po otwarciu od razu plansza; czytane — partie, których wynik plansza już
   // oznaczyła jako przeczytany
+  // Alarm (wersja 0.24): baza — czy zna alarmy (null: jeszcze nie wiem, false: baza bez migracji 025); lista — moje alarmy bez
+  // „OK”, prosto z bazy; praca — moje „OK” w drodze; blad — „OK” nie doszło; uwaga — zdanie nad polem pisania, gdy alarm nie
+  // może wyjść: { rozmowa, tekst }
+  function pustyAl() { return { baza: null, lista: [], praca: false, blad: '', uwaga: null }; }
   function pustyPi() { return { baza: null, partie: {}, wygrane: {}, kiedy: 0, widok: null, praca: {}, blad: {}, uwaga: null, doPlanszy: 0, czytane: {} }; }
   // ogłoszenia: praca i blad — „OK” w drodze i odmowa bazy, po numerze ogłoszenia; potw — otwarty kafel „Potwierdzenia”
   // { id, rozmowa, stan, osoby, potwierdzen, osob, pewny, praca, blad }; zegar — o ile zegar bazy różni się od zegara urządzenia (ms)
@@ -6890,6 +7070,7 @@ window.ZdzWiesci = W;
     uciszZdzislawa();
     S.wn = pustyWn(); zalegaRozmowa = '';
     S.pi = pustyPi(); if (window.ZdzPiatka) window.ZdzPiatka.ustaw(null);      // Piątka: partie i plansza znikają razem z ekranem aplikacji
+    S.al = pustyAl(); alSprzatnij();                                           // alarm: ekran alarmu znika razem z ekranem aplikacji
     S.odczyt = null; odczOst = {};
     S.og = pustyOg(); S.baza015 = false; PLIKI = {}; clearTimeout(plikiCzas); ogRuch = {};
     szkielet = false;
@@ -7000,6 +7181,7 @@ window.ZdzWiesci = W;
     if (!document.hidden && S.etap === 'app') {
       utargMinelo();                                     // karta „Utarg”, której minuta minęła w tle, znika od razu po powrocie
       pilnujPlakietki();                                 // w tle liczbę na ikonie mógł postawić program w tle — strona stawia swoją od nowa
+      alCzysto = false;                                  // alarm z „OK” danym na innym urządzeniu: jego powiadomienia sprzątnie najbliższe „co nowego”
       odczytajPush().then(render); planuj(400); planujNowe(200);
       if (typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);     // wiadomości, które przyszły do otwartej rozmowy, gdy karta była w tle
     }
@@ -7056,7 +7238,7 @@ window.ZdzWiesci = W;
   }
   async function wczytajStart() {
     try {
-      var nrOdcz = ++odczNr, stareOdcz = {};
+      var nrOdcz = ++odczNr, stareOdcz = {}, nrAl = ++alNr;
       var s = await baza.rpc('zdzislaw_start', {}), bylyZaslony = {};
       ((S.start && S.start.rozmowy) || []).forEach(function (r) { if (r.blokada) bylyZaslony[r.id] = r.blokada; if (Array.isArray(r.czytaja)) stareOdcz[r.id] = r.czytaja; });
       S.start = s; S.osoby = {};
@@ -7068,6 +7250,9 @@ window.ZdzWiesci = W;
       // wiadomości stoi za nim). Licznik „nowe” z bazy liczy też zasłonięte — strona trzyma je osobno: r.nowe to nowe
       // wiadomości, które widzę, r.ukryte — te za zasłoną (na liście i na ikonie stoi ich suma).
       S.baza015 = (s.rozmowy || []).some(function (r) { return 'blokada' in r; });
+      // baza z migracją 025 podaje pole „alarmy”: moje alarmy bez „OK” (wersja 0.24) — ekran alarmu staje przy najbliższym rysowaniu
+      S.al.baza = Array.isArray(s.alarmy);
+      alPrzyjmij(s.alarmy, nrAl);
       (s.rozmowy || []).forEach(function (r) {
         if (r.blokada) { r.ukryte = r.ukryte || 0; r.nowe = Math.max(0, (r.nowe || 0) - r.ukryte); } else { r.blokada = null; r.ukryte = 0; }
         // odczyty moich wiadomości (wersja 0.15): lista z pytania wysłanego wcześniej niż ostatnio przyjęte nie cofa licznika
@@ -7223,7 +7408,7 @@ window.ZdzWiesci = W;
   function widacRozmowe() { return !wasko() || S.widok === 'rozmowa'; }
   async function coNowego() {
     if (S.etap !== 'app' || !baza.sesja() || !S.start) { if (S.etap === 'app' && baza.sesja()) { await wczytajStart(); render(); planujNowe(CO_NOWE); } return; }
-    var odp, ogNr0 = ogNr, nrOdcz = ++odczNr;
+    var odp, ogNr0 = ogNr, nrOdcz = ++odczNr, nrAl = ++alNr;
     try { odp = await baza.rpc('zdzislaw_nowe', { p_od: S.zn, p_czas: S.czas }); }
     catch (e) { if (koniecSesji(e)) return; planujNowe(document.hidden ? CO_NOWE_W_TLE : CO_NOWE * 2); return; }
     if (S.etap !== 'app') return;
@@ -7287,6 +7472,10 @@ window.ZdzWiesci = W;
     });
     // partie Piątki zmienione od poprzedniego pytania (zaproszenie przyjęte, ruch, koniec) — moje (wersja 0.21)
     (odp.piatki || []).forEach(function (p) { if (piZapamietaj(p)) zmiana = true; });
+    // alarm (wersja 0.24): moje alarmy bez „OK” — baza podaje zawsze całą listę (alarm zgaszony na innym urządzeniu znika i tu);
+    // alarmy, które zgłosiłem, zmienione od poprzedniego pytania — „powiadomiony”, „OK” z godziną
+    if (alPrzyjmij(odp.alarmy, nrAl)) zmiana = true;
+    (odp.alarmy_zmiany || []).forEach(function (a) { if (alZmiana(a)) zmiana = true; });
     // ── ogłoszenia (wersja 0.14) ──
     var zegar = Date.parse(odp.teraz), doczytaj = [], stoj = false;
     if (!isNaN(zegar)) S.og.zegar = zegar - Date.now();
@@ -7343,7 +7532,7 @@ window.ZdzWiesci = W;
     if (S.wybrana !== co) {                       // zmiana rozmowy: karta klienta i rozmowa ze ZDZISŁAWEM znikają z ekranu
       if (S.wybrana === 'z') { graZamknij(); S.zdz = S.zdz.filter(function (x) { return x.typ === 'og-formularz'; }); }      // zaczęte ogłoszenie czeka na powrót; gra się kończy
       else if (pole) S.szkice[S.wybrana] = pole.value;               // niewysłany tekst czeka na powrót do tej rozmowy
-      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null; S.pi.widok = null; S.pi.uwaga = null;
+      S.karta = null; S.grupa = null; S.przyd = null; S.og.potw = null; S.odczyt = null; S.pi.widok = null; S.pi.uwaga = null; S.al.uwaga = null;
       if (pole) { pole.value = (co !== 'z' && S.szkice[co]) || ''; }
       if (S.zal.length) S.zalInne[S.wybrana] = S.zal;
       S.zal = S.zalInne[co] || []; delete S.zalInne[co]; S.zalUwaga = ''; S.gify = null; S.odp = null;
@@ -7367,6 +7556,15 @@ window.ZdzWiesci = W;
     if (zal.some(function (x) { return x.stan === 'robie'; })) return;   // zdjęcie jeszcze się przygotowuje
     zal = zal.filter(function (x) { return x.stan === 'gotowe'; });
     if (!tekst && !zal.length) return;
+    // alarm (wersja 0.24): „alarm @Imię” — osoba ma być rozpoznana, zanim cokolwiek wyjdzie; inaczej tekst zostaje w polu,
+    // a nad nim staje zdanie, co poprawić (alarm, który po cichu poszedłby jako zwykła wiadomość, nikogo by nie zaalarmował)
+    var cel = null, bylaUwaga = !!S.al.uwaga;
+    S.al.uwaga = null;
+    if (S.wybrana !== 'z' && baza025() && R.alarmPolecenie(tekst)) {
+      cel = alarmZTresci(tekst, S.wybrana);
+      if (cel.blad) { S.al.uwaga = { rozmowa: S.wybrana, tekst: R.alarmUwaga(cel.blad) }; render(); return; }
+    }
+    if (bylaUwaga) render();
     pole.value = ''; dopasujPole();                                   // pole od razu puste: drugi Enter nie wyśle tego samego
     if (S.wybrana === 'z') { pytanieDoZdzislawa(tekst); return; }
     S.pi.uwaga = null;
@@ -7396,6 +7594,11 @@ window.ZdzWiesci = W;
     if (S.odp && S.wybrana === id) nowe[0].odp = S.odp;                // odpowiedź: cytat idzie z pierwszą wiadomością
     S.odp = null;
     var wz = tekst ? R.wzmZTekstu(tekst, osobyDoOznaczenia(id)) : [];   // oznaczenia osób idą z wiadomością, która niesie tekst
+    if (cel) {                                                        // alarm idzie z tą samą wiadomością; osoba spoza rozmowy też go dostanie
+      var rc = rozmowa(id);
+      wz = R.alarmWzmianki(wz, cel, !!rc && rc.rodzaj === 'grupa' && baza008() && (rc.osoby || []).indexOf(cel.id) >= 0);
+      nowe[0].alarmDla = cel.id;
+    }
     if (wz.length) nowe[0].wzmianki = wz;
     nowe.forEach(function (m) { w.lista.push(m); });
     render('dol');
@@ -7421,6 +7624,7 @@ window.ZdzWiesci = W;
       if (m.gif) dane.p_gif = m.gif;                                  // GIF: do bazy idzie tylko dostawca, identyfikator i wymiary
       if (m.odp) dane.p_odp = m.odp.id;                               // odpowiedź: numer wiadomości z tej samej rozmowy
       if (m.wzmianki && m.wzmianki.length) dane.p_wzmianki = m.wzmianki;   // oznaczenia: kto i gdzie w treści
+      if (m.alarmDla && baza025()) dane.p_alarm = m.alarmDla;         // alarm: kogo alarmuje ta wiadomość (baza zleca powiadomienia i powtórki)
       if (m.plik) {                                                   // najpierw pliki do kubła (pełne zdjęcie i miniatura), potem wiadomość
         var sc = R.sciezkiZdjecia(m.rozmowa, ja().id, m.znak);
         if (!m.wgrane) { await baza.wgraj(sc.pelne, m.plik.pelne); await baza.wgraj(sc.mini, m.plik.mini); m.wgrane = true; }
@@ -7795,12 +7999,17 @@ window.ZdzWiesci = W;
     return R.wzmOsoby(r.osoby, S.osoby, j.id);
   }
   function sprawdzWzmianke() {              // po zmianie tekstu albo miejsca kursora: czy tuż przed kursorem stoi „@fraza”
-    var pole = $('#zd-pole'), l = pole && document.activeElement === pole && !S.gify && !S.reak && !S.foto ? osobyDoOznaczenia(S.wybrana) : [];
-    var f = l.length && pole.selectionStart === pole.selectionEnd ? R.wzmFraza(pole.value, pole.selectionStart) : null;
-    var pod = f ? R.wzmPodpowiedzi(f.q, l) : [];
+    var pole = $('#zd-pole'), wolno = !!pole && document.activeElement === pole && !S.gify && !S.reak && !S.foto;
+    var f = wolno && pole.selectionStart === pole.selectionEnd ? R.wzmFraza(pole.value, pole.selectionStart) : null;
+    // po „alarm @” lista podpowiada wszystkie osoby z aplikacją — w każdej rozmowie i u ZDZISŁAWA (wersja 0.24), bez „wszyscy”:
+    // alarm idzie do jednej osoby; w pozostałych miejscach — jak dotąd — osoby tej grupy
+    var al = !!f && baza025() && R.alarmPrzedZnakiem(pole.value, f.od);
+    var l = !f ? [] : al ? osobyDoAlarmu() : osobyDoOznaczenia(S.wybrana);
+    var pod = f && l.length ? R.wzmPodpowiedzi(f.q, l) : [];
+    if (al) pod = pod.filter(function (o) { return !o.w; });
     if (!pod.length) { zamknijWzmianki(); return; }
     var bylo = S.wzm;
-    S.wzm = { od: f.od, q: f.q, lista: pod, i: bylo && bylo.q === f.q ? Math.min(bylo.i, pod.length - 1) : 0 };
+    S.wzm = { od: f.od, q: f.q, lista: pod, i: bylo && bylo.q === f.q ? Math.min(bylo.i, pod.length - 1) : 0, alarm: al };
     rysujWzmianki();
   }
   function zamknijWzmianki() { if (S.wzm) { S.wzm = null; rysujWzmianki(); } }
@@ -7819,6 +8028,8 @@ window.ZdzWiesci = W;
         '</button>';
     }).join(''));
     el.hidden = false;
+    el.setAttribute('aria-label', w.alarm ? 'Zaalarmuj osobę' : 'Oznacz osobę');
+    el.setAttribute('data-alarm', w.alarm ? '1' : '0');
     if (pole) { pole.setAttribute('aria-activedescendant', 'zd-wzm-' + w.i); pole.setAttribute('aria-expanded', 'true'); }
     var akt = el.querySelector('[aria-selected="true"]');
     if (akt) { var g = akt.offsetTop, d = g + akt.offsetHeight; if (g < el.scrollTop) el.scrollTop = g - 6; else if (d > el.scrollTop + el.clientHeight) el.scrollTop = d - el.clientHeight + 6; }
@@ -7833,6 +8044,164 @@ window.ZdzWiesci = W;
     rysujWzmianki();
     dopasujPole();
     if (document.activeElement !== pole) pole.focus({ preventScroll: true });
+  }
+
+  /* ───────────── alarm: „alarm @Imię” (wersja 0.24) ─────────────
+     Wiadomość „alarm @Imię” — w każdej rozmowie i w oknie ZDZISŁAWA — alarmuje jedną osobę z aplikacją (nie musi należeć do
+     rozmowy). Osoba dostaje EKRAN ALARMU: cały ekran nad wszystkim, kto alarmuje, skąd i kiedy, jedno „OK”. Znak trwa do „OK”
+     na każdym jej urządzeniu, także po ponownym otwarciu aplikacji (lista alarmów bez „OK” przychodzi ze startem i z każdym
+     „co nowego”); „OK” na jednym urządzeniu gasi wszystkie. Przy zamkniętej aplikacji przychodzi powiadomienie „ALARM · Imię”,
+     powtarzane przez bazę po 2 i po 4 minutach, dopóki nie ma „OK”. Zgłaszający widzi pod swoją wiadomością zdanie:
+     „alarm wysłany” → „@Imię powiadomiony” (powiadomienie przyjęte przez usługę powiadomień albo ekran alarmu stanął na
+     otwartej aplikacji) → „… · OK 16:44”. Ta sama osoba alarmuje tę samą osobę najwyżej raz na minutę (pilnuje baza).
+     Baza bez migracji 025: „alarm @Imię” jest zwykłym tekstem, a listy po „alarm @” nie ma. Bez AI. */
+  var alNr = 0, alOst = 0;                   // kolejne numery pytań do bazy: odpowiedź wysłana wcześniej nie przywraca zgaszonego ekranu alarmu
+  var alWidac = false, alZegar = null, alFokus = null, alWidziane = 0;
+  var alCzysto = false;                      // powiadomienia o alarmie sprzątnięte z tego urządzenia, odkąd nie mam żadnego alarmu
+  function baza025() { return S.al.baza === true; }
+  function osobyDoAlarmu() { var j = ja(); return j && baza025() ? R.wzmOsoby(Object.keys(S.osoby), S.osoby, j.id) : []; }
+  function alarmZTresci(tekst, id) {         // kogo alarmuje treść pisana w rozmowie `id`: { id, et, od, ile } albo { blad }
+    var j = ja();
+    return R.alarmCel(tekst, osobyDoAlarmu(), osobyDoOznaczenia(id), j ? [j.imie, j.pelne, R.pierwszeSlowo(j.pelne)] : []);
+  }
+  function alPrzyjmij(lista, nr) {           // moje alarmy bez „OK” z bazy; true — lista się zmieniła
+    if (!Array.isArray(lista) || nr < alOst) return false;
+    alOst = nr;
+    var bylo = JSON.stringify(S.al.lista);
+    S.al.lista = lista;
+    alPorzadek();
+    return bylo !== JSON.stringify(lista);
+  }
+  // nie mam żadnego alarmu — powiadomienia o alarmie znikają z tego urządzenia: po „OK”, po „OK” danym na innym urządzeniu,
+  // przy starcie i po powrocie aplikacji na ekran (raz na każdą taką chwilę)
+  function alPorzadek() {
+    if (S.al.lista.length) alCzysto = false;
+    else if (!alCzysto) { alCzysto = true; alZamknijPowiadomienia(); }
+  }
+  function alZmiana(a) {                     // alarm, który zgłosiłem, poszedł dalej: zdanie pod wiadomością i u ZDZISŁAWA
+    var zm = false, w = a && a.rozmowa != null ? S.wiad[a.rozmowa] : null;
+    if (!a) return false;
+    if (w) {
+      for (var i = w.lista.length - 1; i >= 0; i--) {
+        if (w.lista[i].id !== a.wiadomosc) continue;
+        if (R.alarmNowszy(w.lista[i].alarm, a)) { w.lista[i].alarm = a; zm = true; }
+        break;
+      }
+    }
+    S.zdz.forEach(function (p) { if (p.typ === 'alarm' && p.alarm && p.alarm.id === a.id && R.alarmNowszy(p.alarm, a)) { p.alarm = a; zm = true; } });
+    return zm;
+  }
+  // zdanie dla zgłaszającego — pastylka pod jego wiadomością, a u ZDZISŁAWA jako jego odpowiedź; a = null: alarm jest w drodze do bazy
+  function htmlAlarmStan(a) {
+    var st = a ? R.alarmStan(a, osoba(a.dla), Date.now() + (S.og.zegar || 0)) : { stan: 'wysylam', tekst: 'wysyłam alarm…' };
+    if (!st) return '';
+    return '<span class="zd-al-zn" data-test="al-stan" data-stan="' + st.stan + '"' + (a ? ' data-alarm="' + esc(a.id) + '"' : '') + '>' +
+      (st.stan === 'powiadomiono' || st.stan === 'ok' ? IK.ptaszek : IK.zegar) + '<span>' + esc(st.tekst) + '</span></span>';
+  }
+  function htmlAlarmEkran(e) {
+    var g = e.glowny, wcz = R.alarmWczesniej(e);
+    return '<div class="zd-al-k" aria-hidden="true"><span class="zd-al-f"></span><span class="zd-al-f"></span><span class="zd-al-f"></span>' +
+      '<span class="zd-al-i" data-test="al-inicjaly">' + esc(g.inicjaly) + '</span></div>' +
+      '<h2 class="zd-al-t" id="zd-al-t" data-test="al-tytul">ALARM</h2>' +
+      '<div class="zd-al-o" id="zd-al-o"><p class="zd-al-n" data-test="al-kto">' + esc(g.imie) + '</p>' +
+      (g.skad ? '<p class="zd-al-g" data-test="al-skad">' + esc(g.skad) + '</p>' : '') +
+      '<p class="zd-al-c" data-test="al-kiedy">' + esc(g.kiedy) + '</p>' +
+      (wcz ? '<p class="zd-al-w" data-test="al-wczesniej">' + esc(wcz) + '</p>' : '') + '</div>';
+  }
+  function alTlo(zablokuj) {                 // reszta aplikacji pod ekranem alarmu: bez fokusu, bez stuknięć i bez czytnika ekranu
+    var app = $('#zd-app');
+    if (!app) return;
+    [].forEach.call(app.children, function (c) {
+      if (c.id === 'zd-al') return;
+      if (zablokuj) c.setAttribute('inert', ''); else c.removeAttribute('inert');
+    });
+  }
+  function alZamknij(el) {
+    if (!alWidac) return;
+    alWidac = false; clearInterval(alZegar); alZegar = null;
+    el.hidden = true;
+    ustaw($('#zd-al-s'), '');
+    alTlo(false);
+    var f = alFokus;
+    alFokus = null;
+    if (f && f.isConnected && !dotyk()) { try { f.focus({ preventScroll: true }); } catch (e) { /* tego miejsca już nie ma */ } }
+  }
+  function alSprzatnij() { alWidac = false; clearInterval(alZegar); alZegar = null; alFokus = null; alWidziane = 0; alOst = 0; alCzysto = false; }      // wylogowanie
+  // ekran alarmu: rysuje się przy każdym rysowaniu aplikacji i co 20 s („3 min temu” idzie z czasem). Przycisk „OK” stoi
+  // w szkielecie na stałe — rysowanie zmienia tylko opis nad nim, więc stuknięcie w trakcie rysowania nie ginie.
+  function rysujAlarm() {
+    var el = $('#zd-al');
+    if (!el) return;
+    var e = S.etap === 'app' && baza025() ? R.alarmEkran(S.al.lista, S.osoby, (S.start && S.start.rozmowy) || [], Date.now() + (S.og.zegar || 0)) : null;
+    if (!e) { alZamknij(el); return; }
+    var ok = $('#zd-al-ok'), bl = $('#zd-al-b');
+    ustaw($('#zd-al-s'), htmlAlarmEkran(e));
+    el.setAttribute('data-ile', e.ile);
+    ok.setAttribute('data-do', e.doId);
+    if (S.al.praca) ok.setAttribute('aria-disabled', 'true'); else ok.removeAttribute('aria-disabled');
+    if (bl.textContent !== S.al.blad) bl.textContent = S.al.blad;
+    bl.hidden = !S.al.blad;
+    if (!alWidac) {
+      alWidac = true;
+      alFokus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+      el.hidden = false;
+      alTlo(true);
+      alZegar = setInterval(rysujAlarm, 20000);
+    }
+    if (document.activeElement !== ok) ok.focus({ preventScroll: true });
+    // ekran alarmu stoi przed oczami osoby: zgłaszający zobaczy „powiadomiony” (raz na alarm; nieudane zgłoszenie idzie ponownie)
+    if (e.nowe && e.doId > alWidziane && !document.hidden) {
+      var doId = e.doId;
+      alWidziane = doId;
+      baza.rpc('zdzislaw_alarm_widze', { p_do: doId }).then(function () {}, function (err) { if (alWidziane === doId) alWidziane = 0; koniecSesji(err); });
+    }
+  }
+  // „OK”: gasi moje alarmy do numeru, który stał na ekranie w chwili stuknięcia — na wszystkich moich urządzeniach; alarm
+  // zgłoszony w międzyczasie zostaje. Bez połączenia ekran zostaje ze zdaniem, że „OK” nie doszło.
+  async function alOk() {
+    var b = $('#zd-al-ok'), doId = b ? Number(b.getAttribute('data-do')) : 0;
+    if (!doId || S.al.praca) return;
+    S.al.praca = true; S.al.blad = '';
+    rysujAlarm();
+    try {
+      var odp = await baza.rpc('zdzislaw_alarm_ok', { p_do: doId });
+      alOst = ++alNr;                                                 // odpowiedź „co nowego” wysłana przed „OK” ekranu już nie przywróci
+      S.al.lista = odp && Array.isArray(odp.alarmy) ? odp.alarmy : [];
+      alCzysto = false;
+      alPorzadek();                                                   // został nowszy alarm — jego powiadomienia zostają
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      S.al.blad = e && e.siec ? 'Brak połączenia — „OK” nie doszło. Stuknij jeszcze raz.' : R.komunikat(e);
+    }
+    S.al.praca = false;
+    if (S.etap === 'app') render();
+  }
+  // powiadomienia o alarmie znikają z ekranu urządzenia i z centrum powiadomień. Aplikacja ze sklepu: zdejmuje je powłoka
+  // (pytanie „alarm-ok”; aplikacja sprzed tego pytania odpowiada odmową i zostawia je do stuknięcia). Przeglądarka: strona
+  // zamyka je przez program w tle, jeśli ten już jest (sama go nie zakłada).
+  function alZamknijPowiadomienia() {
+    if (PW) { if (PW.powiadomienia) doPowloki({ typ: 'alarm-ok' }); return; }
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistration) return;
+    try {
+      navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications({ tag: 'zdz-alarm' }) : []; })
+        .then(function (lista) { lista.forEach(function (p) { p.close(); }); }).catch(function () { /* powiadomienie zostanie do stuknięcia */ });
+    } catch (e) { /* jw. */ }
+  }
+  // „alarm @Imię” w oknie ZDZISŁAWA: alarm bez wiadomości (baza: zdzislaw_alarm). Zdanie „@Imię powiadomiony” stoi w odpowiedzi
+  // ZDZISŁAWA i — jak cała ta rozmowa — znika po wyjściu z niej.
+  async function alarmOdZdzislawa(tekst) {
+    var cel = alarmZTresci(tekst, 'z');
+    if (!cel || cel.blad) { zdzDodaj({ od: 'z', tekst: R.alarmUwaga(cel && cel.blad) }); render('dol'); return; }
+    var p = zdzDodaj({ od: 'z', typ: 'alarm', dla: cel.id, alarm: null });
+    render('dol');
+    try {
+      p.alarm = await baza.rpc('zdzislaw_alarm', { p_dla: cel.id });
+      baza.szturchnij({});                                            // powiadomienie wychodzi od razu; powtórek pilnuje baza
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      p.typ = 'blad'; p.tekst = e && e.siec ? 'Brak połączenia — alarm nie wyszedł. Napisz go jeszcze raz.' : R.komunikat(e);
+    }
+    if (S.etap === 'app') render('dol');
   }
 
   /* ───────────── przydomki (wersja 0.7) ───────────── */
@@ -8679,6 +9048,7 @@ window.ZdzWiesci = W;
   // nad polem pisania: pasek partii w toku („Twój ruch” — Plansza) albo podpowiedź po „play five”
   function htmlPiPasek() {
     var id = S.wybrana, j = ja(), jid = j && j.id, P = window.ZdzPiatka;
+    if (S.al.uwaga && S.al.uwaga.rozmowa === id && id !== 'z' && !piPlansza()) return '<p class="zd-pi-uw" role="status" data-test="al-uwaga">' + esc(S.al.uwaga.tekst) + '</p>';
     if (typeof id !== 'number' || piPlansza()) return '';
     if (S.pi.uwaga && S.pi.uwaga.rozmowa === id) return '<p class="zd-pi-uw" role="status" data-test="pi-uwaga">' + esc(S.pi.uwaga.tekst) + '</p>';
     if (S.pi.praca.zapros === id) return '<p class="zd-pi-uw" role="status" data-test="pi-uwaga">Wysyłam zaproszenie do Piątki…</p>';
@@ -8697,6 +9067,7 @@ window.ZdzWiesci = W;
     if (R.piatkaPolecenie(tekst) && S.pi.baza !== false) {            // „play five” — Piątkę gra się we dwoje, w rozmowie z drugą osobą
       zdzDodaj({ od: 'z', tekst: 'Piątkę gra się we dwoje: napisz „play five” w rozmowie z osobą, z którą chcesz zagrać.' }); render('dol'); return;
     }
+    if (baza025() && R.alarmPolecenie(tekst)) { await alarmOdZdzislawa(tekst); return; }      // „alarm @Imię” — alarm dla jednej osoby (wersja 0.24)
     if (R.utargPolecenie(tekst)) {                                     // „utarg” — sprzedane i przyjęte według godzin (rola „Utarg”)
       if (!S.utarg) await sprawdzUtarg();
       if (S.etap !== 'app') return;
@@ -10229,6 +10600,7 @@ window.ZdzWiesci = W;
         htmlDymek(m) +
         (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
       if (m.stan === 'blad') h += '<div class="zd-blad-w"><span>' + esc(m.blad || 'Nie wysłano.') + '</span><button type="button" class="zd-lacze" data-a="ponow-wiad" data-id="' + esc(m.id) + '" data-test="ponow-wiad">Wyślij ponownie</button></div>';
+      if (moja && m.alarm && typeof m.id === 'number') h += '<div class="zd-al-st">' + htmlAlarmStan(m.alarm) + '</div>';      // alarm: zdanie dla zgłaszającego (wersja 0.24)
       h += htmlReakcje(m) + (m.wniosek || m.piatka ? '' : htmlZamowienia(m));
       if (moja && ostMoja != null && m.id === ostMoja) h += htmlOdczytLicznik(m);      // grupa: „Przeczytane: n z m” pod moją ostatnią wiadomością
     });
@@ -10407,6 +10779,7 @@ window.ZdzWiesci = W;
     if (S.utarg) zmiana += ' Napisz „utarg”, a na minutę pokażę sprzedane i przyjęte według godzin.';
     if (S.przyjeto) zmiana += ' Napisz „przyjęto”, a na minutę pokażę zamówienia przyjęte na 7 kolejnych dni.';
     if (S.wrz) zmiana += ' Napisz „wrzutnia”, a zgłosisz koperty wrzucone do sejfu.';
+    if (baza025()) zmiana += ' Napisz „alarm @Imię” w dowolnej rozmowie, a ta osoba zobaczy alarm na całym ekranie.';
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -10438,6 +10811,7 @@ window.ZdzWiesci = W;
       else if (p.typ === 'przyjeto-pyta') h += dymekZdz('Pytam DYSZĘ o przyjęte zamówienia…', 'zdz-szuka');
       else if (p.typ === 'przyjeto') h += dymekZdz(htmlPrzyjeto(p.u, p.stare), 'zdz-przyjeto', 'zd-dymek-u', zn);
       else if (p.typ === 'wrzutnia') h += dymekZdz(htmlWrzutnia(p), 'zdz-wrzutnia', 'zd-dymek-wrz');
+      else if (p.typ === 'alarm') h += dymekZdz(htmlAlarmStan(p.alarm), 'zdz-alarm', 'zd-dymek-al');      // odpowiedzią jest sama pastylka — jak pod wiadomością w rozmowie
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
@@ -10940,8 +11314,11 @@ window.ZdzWiesci = W;
       '<img id="zd-podglad-img" alt="Zdjęcie z rozmowy" data-a="foto-pow" data-test="podglad-img">' +
       '<button type="button" class="zd-okr zd-podglad-x" id="zd-podglad-x" data-a="foto-zamknij" aria-label="Zamknij zdjęcie" data-test="podglad-zamknij">' + IK.zamknij + '</button></div>' +
       '<div class="zd-reak-tlo" id="zd-reak-tlo" data-a="reak-zamknij" hidden></div>' +
-      '<div class="zd-reak" id="zd-reak" role="dialog" aria-modal="true" aria-label="Reakcja na wiadomość" data-test="reakcje" hidden></div></div>';
-    szkielet = true;
+      '<div class="zd-reak" id="zd-reak" role="dialog" aria-modal="true" aria-label="Reakcja na wiadomość" data-test="reakcje" hidden></div>' +
+      '<div class="zd-al" id="zd-al" role="alertdialog" aria-modal="true" aria-labelledby="zd-al-t" aria-describedby="zd-al-o" data-test="al-ekran" hidden>' +
+      '<div class="zd-al-s" id="zd-al-s"></div><p class="zd-al-b" id="zd-al-b" role="status" data-test="al-blad" hidden></p>' +
+      '<button type="button" class="zd-al-ok" id="zd-al-ok" data-a="al-ok" data-test="al-ok">OK</button></div></div>';
+    szkielet = true; alWidac = false; clearInterval(alZegar); alZegar = null;      // nowy szkielet: ekran alarmu rysuje się od zera
     // przewinięcie do końca rozmowy chowa przycisk „Nowe wiadomości”
     $('#zd-wiad').addEventListener('scroll', function () {
       if (S.nizej && this.scrollHeight - this.scrollTop - this.clientHeight < 60) { S.nizej = false; $('#zd-nizej').hidden = true; }
@@ -10997,6 +11374,7 @@ window.ZdzWiesci = W;
     app.setAttribute('data-widok', S.widok);
     app.setAttribute('data-wybrana', typeof S.wybrana === 'number' ? 'r' + S.wybrana : String(S.wybrana).slice(0, 1));
     ustaw($('#zd-nagl'), htmlNaglowek());
+    rysujAlarm();                                                      // ekran alarmu (wersja 0.24) — nad wszystkim, do „OK”
     // pasek „Jest nowa wersja” staje nad kaflami i zabiera rozmowie trochę miejsca: kto był na końcu rozmowy, zostaje na końcu
     var nw = $('#zd-nowa'), hnw = htmlNowaWersja();
     if (nw.__h !== hnw) {
@@ -11238,6 +11616,7 @@ window.ZdzWiesci = W;
     else if (a === 'pi-gram' || a === 'pi-nie') piOdpowiedz(Number(id), a === 'pi-gram');
     else if (a === 'pi-rewanz') piRewanz(Number(id));
     else if (a === 'ponow-wiad') ponowWiadomosc(id);
+    else if (a === 'al-ok') alOk();
     else if (a === 'zdjecie') { var wp = $('#zd-plik'); if (wp) wp.click(); }
     else if (a === 'zal-usun') usunZal(id);
     else if (a === 'foto') otworzFoto(id);
@@ -11363,7 +11742,7 @@ window.ZdzWiesci = W;
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t) return;
-    if (t.id === 'zd-pole') { dopasujPole(); sprawdzWzmianke(); }
+    if (t.id === 'zd-pole') { dopasujPole(); sprawdzWzmianke(); if (S.al.uwaga) { S.al.uwaga = null; render(); } }
     else if (t.id === 'zd-szukaj') { S.szukaj = t.value; render(); }
     else if (t.id === 'zd-g-nazwa' && S.grupa) S.grupa.nazwa = t.value;
     else if (t.id === 'zd-gify-q' && S.gify) {                        // wybierak GIF-ów: zapytanie pół sekundy po ostatniej literze
@@ -11415,6 +11794,12 @@ window.ZdzWiesci = W;
     var n = $('#zd-wiad-w ' + selektor('wn-odrzuc', null, id));
     if (n) n.focus({ preventScroll: true });
   });
+  // ekran alarmu (wersja 0.24): klawisze nie sięgają pod niego; Tab zostaje na „OK”, Esc go nie zamyka — gasi go tylko „OK”
+  document.addEventListener('keydown', function (e) {
+    if (!alWidac) return;
+    e.stopPropagation();
+    if (e.key === 'Tab' || e.key === 'Escape') { e.preventDefault(); var b = $('#zd-al-ok'); if (b) b.focus({ preventScroll: true }); }
+  }, true);
   // podpowiedzi oznaczeń: strzałki wybierają, Enter i Tab wstawiają, Esc zamyka — przed wszystkimi innymi klawiszami pola pisania
   document.addEventListener('keydown', function (e) {
     var w = S.wzm;
