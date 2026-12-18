@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-17 00:18 · fb75a63">
+<meta name="zdzislaw-wersja" content="2026-12-18 20:27 · b7b94f9">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -992,6 +992,57 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
   .zd .zd-wazka-fale circle+circle{opacity:.15}
   .zd .zd-wazka-b .zd-wazka-ob{animation:none}
 }
+/* Drapieżnik u ZDZISŁAWA (wersja 0.25, 18.12.2026): ważka pikuje w dotknięte miejsce i łapie muchy w locie. Ważka jak w grze
+   Ważka (te same barwy skrzydeł), muchy z rozłożonymi skrzydłami i cieniem na planszy, smuga pikowania, zielona kropka
+   w miejscu dotknięcia; w dolnym polu pasek energii (10 bloków jak bateria starych telefonów) i trafienia. Bez ramek (nr 368). */
+html.zd{--drap-skr:rgba(232,242,236,.34);--drap-nitka:rgba(214,226,219,.62)}
+html.zd.zd-jasny{--drap-skr:rgba(82,97,88,.20);--drap-nitka:rgba(60,74,66,.55)}
+.zd .zd-drapieznik .zd-waz-pole{cursor:crosshair}
+.zd .zd-drapieznik .zd-waz-ster{cursor:default;touch-action:auto}
+.zd .zd-drap-s[data-k="lp"]{--wz:var(--wz-lp)}
+.zd .zd-drap-s[data-k="pp"]{--wz:var(--wz-pp)}
+.zd .zd-drap-s[data-k="lt"]{--wz:var(--wz-lt)}
+.zd .zd-drap-s[data-k="pt"]{--wz:var(--wz-pt)}
+.zd .zd-drap-sk{fill:var(--wz);fill-opacity:.22;stroke:var(--wz);stroke-opacity:.85}
+.zd .zd-drap-w[data-tryb^="lot"] .zd-drap-sk{fill-opacity:.16}
+.zd .zd-drap-zy{fill:none;stroke:var(--wz);stroke-opacity:.5;stroke-linecap:round}
+.zd .zd-drap-zn{fill:var(--wz);fill-opacity:.8}
+.zd .zd-drap-duch{fill:var(--wz);fill-opacity:.12}
+.zd .zd-drap-w[data-tryb="lot"] .zd-drap-duch{fill-opacity:.26}
+.zd .zd-drap-w[data-tryb$="-z"] .zd-drap-duch,.zd .zd-drap-w[data-tryb="koniec"] .zd-drap-duch{display:none}
+.zd .zd-drap-w[data-tryb="koniec"] .zd-drap-sg{opacity:.55}
+.zd .zd-drap-c{fill:#0B0F0D;stroke:var(--wz-rys);stroke-opacity:.75}
+.zd .zd-drap-oko{fill:url(#zd-drap-oko);stroke:var(--wz-rys);stroke-opacity:.6}
+.zd .zd-drap-w[data-oczy="0"] .zd-drap-oko{fill:#0B0F0D}
+.zd .zd-drap-blask{fill:#FFD35C}
+.zd .zd-drap-w[data-oczy="0"] .zd-drap-blask{display:none}
+.zd .zd-drap-cw{opacity:.26}
+.zd .zd-drap-cw *{fill:#000}
+.zd .zd-drap-mc{opacity:.32}
+.zd .zd-drap-mc ellipse{fill:#000}
+.zd .zd-drap-mc .zd-drap-mcs{opacity:.4}
+.zd .zd-drap-mt{fill:#0B0F0D;stroke:var(--drap-nitka);stroke-width:.26}
+.zd .zd-drap-mo{fill:var(--wz-pt)}
+.zd .zd-drap-mw{fill:var(--drap-skr);opacity:.55}
+.zd .zd-drap-ms{fill:var(--drap-skr);stroke:var(--drap-nitka);stroke-width:.22}
+.zd .zd-drap-m[data-f="0"] .zd-drap-f1,.zd .zd-drap-m[data-f="1"] .zd-drap-f0{display:none}
+.zd .zd-drap-siec path{fill:none;stroke:var(--drap-nitka);stroke-width:.34;stroke-linecap:round}
+.zd .zd-drap-cel,.zd .zd-drap-smuga{fill:var(--akcent)}
+.zd .zd-drap-bl path{fill:none;stroke:#FFE08A;stroke-width:.6;stroke-linecap:round}
+.zd .zd-drapieznik .zd-waz-panel{gap:4px;padding-top:34px}
+.zd .zd-drap-bat{position:absolute;top:15px;left:50%;width:min(162px,calc(100% - 150px));height:auto;transform:translateX(-50%);overflow:visible;pointer-events:none}
+.zd .zd-drap-b{fill:var(--akcent);transition:fill-opacity .25s ease-out}
+.zd .zd-drap-b.zd-drap-b0{fill-opacity:.16}
+.zd .zd-drap-b.zd-drap-bn{animation:zd-drap-laduje .45s ease-out}
+@keyframes zd-drap-laduje{0%{fill:#F1FFF5}100%{fill:var(--akcent)}}
+.zd .zd-drap-bk{fill:var(--akcent);fill-opacity:.34}
+.zd .zd-drap-t{margin:0;font-size:17px;line-height:22px;font-weight:600;color:var(--tekst)}
+.zd .zd-drap-l{margin:0;font-family:var(--mono);font-size:22px;line-height:30px;font-weight:500;color:var(--tekst);font-variant-numeric:tabular-nums}
+.zd .zd-drap-p{margin:0;font-size:13px;line-height:18px;color:var(--tekst2)}
+.zd .zd-drap-t:empty,.zd .zd-drap-l:empty{display:none}
+.zd .zd-drapieznik[data-uklad="obok"] .zd-drap-bat{top:40px;width:min(162px,calc(100% - 28px))}
+.zd .zd-drapieznik[data-uklad="obok"] .zd-waz-panel{padding-top:56px}
+@media (prefers-reduced-motion:reduce){.zd .zd-drap-b.zd-drap-bn{animation:none}}
 /* Piątka — „Pięć w rzędzie” dla dwóch osób (wersja 0.21, 14.12.2026): karta partii w rozmowie, pasek nad polem pisania,
    plansza z polem stanu. Wygląd według szkicu z 14.12.2026 (17:39) i wyboru Sławka (znak ważki C „Żeton”, 17:46). Plansza
    i pole stanu to klasy gier (zd-waz-*), więc stoją i układają się jak w innych grach; przyciski „Gram”, „Postaw”, „Rewanż”
@@ -2643,10 +2694,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   }
   /** ruch przed startem: pojazdy jadą, czas gry stoi */
   function uliceTlo(s, dt) { if (s && s.stan === 'gotowy') uliceJedz(s, Math.max(0, Math.min(Number(dt) || 0, 1000))); }
-  /** odpowiedź bazy z rekordami gier (zdzislaw_gry_rekordy, migracja 019) → { radio: { numer osoby: { punkty, ms } }, ulice: { … } };
+  /** odpowiedź bazy z rekordami gier (zdzislaw_gry_rekordy, migracja 019) → { radio: { numer osoby: { punkty, ms } }, ulice: { … },
+      wazka (020), drapieznik (029) };
       pozycje bez osoby, z nieznaną grą albo z wynikiem spoza granic bazy (1–9999 pkt) są pomijane */
   function graRekordyMapa(odp) {
-    var m = { radio: {}, ulice: {}, wazka: {} };
+    var m = { radio: {}, ulice: {}, wazka: {}, drapieznik: {} };
     ((odp && odp.rekordy) || []).forEach(function (x) {
       if (!x || typeof x.osoba !== 'string' || !x.osoba || typeof x.gra !== 'string' || !Object.prototype.hasOwnProperty.call(m, x.gra)) return;
       var p = Math.floor(Number(x.punkty)), ms = Math.floor(Number(x.ms));
@@ -2756,6 +2808,175 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
       o.gotowe = s.faza === 'pokaz' ? s.krok : 0; o.biezaca = s.faza === 'pokaz' && s.swieci ? s.krok : -1;
     }
     return o;
+  }
+
+  /* ───────────── Drapieżnik u ZDZISŁAWA (wersja 0.25, 18.12.2026) ─────────────
+     Prośba Sławka z 18.12.2026 (14:11): gra „hunt” — ważką się lata i łapie muchy. Trzy warianty (A „Swobodny lot”,
+     B „Po polach”, C „Pikowanie”), szkice i filmy; 16:40 — „muchy chodzą a powinny latać” (muchy latają łukami, z zrywami
+     i zawiśnięciami, skrzydła rozłożone, cień na planszy); 17:41 — „robimy C bo jest dynamiczna jak atak ważki”, uniki much
+     w zasadach („tak”), zwrot „play pr3dat0r” (do zmiany przy ogłoszeniu dla pracowników), na wizytówce „Drapieżnik”.
+     Zasady jak na filmie „Lowy C - pikowanie” (18.12.2026):
+     • Dotknięcie planszy (na komputerze klik): ważka pikuje w linii prostej do tego miejsca — 0,16–0,42 s (210 jednostek
+       rysunku na sekundę, ruch z wyhamowaniem) — i tam zawisa. Pierwsze dotknięcie zaczyna grę i od razu jest pikowaniem.
+       Dotknięcie w czasie lotu nic nie robi. Miejsce celu leży co najmniej 12 jednostek od brzegu planszy (ważka cała widać).
+     • Chwyt tylko w końcówce pikowania (od 60% lotu): mucha w promieniu 6 jednostek od głowy ważki (głowa 5,1 przed środkiem
+       ciała) — trzeba celować tam, gdzie mucha będzie. Jedno pikowanie może złapać kilka much. Mucha: 1 punkt, 2 bloki energii.
+     • Energia: 10 bloków (jak bateria starych telefonów), na starcie pełna, najwyżej 10. Pikowanie kosztuje 1 blok, a energia
+       ubywa też sama: 1 blok co 3 s (po 10 muchach co 2,6 s, po 20 co 2,3, po 30 co 2,0). Pusta bateria kończy grę — chyba
+       że ważka jest w locie: wtedy rozstrzyga koniec pikowania (złapana mucha ratuje).
+     • Muchy: najwyżej trzy naraz; na miejsce złapanej po 0,45–0,9 s wlatuje nowa zza losowego brzegu. Latają łukami i pętlami
+       (zmiana skrętu co 0,18–0,5 s), czasem zrywem (×1,75 przez 0,18–0,32 s), czasem zawisają w powietrzu (×0,1 przez
+       0,25–0,6 s). Prędkość 20 jednostek na sekundę, po 10 muchach 25, po 20 — 30, po 30 — 35. Omijają brzegi i pajęczyny.
+     • Uniki (decyzja z 17:41): gdy głowa ważki zbliży się do muchy na 8 jednostek (po 10 muchach 12, po 20 — 13, po 30 — 14),
+       mucha z prawdopodobieństwem 20% (60%, 75%, 85%) skręca od ważki i przez 0,32 s leci 1,8 raza szybciej; najwyżej raz na 0,7 s.
+     • Co 10 much: szybsze muchy, szybszy ubytek energii i pajęczyna (najwyżej cztery) — co najmniej 40 jednostek od ważki
+       i 32 od innej pajęczyny. Po 0,5 s pajęczyna łapie: ważka, która w nią wleci (środek ciała bliżej niż 0,7 promienia
+       12,5), kończy grę.
+     • Wynik jak w innych grach: punkty i czas (wazWynik, wazLepszy). Zegar gry idzie od pierwszego dotknięcia; przed nim muchy
+       już latają (drapTlo), a czas stoi.
+     • Najszybsza możliwa gra: na planszy najwyżej trzy muchy, a każda następna wlatuje co najmniej 0,45 s po złapaniu
+       poprzedniej i zza brzegu. Granica bazy (migracja 029) z zapasem: wynik N punktów trwa co najmniej (N − 3) × 150 ms.
+     Ruch liczony stałym krokiem 1/120 s (wynik nie zależy od liczby klatek ekranu); los — funkcja 0…1 (testy). Bez ekranu. */
+  var DRAP = { k: 15, w: 15, krok: 1000 / 120, start: [75, 70], muchy: [[27, 31, 140], [120, 25, 230], [127, 90, 300]],
+    vPik: 210, pikMin: 160, pikMax: 420, brzeg: 12, zasieg: 5.1, chwyt: 6, chwytOd: 0.6, energia: 10, koszt: 1, zaMuche: 2,
+    okres: [3000, 2600, 2300, 2000], vMuchy: [20, 25, 30, 35], naraz: 3, wlot: [450, 900], wlatuje: 700,
+    unikR: [8, 12, 13, 14], unikP: [0.2, 0.6, 0.75, 0.85], unikV: 1.8, unikDl: 320, unikCo: 700,
+    co: 10, sieci: 4, siecR: 12.5, siecOdWazki: 40, siecOdSieci: 32, siecCzeka: 500, siecLapie: 0.7, naPunkt: 150, max: 9999 };
+  /** polecenie w oknie ZDZISŁAWA: zwrot „play pr3dat0r” (zasady zwrotu: zwrotGry; zwrot do zmiany przy ogłoszeniu dla załogi) */
+  function drapPolecenie(tekst) { return zwrotGry('pr3dat0r', tekst); }
+  function drapLos(los) { var r = Number(typeof los === 'function' ? los() : Math.random()); return r >= 0 && r < 1 ? r : 0; }
+  function drapKier(dx, dy) { return Math.atan2(dx, -dy) * 180 / Math.PI; }      // 0° — w górę planszy, 90° — w prawo
+  function drapSkret(a, b, max) { var d = ((b - a + 540) % 360) - 180; return a + Math.max(-max, Math.min(max, d)); }
+  function drapMucha(s, x, y, kat, wlot, los) {
+    var t = s.t;
+    s.muchy.push({ id: ++s.nr, x: x, y: y, kat: kat, v: DRAP.vMuchy[0], om: -60 + 120 * drapLos(los), omDo: t + (wlot ? 500 : 100 + 300 * drapLos(los)),
+      tryb: 'lot', trybDo: t + (wlot ? DRAP.wlatuje : 200 + 600 * drapLos(los)), wlot: wlot ? t + DRAP.wlatuje : 0, unikDo: 0, unikT: -9999 });
+  }
+  /** nowa gra: ważka zawisła na środku, trzy muchy przy brzegach; stan gotowy | gra | koniec */
+  function drapNowa(los) {
+    var s = { stan: 'gotowy', powod: null, punkty: 0, ms: 0, t: 0, reszta: 0, w: { x: DRAP.start[0], y: DRAP.start[1], kat: 0 }, pik: null, ostPik: null,
+      E: DRAP.energia, poziom: 0, proby: 0, trafione: 0, muchy: [], nastepne: [], sieci: [], lowy: [], stuki: [], uniki: 0, nr: 0 };
+    DRAP.muchy.forEach(function (m) { drapMucha(s, m[0], m[1], m[2], false, los); });
+    return s;
+  }
+  function drapGlowa(s) { var a = s.w.kat * Math.PI / 180; return [s.w.x + Math.sin(a) * DRAP.zasieg, s.w.y - Math.cos(a) * DRAP.zasieg]; }
+  /** ile bloków energii widać: część bloku liczy się jak cały (10 na starcie, pierwszy znika po 3 s) */
+  function drapBloki(s) { var e = s ? Number(s.E) : 0; return e > 0 ? Math.max(0, Math.min(DRAP.energia, Math.ceil(e - 1e-9))) : 0; }
+  /** dotknięcie planszy w punkcie x, y (jednostki rysunku 0…150) → przyjęte? Zaczyna grę; w czasie lotu i po końcu — nic. */
+  function drapStuk(s, x, y) {
+    x = Number(x); y = Number(y);
+    if (!s || s.stan === 'koniec' || s.pik || !isFinite(x) || !isFinite(y)) return false;
+    x = Math.max(DRAP.brzeg, Math.min(DRAP.k * 10 - DRAP.brzeg, x)); y = Math.max(DRAP.brzeg, Math.min(DRAP.w * 10 - DRAP.brzeg, y));
+    if (s.stan === 'gotowy') s.stan = 'gra';
+    var d = Math.sqrt((x - s.w.x) * (x - s.w.x) + (y - s.w.y) * (y - s.w.y));
+    s.pik = { x0: s.w.x, y0: s.w.y, x1: x, y1: y, t0: s.t, dl: Math.max(DRAP.pikMin, Math.min(DRAP.pikMax, d / DRAP.vPik * 1000)), traf: 0 };
+    if (d > 0.5) s.w.kat = drapKier(x - s.w.x, y - s.w.y);
+    s.E -= DRAP.koszt; s.proby++;
+    s.stuki.push({ t: s.t, x: x, y: y }); if (s.stuki.length > 4) s.stuki.shift();
+    return true;
+  }
+  function drapPusc() { /* dotknięcie nie ma przytrzymania */ }
+  function drapSiec(s, los) {                     // nowa pajęczyna: z dala od ważki i od innych pajęczyn
+    var p, x, y, i, ok;
+    for (p = 0; p < 200; p++) {
+      x = 20 + 110 * drapLos(los); y = 20 + 110 * drapLos(los);
+      if (Math.sqrt((x - s.w.x) * (x - s.w.x) + (y - s.w.y) * (y - s.w.y)) < DRAP.siecOdWazki) continue;
+      for (ok = true, i = 0; i < s.sieci.length; i++) if (Math.sqrt((s.sieci[i].x - x) * (s.sieci[i].x - x) + (s.sieci[i].y - y) * (s.sieci[i].y - y)) < DRAP.siecOdSieci) ok = false;
+      if (!ok) continue;
+      s.sieci.push({ x: x, y: y, r: DRAP.siecR, obrot: 45 * drapLos(los), t0: s.t });
+      return;
+    }
+  }
+  function drapMuchyKrok(s, los, gra) {           // jeden krok lotu much (h — krok w sekundach)
+    var h = DRAP.krok / 1000, v0 = DRAP.vMuchy[s.poziom], g = drapGlowa(s), i, j, m, q, vc, d, b = 9, w;
+    for (i = 0; i < s.muchy.length; i++) {
+      m = s.muchy[i];
+      if (s.t >= m.omDo) { m.om = drapLos(los) < 0.3 ? -620 + 1240 * drapLos(los) : -300 + 600 * drapLos(los); m.omDo = s.t + 180 + 320 * drapLos(los); }
+      if (s.t >= m.trybDo) {
+        q = drapLos(los); m.tryb = q < 0.2 ? 'zawis' : q < 0.38 ? 'zryw' : 'lot';
+        m.trybDo = s.t + (m.tryb === 'zawis' ? 250 + 350 * drapLos(los) : m.tryb === 'zryw' ? 180 + 140 * drapLos(los) : 450 + 650 * drapLos(los));
+      }
+      vc = v0 * (m.tryb === 'zawis' ? 0.1 : m.tryb === 'zryw' ? 1.75 : 1);
+      if (s.t < m.unikDo) vc = v0 * DRAP.unikV;
+      m.v += (vc - m.v) * (1 - Math.exp(-h / 0.09));
+      m.kat += m.om * h * (m.tryb === 'zawis' ? 0.35 : 1);
+      if (s.t > m.wlot) {
+        if (m.x < b || m.x > 150 - b || m.y < b || m.y > 150 - b) m.kat = drapSkret(m.kat, drapKier(75 - m.x, 75 - m.y) - 20 + 40 * drapLos(los), 420 * h);
+        for (j = 0; j < s.sieci.length; j++) {
+          w = s.sieci[j]; d = Math.sqrt((m.x - w.x) * (m.x - w.x) + (m.y - w.y) * (m.y - w.y));
+          if (d < w.r + 4) m.kat = drapSkret(m.kat, drapKier(m.x - w.x, m.y - w.y), 500 * h);
+        }
+      }
+      if (gra) {                                  // unik: mucha czuje ważkę tuż przy sobie
+        d = Math.sqrt((m.x - g[0]) * (m.x - g[0]) + (m.y - g[1]) * (m.y - g[1]));
+        if (d < DRAP.unikR[s.poziom] && s.t - m.unikT > DRAP.unikCo) {
+          m.unikT = s.t;
+          if (drapLos(los) < DRAP.unikP[s.poziom]) { m.kat = drapKier(m.x - g[0], m.y - g[1]) + (drapLos(los) < 0.5 ? -1 : 1) * (30 + 40 * drapLos(los)); m.unikDo = s.t + DRAP.unikDl; s.uniki++; }
+        }
+      }
+      m.x += Math.sin(m.kat * Math.PI / 180) * m.v * h; m.y -= Math.cos(m.kat * Math.PI / 180) * m.v * h;
+      if (s.t > m.wlot) { m.x = Math.max(2, Math.min(148, m.x)); m.y = Math.max(2, Math.min(148, m.y)); }
+    }
+    while (s.nastepne.length && s.nastepne[0] <= s.t) {
+      s.nastepne.shift();
+      if (s.muchy.length < DRAP.naraz) {
+        q = Math.floor(drapLos(los) * 4); d = 18 + 114 * drapLos(los);
+        b = [[d, -5], [155, d], [d, 155], [-5, d]][q];
+        drapMucha(s, b[0], b[1], drapKier(75 - b[0], 75 - b[1]) - 28 + 56 * drapLos(los), true, los);
+      }
+    }
+  }
+  function drapKrokStaly(s, los) {
+    var p = s.pik, u, e, g, i, m, w;
+    s.t += DRAP.krok;
+    if (s.stan === 'gra') s.ms += DRAP.krok;
+    drapMuchyKrok(s, los, s.stan === 'gra');
+    if (s.stan !== 'gra') return;
+    if (p) {
+      u = Math.min(1, (s.t - p.t0) / p.dl); e = 1 - Math.pow(1 - u, 3);
+      s.w.x = p.x0 + (p.x1 - p.x0) * e; s.w.y = p.y0 + (p.y1 - p.y0) * e;
+      if (u >= DRAP.chwytOd) {
+        g = drapGlowa(s);
+        for (i = s.muchy.length - 1; i >= 0; i--) {
+          m = s.muchy[i];
+          if (Math.sqrt((m.x - g[0]) * (m.x - g[0]) + (m.y - g[1]) * (m.y - g[1])) >= DRAP.chwyt) continue;
+          s.muchy.splice(i, 1); p.traf++;
+          s.punkty = Math.min(DRAP.max, s.punkty + 1); s.E = Math.min(DRAP.energia, s.E + DRAP.zaMuche);
+          s.lowy.push({ t: s.t, x: m.x, y: m.y }); if (s.lowy.length > 6) s.lowy.shift();
+          s.nastepne.push(s.t + DRAP.wlot[0] + (DRAP.wlot[1] - DRAP.wlot[0]) * drapLos(los)); s.nastepne.sort(function (a, b) { return a - b; });
+          if (s.punkty % DRAP.co === 0) { s.poziom = Math.min(DRAP.okres.length - 1, s.poziom + 1); if (s.sieci.length < DRAP.sieci) drapSiec(s, los); }
+        }
+      }
+      for (i = 0; i < s.sieci.length; i++) {
+        w = s.sieci[i];
+        if (s.t - w.t0 > DRAP.siecCzeka && Math.sqrt((s.w.x - w.x) * (s.w.x - w.x) + (s.w.y - w.y) * (s.w.y - w.y)) < w.r * DRAP.siecLapie) {
+          s.stan = 'koniec'; s.powod = 'siec'; s.w.x = Math.round(s.w.x * 100) / 100; s.w.y = Math.round(s.w.y * 100) / 100; return;
+        }
+      }
+      if (u >= 1) { if (p.traf) s.trafione++; s.ostPik = { x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, koniec: s.t }; s.pik = null; }
+    }
+    s.E -= DRAP.krok / DRAP.okres[s.poziom];
+    if (!s.pik && s.E <= 0) { s.E = 0; s.stan = 'koniec'; s.powod = 'energia'; }
+  }
+  /** krok czasu dt (ms) w czasie gry: lot much, pikowanie, chwyt, energia → { zmiana } */
+  function drapKrok(s, dt, los) {
+    if (!s || s.stan !== 'gra') return { zmiana: false };
+    s.reszta += Math.max(0, Math.min(Number(dt) || 0, 1000));
+    while (s.reszta >= DRAP.krok && s.stan === 'gra') { s.reszta -= DRAP.krok; drapKrokStaly(s, los); }
+    return { zmiana: true };
+  }
+  /** ruch przed startem: muchy już latają, czas gry stoi (jak pojazdy w Streets) */
+  function drapTlo(s, dt, los) {
+    if (!s || s.stan !== 'gotowy') return;
+    s.reszta += Math.max(0, Math.min(Number(dt) || 0, 1000));
+    while (s.reszta >= DRAP.krok) { s.reszta -= DRAP.krok; drapKrokStaly(s, los); }
+  }
+  /** co pokazuje pole pod planszą: { tytul, liczba, podpis } — przed startem podpowiedź, w grze trafienia, po końcu przyczyna */
+  function drapPanel(s, dotykowy) {
+    if (!s || s.stan === 'gotowy') return { tytul: dotykowy ? 'Dotknij planszy' : 'Kliknij planszę', liczba: '', podpis: 'Ważka zapikuje w to miejsce' };
+    var traf = s.trafione + ' z ' + s.proby;
+    if (s.stan === 'koniec') return { tytul: s.powod === 'energia' ? 'Zabrakło energii' : s.powod === 'siec' ? 'Wpadka w pajęczynę' : 'Koniec gry', liczba: '', podpis: 'Trafione pikowania: ' + traf };
+    return { tytul: '', liczba: traf, podpis: 'trafione pikowania' };
   }
 
   /* ───────────── reakcje na wiadomości (wersja 0.4, 2.12.2026) ───────────── */
@@ -3916,6 +4137,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     graRekordyMapa: graRekordyMapa,
     WAZKA: WAZKA, wazkaPolecenie: wazkaPolecenie, wazkaTempo: wazkaTempo, wazkaLosuj: wazkaLosuj, wazkaNowa: wazkaNowa, wazkaWcisnij: wazkaWcisnij,
     wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel,
+    DRAP: DRAP, drapPolecenie: drapPolecenie, drapNowa: drapNowa, drapStuk: drapStuk, drapPusc: drapPusc, drapKrok: drapKrok, drapTlo: drapTlo,
+    drapGlowa: drapGlowa, drapBloki: drapBloki, drapPanel: drapPanel,
     PIATKA: PIATKA, piatkaPolecenie: piatkaPolecenie, piatkaLinie: piatkaLinie, piatkaZnak: piatkaZnak, piatkaDruga: piatkaDruga, piatkaStan: piatkaStan,
     piatkaNowsza: piatkaNowsza, piatkaWygrane: piatkaWygrane, piatkaRuchow: piatkaRuchow, piatkaBilans: piatkaBilans, piatkaRewanzZaczyna: piatkaRewanzZaczyna, piatkaKarta: piatkaKarta,
     piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu,
@@ -6502,6 +6725,254 @@ window.ZdzWiesci = W;
 
 </script>
 <script>
+/* zdzislaw.dysza.app — Drapieżnik u ZDZISŁAWA: ekran gry (wersja 0.25, S40, 18.12.2026).
+   Gra nr 6 komunikatora. Prośba Sławka z 18.12.2026 (14:11): gra „hunt” — ważką się lata i łapie muchy; wybór wariantu C
+   „Pikowanie” (17:41: „robimy C bo jest dynamiczna jak atak ważki”), uniki much w zasadach, zwrot „play pr3dat0r” (do zmiany
+   przy ogłoszeniu dla pracowników), na wizytówce „Drapieżnik”. Wygląd jak na filmie „Lowy C - pikowanie” i na szkicach
+   z płótna gier (rząd „Gra nr 6”): ważka z gry Ważka w małej skali (kształt B „Szczeliny”, skrzydła w barwach ZDZISŁAWA,
+   atomowe oczy), muchy w locie z rozłożonymi skrzydłami i cieniem na planszy (16:40: „muchy chodzą a powinny latać”).
+   Dotyka się planszy (na komputerze klik): ważka pikuje w to miejsce — skrzydła składa do tyłu, zostawia smugę, cień zbliża
+   się do planszy — i tam zawisa. Zielona kropka znaczy miejsce dotknięcia. Złapana mucha: rozbłysk, punkt, dwa bloki energii.
+   Dolne pole: pasek energii (10 bloków jak w baterii starych telefonów, nowy blok błyska), pod nim trafienia („12 z 22 —
+   trafione pikowania”), przed startem podpowiedź, po końcu przyczyna. Zasady i ruch liczy rdzen.js (testy bez ekranu), rama
+   (plansza, pole stanu, zegar, pauza, napisy startu i końca, rekord) — zrodlo/gra.js. Bez dźwięku, bez sieci i bez AI.
+   API: ZdzDrapieznik.ustaw(miejsce albo null, opcje), ZdzDrapieznik.zakoncz(), ZdzDrapieznik.stan() — jak ZdzWaz (opis w gra.js). */
+(function () {
+  'use strict';
+  var R = window.ZdzRdzen, D = R.DRAP;
+  var SKRZ = { p: [-3, -21, 63, 19], t: [4, 24, 57, 21] };      // przednie i tylne: nasada w pionie, kąt (°), długość, szerokość — jak w grze Ważka
+  var KOLEJNOSC = ['lt', 'pt', 'lp', 'pp'];       // tylne pod przednimi
+  var SKALA = 0.3, PX = 1 / (2.2 * SKALA);        // ważka w skali 0,3 (ok. 3,8 pola rozpiętości); grubość kresek na 330 px planszy
+  var ZLOZ = { p: 60, t: 52 };                    // o ile stopni skrzydła odchylają się do tyłu w pikowaniu
+  var punkt = null;                               // miejsce ostatniego dotknięcia planszy (strefa → wcisnij w tym samym zdarzeniu)
+
+  function f(v) { return String(Math.round(v * 100) / 100); }
+  function ustawA(e, a, v) { if (e.__a === undefined) e.__a = {}; if (e.__a[a] !== v) { e.__a[a] = v; e.setAttribute(a, v); } }
+  function tekst(e, t) { if (e.__t !== t) { e.__t = t; e.textContent = t; } }
+  function dotykowy() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+  function kontur(L, W) {                         // kontur skrzydła jak w zrodlo/wazka.js
+    var b = 2, p = function (x, y) { return f(x) + ' ' + f(y); };
+    return 'M ' + p(0, -b) + ' C ' + p(0.30 * L, -b - 0.20 * W) + ' ' + p(0.72 * L, -0.40 * W) + ' ' + p(0.965 * L, -0.16 * W) +
+      ' C ' + p(1.015 * L, -0.06 * W) + ' ' + p(L, 0.18 * W) + ' ' + p(0.90 * L, 0.30 * W) +
+      ' C ' + p(0.70 * L, 0.58 * W) + ' ' + p(0.32 * L, 0.60 * W) + ' ' + p(0, b) + ' A ' + b + ' ' + b + ' 0 0 1 0 ' + f(-b) + ' Z';
+  }
+  var KONTUR = { p: kontur(63, 19), t: kontur(57, 21) };
+  function nasada(k) { var w = SKRZ[k[1]], prawe = k[0] === 'p'; return 'translate(' + (prawe ? 5 : -5) + ' ' + w[0] + ')' + (prawe ? '' : ' scale(-1 1)'); }
+
+  /* ───────────── rysunek: warstwy planszy (budowane raz na grę) ───────────── */
+  function wazkaSvg() {
+    var o = '<g class="zd-drap-w" data-tryb="zawis" data-oczy="1"><circle class="zd-drap-blask" cx="0" cy="-17" r="19" filter="url(#zd-drap-po)"/>';
+    KOLEJNOSC.forEach(function (k) {
+      var w = SKRZ[k[1]], L = w[2], W = w[3], d = KONTUR[k[1]], zx = 0.79 * L, zy = -0.215 * W;
+      o += '<g class="zd-drap-s" data-k="' + k + '" transform="' + nasada(k) + '">' +
+        '<path class="zd-drap-duch" d="' + d + '" filter="url(#zd-drap-roz)"/><path class="zd-drap-duch" d="' + d + '" filter="url(#zd-drap-roz)"/>' +
+        '<g class="zd-drap-sg"><path class="zd-drap-sk" d="' + d + '" stroke-width="' + f(1.05 * PX) + '"/>' +
+        '<path class="zd-drap-zy" d="M 3 -0.6 Q ' + f(0.5 * L) + ' ' + f(-0.22 * W) + ' ' + f(0.9 * L) + ' ' + f(-0.12 * W) + '" stroke-width="' + f(0.8 * PX) + '"/>' +
+        '<rect class="zd-drap-zn" x="' + f(zx) + '" y="' + f(zy - 2.3) + '" width="' + f(0.1 * L) + '" height="4.6" rx="2.3" transform="rotate(10 ' + f(zx) + ' ' + f(zy) + ')"/></g></g>';
+    });
+    var y = 10;
+    [[7.4, 16], [6.7, 16], [5.9, 15]].forEach(function (c) {      // odwłok: trzy człony jak szczeliny znaku z tyłu głowy ZDZISŁAWA
+      o += '<rect class="zd-drap-c" x="' + f(-c[0] / 2) + '" y="' + f(y) + '" width="' + c[0] + '" height="' + c[1] + '" rx="' + f(c[0] / 2) + '" stroke-width="' + f(1.15 * PX) + '"/>';
+      y += c[1] + 3.6;
+    });
+    return o + '<ellipse class="zd-drap-c" cx="0" cy="0.5" rx="7.2" ry="11.5" stroke-width="' + f(1.15 * PX) + '"/>' +
+      '<circle class="zd-drap-oko" cx="-5.6" cy="-17" r="5.6" stroke-width="' + f(0.9 * PX) + '"/>' +
+      '<circle class="zd-drap-oko" cx="5.6" cy="-17" r="5.6" stroke-width="' + f(0.9 * PX) + '"/></g>';
+  }
+  function cienSvg() {                            // cień ważki na planszy: ta sama sylwetka, czarna i rozmyta
+    var o = '<g class="zd-drap-cw" filter="url(#zd-drap-cw)"><g class="zd-drap-cwg">';
+    KOLEJNOSC.forEach(function (k) { o += '<g transform="' + nasada(k) + '"><path class="zd-drap-cs" d="' + KONTUR[k[1]] + '"/></g>'; });
+    return o + '<rect x="-3.7" y="10" width="7.4" height="54" rx="3.7"/><ellipse cx="0" cy="0.5" rx="7.2" ry="11.5"/>' +
+      '<circle cx="-5.6" cy="-17" r="5.6"/><circle cx="5.6" cy="-17" r="5.6"/></g></g>';
+  }
+  function rysunek() {
+    var defs = '<defs><filter id="zd-drap-po" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4.2"/></filter>' +
+      '<filter id="zd-drap-roz" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
+      '<filter id="zd-drap-cw" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.3"/></filter>' +
+      '<filter id="zd-drap-cm" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="0.6"/></filter>' +
+      '<radialGradient id="zd-drap-oko"><stop offset="0" stop-color="#FFF4C2"/><stop offset="0.6" stop-color="#FFD35C"/><stop offset="1" stop-color="#E2A54E"/></radialGradient>' +
+      '<radialGradient id="zd-drap-bl"><stop offset="0" stop-color="#FFF8D8"/><stop offset="0.35" stop-color="#FFE08A" stop-opacity="0.75"/>' +
+      '<stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient></defs>';
+    return { pod: defs + '<g class="zd-drap-sieci"></g><g class="zd-drap-cienie">' + cienSvg() + '</g><g class="zd-drap-muchy"></g>' +
+        '<g class="zd-drap-cele"><circle class="zd-drap-cel" r="0"/><circle class="zd-drap-cel" r="0"/></g><path class="zd-drap-smuga" d="M0 0" filter="url(#zd-drap-roz)"/>',
+      nad: wazkaSvg() + '<g class="zd-drap-blyski"></g>' };
+  }
+
+  /* ───────────── części ruchome ───────────── */
+  var WACH = 'M0.9 -0.5L3.09 -2.69A3.1 3.1 0 0 1 3.58 1.05ZM-0.9 -0.5L-3.09 -2.69A3.1 3.1 0 0 0 -3.58 1.05Z';      // skrzydła much rozmyte w uderzeniu
+  function skrzydlaMuchy(th) {
+    var o = '', st, r, cx, cy;
+    for (st = -1; st <= 1; st += 2) {
+      r = st * th * Math.PI / 180; cx = st * 0.9 + Math.sin(r) * 1.6; cy = -0.5 - Math.cos(r) * 1.6;
+      o += '<ellipse class="zd-drap-ms" cx="' + f(cx) + '" cy="' + f(cy) + '" rx="0.9" ry="1.65" transform="rotate(' + st * th + ' ' + f(cx) + ' ' + f(cy) + ')"/>';
+    }
+    return o;
+  }
+  var MUCHA = '<ellipse class="zd-drap-mt" cx="0" cy="1.7" rx="1.35" ry="2.25"/><ellipse class="zd-drap-mt" cx="0" cy="-0.9" rx="1.5" ry="1.45"/>' +
+    '<circle class="zd-drap-mt" cx="0" cy="-2.75" r="1.15"/><circle class="zd-drap-mo" cx="-0.82" cy="-2.95" r="0.62"/><circle class="zd-drap-mo" cx="0.82" cy="-2.95" r="0.62"/>' +
+    '<path class="zd-drap-mw" d="' + WACH + '"/><g class="zd-drap-f0">' + skrzydlaMuchy(58) + '</g><g class="zd-drap-f1">' + skrzydlaMuchy(108) + '</g>';
+  var CIEN_MUCHY = '<g><ellipse cx="0" cy="0.3" rx="1.5" ry="3.4"/><ellipse class="zd-drap-mcs" cx="0" cy="-0.4" rx="3.6" ry="1.5"/></g>';
+  function nowyElement(rodzic, klasa, h, przed) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    e.setAttribute('class', klasa); e.innerHTML = h;
+    if (przed) rodzic.insertBefore(e, przed); else rodzic.appendChild(e);
+    return e;
+  }
+  function pajeczyna(w) {                         // promienie i cztery okrążenia nitki zwisającej ku środkowi
+    var DRG = [1.0, 0.93, 1.04, 0.96, 1.02, 0.9, 1.05, 0.97], ram = [], d = '', i, q, p, a, x1, y1, x2, y2;
+    for (i = 0; i < 8; i++) ram.push([(w.obrot + i * 45 + (i % 3 === 1 ? 5 : i % 3 === 2 ? -3 : 0)) * Math.PI / 180, DRG[i]]);
+    ram.forEach(function (r) { d += 'M' + f(w.x) + ' ' + f(w.y) + 'L' + f(w.x + Math.cos(r[0]) * w.r * r[1]) + ' ' + f(w.y + Math.sin(r[0]) * w.r * r[1]); });
+    [0.3, 0.52, 0.74, 0.94].forEach(function (q) {
+      p = ram.map(function (r) { return [w.x + Math.cos(r[0]) * w.r * r[1] * q, w.y + Math.sin(r[0]) * w.r * r[1] * q]; });
+      d += 'M' + f(p[0][0]) + ' ' + f(p[0][1]);
+      for (i = 0; i < 8; i++) {
+        x1 = p[i][0]; y1 = p[i][1]; x2 = p[(i + 1) % 8][0]; y2 = p[(i + 1) % 8][1]; a = 0.86;
+        d += 'Q' + f(w.x + ((x1 + x2) / 2 - w.x) * a) + ' ' + f(w.y + ((y1 + y2) / 2 - w.y) * a) + ' ' + f(x2) + ' ' + f(y2);
+      }
+    });
+    return '<path d="' + d + '"/>';
+  }
+  function czesci(c) {
+    var g = c.gra;
+    if (!g.w) {
+      g.w = c.nad.querySelector('.zd-drap-w'); g.blask = g.w.querySelector('.zd-drap-blask'); g.s = {};
+      [].forEach.call(g.w.querySelectorAll('.zd-drap-s'), function (e) {
+        g.s[e.getAttribute('data-k')] = { duchy: e.querySelectorAll('.zd-drap-duch'), sg: e.querySelector('.zd-drap-sg') };
+      });
+      g.cw = c.pod.querySelector('.zd-drap-cwg'); g.cs = c.pod.querySelectorAll('.zd-drap-cs');
+      g.sieci = c.pod.querySelector('.zd-drap-sieci'); g.cienie = c.pod.querySelector('.zd-drap-cienie'); g.muchy = c.pod.querySelector('.zd-drap-muchy');
+      g.cele = c.pod.querySelectorAll('.zd-drap-cel'); g.smuga = c.pod.querySelector('.zd-drap-smuga'); g.blyski = c.nad.querySelector('.zd-drap-blyski');
+      g.m = {}; g.ileSieci = 0; g.sieciEl = []; g.bl = {}; g.dotykowy = dotykowy();
+    }
+    return g;
+  }
+  function rysujWazke(g, s) {
+    var p = s.pik, koniec = s.stan === 'koniec', u = p ? Math.min(1, (s.t - p.t0) / p.dl) : 0, zloz = p && !koniec ? Math.max(0, Math.min(1, u / 0.18, (1 - u) / 0.25)) : 0;
+    var tryb = koniec ? 'koniec' : p ? 'lot' : 'zawis', A = tryb === 'lot' ? 4.5 : tryb === 'zawis' ? 2 : 0, faza = s.t / 1000 * 2 * Math.PI * 7.5;
+    var skala = SKALA * (koniec ? 0.93 : 1), wys = koniec ? 0.55 : p ? 1 - 0.5 * Math.sin(Math.PI * u) : 1, blask = 0.2, i, k, c, d1, d2, drg, ang;
+    ustawA(g.w, 'transform', 'translate(' + f(s.w.x) + ' ' + f(s.w.y) + ') rotate(' + f(s.w.kat) + ') scale(' + f(skala) + ')');
+    ustawA(g.cw, 'transform', 'translate(' + f(s.w.x + 4.5 * wys) + ' ' + f(s.w.y + 6.5 * wys) + ') rotate(' + f(s.w.kat) + ') scale(' + f(skala) + ')');
+    ustawA(g.w, 'data-tryb', tryb + (zloz >= 0.5 ? '-z' : ''));
+    ustawA(g.w, 'data-oczy', koniec ? '0' : '1');
+    for (i = 0; i < s.lowy.length; i++) { c = (s.t - s.lowy[i].t) / 350; if (c >= 0 && c < 1) blask = Math.max(blask, 0.2 + 0.35 * (1 - c)); }
+    ustawA(g.blask, 'opacity', f(blask));
+    d1 = tryb === 'lot' ? -11 : -6; d2 = tryb === 'lot' ? 10 : 5;
+    KOLEJNOSC.forEach(function (k, j) {
+      ang = SKRZ[k[1]][1];
+      drg = A * Math.sin(faza + (k[1] === 'p' ? 0 : 1.4)) * (1 - zloz) + zloz * ZLOZ[k[1]];
+      ustawA(g.s[k].sg, 'transform', 'rotate(' + f(ang + drg) + ')');
+      ustawA(g.s[k].duchy[0], 'transform', 'rotate(' + f(ang + d1 + drg * 0.6) + ')');
+      ustawA(g.s[k].duchy[1], 'transform', 'rotate(' + f(ang + d2 + drg * 0.6) + ')');
+      ustawA(g.cs[j], 'transform', 'rotate(' + f(ang + 3 * Math.sin(faza) * (1 - zloz) + zloz * ZLOZ[k[1]]) + ')');
+    });
+    // smuga pikowania: zwęża się ku miejscu startu; po wylądowaniu gaśnie przez 0,15 s
+    var sm = '', op = 0, x0, y0, x, y, e, e0, dx, dy, dl, nx, ny;
+    if (p && !koniec) { e = 1 - Math.pow(1 - u, 3); x0 = p.x0; y0 = p.y0; x = s.w.x; y = s.w.y; op = 0.5; }
+    else if (s.ostPik && !koniec && s.t - s.ostPik.koniec < 150) { e = 1; x0 = s.ostPik.x0; y0 = s.ostPik.y0; x = s.ostPik.x1; y = s.ostPik.y1; op = 0.5 * (1 - (s.t - s.ostPik.koniec) / 150); }
+    if (op > 0) {
+      e0 = Math.max(0, e - 0.8) / Math.max(e, 1e-6); x0 = x0 + (x - x0) * e0; y0 = y0 + (y - y0) * e0;
+      dx = x - x0; dy = y - y0; dl = Math.sqrt(dx * dx + dy * dy);
+      if (dl >= 2) { nx = -dy / dl * 2.6; ny = dx / dl * 2.6; sm = 'M' + f(x0) + ' ' + f(y0) + 'L' + f(x + nx) + ' ' + f(y + ny) + 'L' + f(x - nx) + ' ' + f(y - ny) + 'Z'; }
+    }
+    ustawA(g.smuga, 'd', sm || 'M0 0'); ustawA(g.smuga, 'opacity', f(sm ? op : 0));
+  }
+  function rysujMuchy(g, s, koniec) {
+    var jest = {}, i, m, e, bob, amp, x, y, sk;
+    for (i = 0; i < s.muchy.length; i++) {
+      m = s.muchy[i]; jest[m.id] = true; e = g.m[m.id];
+      if (!e) {
+        e = g.m[m.id] = { cien: nowyElement(g.cienie, 'zd-drap-mc', CIEN_MUCHY, g.cienie.firstChild), cialo: nowyElement(g.muchy, 'zd-drap-m', MUCHA) };
+        e.cien.setAttribute('filter', 'url(#zd-drap-cm)'); e.cg = e.cien.firstChild;
+      }
+      bob = Math.sin(s.t / 1000 * 2 * Math.PI * 3.2 + m.id * 1.7); amp = m.tryb === 'zawis' ? 0.6 : 0.35;      // muchy w powietrzu drżą i lekko podskakują
+      x = m.x + amp * (Math.sin(s.t / 1000 * 23 + m.id * 3.1) + 0.5 * Math.sin(s.t / 1000 * 37 + m.id));
+      y = m.y + amp * (Math.cos(s.t / 1000 * 19 + m.id * 2.3) + 0.5 * Math.sin(s.t / 1000 * 31 + m.id * 0.7));
+      sk = 1.3 * (1 + 0.05 * bob);
+      ustawA(e.cialo, 'transform', 'translate(' + f(x) + ' ' + f(y) + ') rotate(' + f(m.kat) + ') scale(' + f(sk) + ')');
+      ustawA(e.cg, 'transform', 'translate(' + f(x + 2.4 + 0.6 * bob) + ' ' + f(y + 3.4 + 0.8 * bob) + ') rotate(' + f(m.kat) + ') scale(' + f(sk) + ')');
+      ustawA(e.cialo, 'data-f', koniec ? '0' : String(Math.floor(s.t / 33) % 2));
+    }
+    for (i in g.m) if (!jest[i]) { g.m[i].cien.remove(); g.m[i].cialo.remove(); delete g.m[i]; }
+  }
+  function rysujReszte(g, s) {
+    var i, w, u, e, c, st, a, r0, r1, d, k;
+    while (g.ileSieci < s.sieci.length) { g.sieciEl.push(nowyElement(g.sieci, 'zd-drap-siec', pajeczyna(s.sieci[g.ileSieci]))); g.ileSieci++; }
+    for (i = 0; i < s.sieci.length; i++) {        // nowa pajęczyna rozwija się przez 0,5 s
+      w = s.sieci[i]; u = Math.max(0, Math.min(1, (s.t - w.t0) / 500));
+      ustawA(g.sieciEl[i], 'transform', 'translate(' + f(w.x) + ' ' + f(w.y) + ') scale(' + f(0.6 + 0.4 * u) + ') translate(' + f(-w.x) + ' ' + f(-w.y) + ')');
+      ustawA(g.sieciEl[i], 'opacity', f(u));
+    }
+    for (i = 0; i < 2; i++) {                     // znacznik dotknięcia: zielona kropka maleje przez 0,55 s
+      st = s.stuki[s.stuki.length - 1 - i]; e = g.cele[i]; u = st ? (s.t - st.t) / 550 : 1;
+      if (st && u >= 0 && u < 1) { ustawA(e, 'cx', f(st.x)); ustawA(e, 'cy', f(st.y)); ustawA(e, 'r', f(3.6 * (1 - u))); ustawA(e, 'opacity', f(0.55 * (1 - u))); }
+      else ustawA(e, 'r', '0');
+    }
+    var jest = {};
+    for (i = 0; i < s.lowy.length; i++) {         // rozbłysk złapanej muchy: 0,4 s
+      c = s.lowy[i]; u = (s.t - c.t) / 400; k = String(c.t);
+      if (u < 0 || u >= 1) continue;
+      jest[k] = true;
+      if (!g.bl[k]) g.bl[k] = nowyElement(g.blyski, 'zd-drap-bl', '<circle fill="url(#zd-drap-bl)"/><path/>');
+      e = g.bl[k]; d = '';
+      for (a = 0; a < 8; a++) {
+        r0 = 4.6 + 2.5 * u; r1 = 7.6 + 3.5 * u; w = (a * 45 + 22.5) * Math.PI / 180;
+        d += 'M' + f(c.x + Math.cos(w) * r0) + ' ' + f(c.y + Math.sin(w) * r0) + 'L' + f(c.x + Math.cos(w) * r1) + ' ' + f(c.y + Math.sin(w) * r1);
+      }
+      ustawA(e.firstChild, 'cx', f(c.x)); ustawA(e.firstChild, 'cy', f(c.y)); ustawA(e.firstChild, 'r', f(5 + 5 * u)); ustawA(e.firstChild, 'opacity', f(1 - u));
+      ustawA(e.lastChild, 'd', d); ustawA(e.lastChild, 'opacity', f(0.9 * (1 - u)));
+    }
+    for (k in g.bl) if (!jest[k]) { g.bl[k].remove(); delete g.bl[k]; }
+  }
+  function panel(c, s, g) {                       // dolne pole: pasek energii i trafienia
+    if (!c.panel) return;
+    var i, n, b, p;
+    if (!g.bat) {
+      b = '';
+      for (i = 0; i < D.energia; i++) b += '<rect class="zd-drap-b" x="' + i * 16 + '" y="0" width="13" height="10" rx="2.5"/>';
+      c.panel.innerHTML = '<svg class="zd-drap-bat" viewBox="0 0 162 10" role="img" aria-label="Energia: 10 z 10" data-test="gra-drapieznik-energia">' + b +
+        '<rect class="zd-drap-bk" x="159" y="2.5" width="3" height="5" rx="1.2"/></svg>' +
+        '<p class="zd-drap-t" data-test="gra-drapieznik-tytul"></p><p class="zd-drap-l" data-test="gra-drapieznik-liczba"></p>' +
+        '<p class="zd-drap-p" data-test="gra-drapieznik-podpis"></p>';
+      c.panel.__h = null;
+      g.bat = c.panel.querySelector('.zd-drap-bat'); g.bloki = c.panel.querySelectorAll('.zd-drap-b'); g.zmiana = []; g.ost = D.energia;
+      for (i = 0; i < D.energia; i++) g.zmiana.push(-1e9);
+      g.tyt = c.panel.querySelector('.zd-drap-t'); g.lic = c.panel.querySelector('.zd-drap-l'); g.pod = c.panel.querySelector('.zd-drap-p');
+    }
+    n = R.drapBloki(s);
+    if (n !== g.ost) { for (i = 0; i < D.energia; i++) if ((i < n) !== (i < g.ost)) g.zmiana[i] = s.t; g.ost = n; ustawA(g.bat, 'aria-label', 'Energia: ' + n + ' z ' + D.energia); }
+    for (i = 0; i < D.energia; i++) ustawA(g.bloki[i], 'class', 'zd-drap-b' + (i < n ? (s.t - g.zmiana[i] < 450 ? ' zd-drap-bn' : '') : ' zd-drap-b0'));
+    p = R.drapPanel(s, g.dotykowy);
+    tekst(g.tyt, p.tytul); tekst(g.lic, p.liczba); tekst(g.pod, p.podpis);
+    ustawA(c.panel, 'data-tryb', s.stan);
+  }
+  function rysuj(c, s) {
+    var g = czesci(c);
+    rysujMuchy(g, s, s.stan === 'koniec');
+    rysujReszte(g, s);
+    rysujWazke(g, s);
+    panel(c, s, g);
+  }
+  function stan(s) {                              // do testów
+    return { E: Math.round(s.E * 1000) / 1000, bloki: R.drapBloki(s), proby: s.proby, trafione: s.trafione, poziom: s.poziom, pik: !!s.pik,
+      wx: s.w.x, wy: s.w.y, kat: s.w.kat, sieci: s.sieci.length, uniki: s.uniki, t: s.t,
+      muchy: s.muchy.map(function (m) { return { id: m.id, x: m.x, y: m.y, kat: m.kat, v: m.v, tryb: m.tryb, wlot: m.wlot > s.t }; }) };
+  }
+
+  window.ZdzDrapieznik = window.ZdzGra.rama({
+    id: 'drapieznik', nazwa: 'Drapieżnik', k: D.k, w: D.w,
+    strzalki: null, glowa: false, klucze: ['stuk'], klawisze: {}, wznowBezRuchu: true,
+    strefa: function (x, y) { punkt = { x: x, y: y }; return 'stuk'; },
+    napisStart: function () { return dotykowy() ? 'Dotknij planszy — start' : 'Kliknij planszę — start'; },
+    napisDalej: function () { return dotykowy() ? 'Dotknij — gramy dalej' : 'Kliknij — gramy dalej'; },
+    rysunek: rysunek, rysuj: rysuj, stan: stan,
+    nowa: R.drapNowa,
+    wcisnij: function (s, k) { var p = punkt; punkt = null; return k === 'stuk' && p ? R.drapStuk(s, p.x, p.y) : false; },
+    pusc: R.drapPusc, krok: R.drapKrok, tlo: function (s, dt) { R.drapTlo(s, dt); }
+  });
+})();
+
+</script>
+<script>
 /* zdzislaw.dysza.app — Piątka („Pięć w rzędzie”): plansza partii w rozmowie we dwoje (wersja 0.21, S40, 14.12.2026).
    Gra nr 5 komunikatora i pierwsza dla dwóch osób (prośba Sławka z 14.12.2026, 17:22; szkic trzech ekranów — 17:33; zasady
    potwierdzone — 17:42; znak ważki — wersja C „Żeton”, 17:46). Plansza stoi w oknie rozmowy tak jak gry u ZDZISŁAWA: górne pole
@@ -6826,7 +7297,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: { radio: {}, ulice: {}, wazka: {} }, gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: R.graRekordyMapa(null), gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -7061,7 +7532,7 @@ window.ZdzWiesci = W;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
     S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null; S.przyjeto = false; S.wrz = false; S.wrzBaza = null; S.wrzDni = null;
-    S.gryRekord = {}; S.gryRekordy = { radio: {}, ulice: {}, wazka: {} }; S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};
+    S.gryRekord = {}; S.gryRekordy = R.graRekordyMapa(null); S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};      // mapa rekordów: wszystkie gry z jednego miejsca (od 0.25)
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
@@ -8649,14 +9120,15 @@ window.ZdzWiesci = W;
   }
   // ostatnie pytanie nie dało karty (nieznany numer, kłopot): w kąciku nie zostaje karta poprzedniego klienta
   function bezKartyZDymka() { if (S.karta && S.karta.skad === 'z') S.karta = null; }
-  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18), Dragonfly (wersja 0.19) ─────────────
+  /* ───────────── wąż u ZDZISŁAWA (wersja 0.17), Radioactive i Streets (wersja 0.18), Dragonfly (wersja 0.19), Drapieżnik (0.25) ─────────────
      Od wersji 0.19.1 (decyzja Sławka z 13.12.2026, 15:42) grę uruchamia zwrot „play snake”, „play radioactive”, „play street”
-     albo „play dragonfly” (R.zwrotGry), a na wizytówce gry nazywają się „Wąż”, „Obrona”, „Droga” i „Ważka”.
+     albo „play dragonfly” (R.zwrotGry), a na wizytówce gry nazywają się „Wąż”, „Obrona”, „Droga” i „Ważka” (od 0.25 także
+     „play pr3dat0r” — „Drapieżnik”).
      Zwrot w oknie ZDZISŁAWA: rozmowa ustępuje miejsca grze (ekrany: zrodlo/waz.js;
-     zrodlo/gra.js z zrodlo/radio.js, zrodlo/ulice.js i zrodlo/wazka.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC.
-     KONIEC, „Wstecz” i zmiana rozmowy zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Cztery gry mają to samo API (ustaw, zakoncz,
+     zrodlo/gra.js z zrodlo/radio.js, zrodlo/ulice.js, zrodlo/wazka.js i zrodlo/drapieznik.js; zasady: rdzen.js), pole pisania — przyciskowi KONIEC.
+     KONIEC, „Wstecz” i zmiana rozmowy zamykają grę; po KONIEC ZDZISŁAW podaje wynik. Pięć gier ma to samo API (ustaw, zakoncz,
      stan), ten sam układ i te same słowa ZDZISŁAWA po grze (R.wazPodsumowanie). S.gra — trwająca gra
-     { id: 'waz' | 'radio' | 'ulice' | 'wazka', od } albo null.
+     { id: 'waz' | 'radio' | 'ulice' | 'wazka' | 'drapieznik', od } albo null.
      Gry działają bez sieci i bez bazy. Baza trzyma tylko rekordy osób: węża — migracja 018 (zdzislaw_waz), Radioactive i Streets —
      migracja 019 (zdzislaw_gry). Strona zapisuje rekord po skończonej grze, gdy jest lepszy od znanego (więcej punktów, przy tylu
      samych krótszy czas), a rekordy wszystkich czyta przed grą i przy otwartej wizytówce (wiersze „Wąż”, „Obrona”, „Droga”,
@@ -8666,14 +9138,18 @@ window.ZdzWiesci = W;
      S.gryRekord[gra], S.gryRekordy[gra][osoba], S.gryZapis[gra]; wspólne S.gryBaza (false: baza bez migracji 019) i S.gryKiedy.
      Od wersji 0.19 czwarta gra — Dragonfly (zwrot „play dragonfly”, gra 'wazka', rekordy w tej samej tabeli, migracja 020). Baza bez
      migracji 020 odpowiada na zapis rekordu Dragonfly odmową ZLA_WARTOSC:gra: wtedy S.gryBez.wazka — rekord tej gry żyje tylko na
-     ekranie (jak gry przy bazie bez 019), a Radioactive i Streets zapisują się dalej. */
+     ekranie (jak gry przy bazie bez 019), a Radioactive i Streets zapisują się dalej.
+     Od wersji 0.25 szósta gra — Drapieżnik (zwrot „play pr3dat0r”, do zmiany przy ogłoszeniu dla załogi; gra 'drapieznik', ekran
+     zrodlo/drapieznik.js, zasady w rdzen.js; na wizytówce „Drapieżnik” pod „Ważka”; rekordy w tej samej tabeli, migracja 029).
+     Baza bez 029 odpowiada na zapis rekordu Drapieżnika ZLA_WARTOSC:gra — tak samo jak baza bez 020 przy Dragonfly. */
   var GRY = {
     waz: { modul: function () { return window.ZdzWaz; }, polecenie: R.wazPolecenie, test: 'waz' },
     radio: { modul: function () { return window.ZdzRadio; }, polecenie: R.radioPolecenie, test: 'gra-radio' },
     ulice: { modul: function () { return window.ZdzUlice; }, polecenie: R.ulicePolecenie, test: 'gra-ulice' },
-    wazka: { modul: function () { return window.ZdzWazka; }, polecenie: R.wazkaPolecenie, test: 'gra-wazka' }
+    wazka: { modul: function () { return window.ZdzWazka; }, polecenie: R.wazkaPolecenie, test: 'gra-wazka' },
+    drapieznik: { modul: function () { return window.ZdzDrapieznik; }, polecenie: R.drapPolecenie, test: 'gra-drapieznik' }
   };
-  var GRY_NOWE = ['radio', 'ulice', 'wazka'];
+  var GRY_NOWE = ['radio', 'ulice', 'wazka', 'drapieznik'];
   var wazCzyta = false, gryCzyta = false;
   function wazCzynny() { return !S.ust && !S.foto && !S.reak && !S.gify; }
   async function wazWczytaj(wymus) {              // rekordy z bazy: nie częściej niż co pół minuty, chyba że „wymus”
@@ -9062,7 +9538,7 @@ window.ZdzWiesci = W;
   }
   async function pytanieDoZdzislawa(tekst) {
     var pyt = zdzDodaj({ od: 'ja', tekst: tekst });
-    var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly” — gra w oknie ZDZISŁAWA
+    var gra = graPolecenie(tekst);                                     // „play snake”, „play radioactive”, „play street”, „play dragonfly”, „play pr3dat0r” — gra w oknie ZDZISŁAWA
     if (gra) { graStart(gra); return; }
     if (R.piatkaPolecenie(tekst) && S.pi.baza !== false) {            // „play five” — Piątkę gra się we dwoje, w rozmowie z drugą osobą
       zdzDodaj({ od: 'z', tekst: 'Piątkę gra się we dwoje: napisz „play five” w rozmowie z osobą, z którą chcesz zagrać.' }); render('dol'); return;
@@ -11276,6 +11752,7 @@ window.ZdzWiesci = W;
         (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Obrona</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Droga</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') +
+        (S.gryRekordy.drapieznik[o.id] ? '<div class="zd-fakt" data-test="wiz-drapieznik"><span>Drapieżnik</span><b>' + esc(R.wazWynik(S.gryRekordy.drapieznik[o.id])) + '</b></div>' : '') +
         (S.pi.wygrane[o.id] ? '<div class="zd-fakt" data-test="wiz-piatka"><span>Piątka</span><b>' + esc(R.piatkaWygrane(S.pi.wygrane[o.id])) + '</b></div>' : '') + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
