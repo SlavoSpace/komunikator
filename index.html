@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-18 20:27 · b7b94f9">
+<meta name="zdzislaw-wersja" content="2026-12-19 01:28 · 84fd501">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -986,6 +986,11 @@ html.zd.zd-jasny{--wz-lp:#2B5FA8;--wz-pp:#B86E12;--wz-lt:#2F6A55;--wz-pt:#B8473A
 .zd .zd-wazka-k i.zd-wazka-kb{opacity:1;box-shadow:0 0 0 3px var(--pow2),0 0 0 4.5px var(--akcent)}
 .zd .zd-wazka-k i.zd-wazka-kx{opacity:1;background:var(--zle);box-shadow:0 0 0 3px var(--pow2),0 0 0 4.5px var(--zle)}
 .zd .zd-wazka-kl{font-family:var(--mono);font-size:15px;line-height:20px;color:var(--tekst2);font-variant-numeric:tabular-nums}
+/* 0.25.1: pasek czasu na odpowiedź — pod kropkami serii, kurczy się równo z obu stron do środka; poza kolejką gracza niewidoczny, ale zajmuje miejsce (pole stanu nie skacze) */
+.zd .zd-wazka-lim{position:relative;width:120px;height:3px;flex:0 0 auto;border-radius:1.5px;overflow:hidden;visibility:hidden}
+.zd .zd-wazka-lim::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--akcent);opacity:.2}
+.zd .zd-wazka-lim i{position:relative;display:block;height:100%;border-radius:inherit;background:var(--akcent);transform-origin:50% 50%}
+.zd .zd-wazka-lim.zd-wazka-lim-on{visibility:visible}
 .zd .zd-wazka-p{margin:0;font-size:13px;line-height:18px;color:var(--tekst2)}
 @media (prefers-reduced-motion:reduce){
   .zd .zd-wazka-fale circle{animation:none;opacity:.3}
@@ -2706,6 +2711,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     });
     return m;
   }
+  /** wersja zasad gry g, z którą strona zapisuje rekord (od 0.25.1, migracja 031): Ważka z limitem odpowiedzi — 2, reszta — 1.
+      Baza po 031 przyjmuje rekord Ważki tylko z wersją 2, więc strona bez limitu (do 0.25) zapisu Ważki nie dostaje. */
+  function graZasady(g) { return g === 'wazka' ? 2 : 1; }
 
   /* ───────────── Dragonfly u ZDZISŁAWA (wersja 0.19, 13.12.2026) ─────────────
      Prośba Sławka z 13.12.2026 (13:12): gra jak Simon na symbolu ważki — ważka ma cztery skrzydła; to ważka, która towarzyszy
@@ -2716,7 +2724,16 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
        skrzydłem więcej. Jedna pomyłka kończy grę. Wynik = liczba powtórzonych serii (rekord jak w innych grach: punkty, czas).
      • Tempo: w pokazie skrzydło świeci 620 ms, przerwa 260 ms; z każdym skrzydłem serii krócej (−30 i −12 ms), najkrócej 280
        i 130 ms. Dotknięte skrzydło świeci 240 ms. Po starcie 0,7 s oddechu, po powtórzonej serii 0,8 s.
-     • Dotyk w czasie pokazu nic nie robi. Odpowiedź nie ma limitu czasu (gra na przerwę); zegar gry idzie cały czas.
+     • Dotyk w czasie pokazu nic nie robi. Zegar gry idzie cały czas.
+     • Limit odpowiedzi (od 0.25.1, decyzja Sławka z 19.12.2026, 00:53: „pokaz + 3 s”): na powtórzenie serii gracz ma tyle czasu,
+       ile trwał jej pokaz, i 3 s zapasu (wazkaLimit; przy 5 skrzydłach 6,56 s, przy 10 — 8,02 s, przy 15 — 9,15 s). Zegar
+       odpowiedzi rusza po pokazie (po przerwie za ostatnim skrzydłem) i nie staje między dotknięciami; po czasie koniec gry —
+       „Za wolno w serii N”, przerywany obrys na skrzydle, które było w kolejce. Do 0.25 odpowiedź nie miała limitu („gra na
+       przerwę”), a serię dało się dopisywać na kartce i odczytywać bez pośpiechu (Sławek, 19.12.2026, 00:47).
+     • Pauza w czasie pokazu albo kolejki gracza (od 0.25.1): po wznowieniu ważka pokazuje serię od początku, a gracz powtarza ją
+       od pierwszego skrzydła z nowym limitem (wazkaWznow) — pauzą nie da się zatrzymać zegara w połowie serii. Pauza w oddechu
+       albo po powtórzonej serii niczego nie zmienia.
+     • Zapis rekordu (od 0.25.1): z wersją zasad 2 (graZasady); baza po migracji 031 nie przyjmuje rekordu Ważki bez niej.
      • Strefy dotyku na planszy (jednostki rysunku 0…150, plansza 15 × 15 pól): lewo i prawo od osi ciała (x 75), przód i tył
        względem linii nasady skrzydeł (y 58); pas ciała (|x − 75| < 7) nie liczy się — dotknięcie odwłoka nie jest odpowiedzią.
      • Najszybsza możliwa gra: każda seria od drugiej to 0,8 s przerwy i pokaz co najmniej dwóch skrzydeł (każde co najmniej
@@ -2724,7 +2741,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
        wynik N punktów trwa co najmniej (N − 1) × 1210 ms.
      Funkcje czyste, bez ekranu; los — funkcja 0…1 (testy). */
   var WAZKA = { skrzydla: ['lp', 'pp', 'lt', 'pt'], k: 15, w: 15, oddech: 700, zaliczona: 800, dotyk: 240,
-    swiec: [620, 30, 280], przerwa: [260, 12, 130], os: 75, nasada: 58, cialo: 7, naPunkt: 1210, max: 9999 };
+    swiec: [620, 30, 280], przerwa: [260, 12, 130], os: 75, nasada: 58, cialo: 7, naPunkt: 1210, max: 9999, zapas: 3000 };
   /** polecenie w oknie ZDZISŁAWA: zwrot „play dragonfly” (zasady zwrotu: zwrotGry) */
   function wazkaPolecenie(tekst) { return zwrotGry('dragonfly', tekst); }
   /** tempo pokazu serii n skrzydeł: { swieci, przerwa } w ms */
@@ -2733,6 +2750,13 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return { swieci: Math.max(WAZKA.swiec[2], WAZKA.swiec[0] - WAZKA.swiec[1] * (n - 1)),
       przerwa: Math.max(WAZKA.przerwa[2], WAZKA.przerwa[0] - WAZKA.przerwa[1] * (n - 1)) };
   }
+  /** czas pokazu serii n skrzydeł (ms): każde skrzydło świeci, potem przerwa — także za ostatnim */
+  function wazkaPokaz(n) {
+    var t = wazkaTempo(n);
+    return Math.max(1, Math.floor(Number(n)) || 1) * (t.swieci + t.przerwa);
+  }
+  /** czas na powtórzenie serii n skrzydeł (ms, od 0.25.1): tyle, ile trwał jej pokaz, i 3 s zapasu */
+  function wazkaLimit(n) { return wazkaPokaz(n) + WAZKA.zapas; }
   function wazkaLosuj(los) {
     var r = Number(typeof los === 'function' ? los() : Math.random());
     if (!(r >= 0)) r = 0;
@@ -2740,8 +2764,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   }
   /** nowa gra: seria jednego skrzydła; stan gotowy | gra | koniec; faza gotowy | oddech | pokaz | gracz | zaliczona */
   function wazkaNowa(los) {
-    return { stan: 'gotowy', faza: 'gotowy', seria: [wazkaLosuj(los)], krok: 0, wpisane: 0, swieci: null, zegar: 0,
-      dotkniete: null, dotyk: 0, punkty: 0, ms: 0, powod: null, blad: null, zly: null, pokazy: 0 };
+    return { stan: 'gotowy', faza: 'gotowy', seria: [wazkaLosuj(los)], krok: 0, wpisane: 0, swieci: null, zegar: 0, limit: 0,
+      dotkniete: null, dotyk: 0, punkty: 0, ms: 0, powod: null, blad: null, zly: null, pokazy: 0, wznowienia: 0 };
   }
   /** skrzydło k dotknięte (palcem, myszą albo klawiszem) → przyjęte? W stanie gotowy dotknięcie tylko zaczyna grę. */
   function wazkaWcisnij(s, k) {
@@ -2755,7 +2779,15 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return true;
   }
   function wazkaPusc() { /* skrzydło nie ma przytrzymania */ }
-  /** krok czasu dt (ms): pokaz serii, oddech, przerwa po powtórzonej serii → { zmiana, zapal (skrzydło zapalone w tym kroku) } */
+  /** wznowienie po pauzie (od 0.25.1): w czasie pokazu albo kolejki gracza seria idzie od początku — oddech, pokaz i odpowiedź
+      od pierwszego skrzydła z nowym limitem → true; w oddechu i po powtórzonej serii gra idzie dalej bez zmian → false */
+  function wazkaWznow(s) {
+    if (!s || s.stan !== 'gra' || (s.faza !== 'pokaz' && s.faza !== 'gracz')) return false;
+    s.faza = 'oddech'; s.zegar = WAZKA.oddech; s.krok = 0; s.wpisane = 0; s.swieci = null; s.limit = 0; s.wznowienia++;
+    return true;
+  }
+  /** krok czasu dt (ms): pokaz serii, oddech, przerwa po powtórzonej serii, zegar odpowiedzi (od 0.25.1)
+      → { zmiana, zapal (skrzydło zapalone w tym kroku) } */
   function wazkaKrok(s, dt, los) {
     var zd = { zmiana: false, zapal: null }, reszta, u, t;
     if (!s || s.stan !== 'gra') return zd;
@@ -2778,7 +2810,14 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
         t = wazkaTempo(s.seria.length);
         if (s.swieci) { s.swieci = null; s.zegar = t.przerwa; }
         else if (++s.krok < s.seria.length) { s.swieci = s.seria[s.krok]; s.zegar = t.swieci; zd.zapal = s.swieci; }
-        else { s.faza = 'gracz'; s.zegar = 0; }
+        else { s.faza = 'gracz'; s.limit = wazkaLimit(s.seria.length); s.zegar = s.limit; }
+      }
+    }
+    if (reszta > 0 && s.stan === 'gra' && s.faza === 'gracz') {         // kolej gracza: zegar odpowiedzi biegnie (od 0.25.1)
+      if (reszta < s.zegar) s.zegar -= reszta;
+      else {                                      // czas minął: koniec w chwili, gdy zegar doszedł do zera (czas gry co do ms)
+        s.ms -= reszta - s.zegar; s.zegar = 0;
+        s.stan = 'koniec'; s.powod = 'czas'; s.blad = s.seria[s.wpisane]; s.zly = null; zd.zmiana = true;
       }
     }
     return zd;
@@ -2789,17 +2828,20 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (!(x >= 0 && x <= WAZKA.k * 10 && y >= 0 && y <= WAZKA.w * 10) || Math.abs(x - WAZKA.os) < WAZKA.cialo) return null;
     return (x < WAZKA.os ? 'l' : 'p') + (y < WAZKA.nasada ? 'p' : 't');
   }
-  /** co pokazuje pole pod planszą: tytuł, kropki serii (n, gotowe, bieżąca, pomyłka; -1 — brak) i podpis */
+  /** co pokazuje pole pod planszą: tytuł, kropki serii (n, gotowe, bieżąca, pomyłka; -1 — brak), podpis i (od 0.25.1) czas —
+      jaka część limitu odpowiedzi jeszcze została (1 … 0; 0 — poza kolejką gracza, pasek schowany) */
   function wazkaPanel(s, dotykowy) {
-    var o = { tytul: 'Dragonfly', n: 0, gotowe: 0, biezaca: -1, blad: -1, podpis: 'Ważka pokaże kolejność skrzydeł — powtórz ją' }, n;
+    var o = { tytul: 'Dragonfly', n: 0, gotowe: 0, biezaca: -1, blad: -1, podpis: 'Ważka pokaże kolejność skrzydeł — powtórz ją', czas: 0 }, n;
     if (!s || s.stan === 'gotowy') return o;
     n = s.seria.length; o.n = n;
     if (s.stan === 'koniec') {
       o.gotowe = s.wpisane;
-      if (s.powod === 'pomylka') { o.tytul = 'Pomyłka w serii ' + n; o.blad = s.wpisane; o.podpis = 'Przerywany obrys: to skrzydło było w kolejce'; }
-      else { o.tytul = 'Koniec gry'; o.podpis = ''; }
+      if (s.powod === 'pomylka' || s.powod === 'czas') {
+        o.tytul = (s.powod === 'czas' ? 'Za wolno w serii ' : 'Pomyłka w serii ') + n; o.blad = s.wpisane; o.podpis = 'Przerywany obrys: to skrzydło było w kolejce';
+      } else { o.tytul = 'Koniec gry'; o.podpis = ''; }
     } else if (s.faza === 'gracz') {
       o.tytul = 'Twoja kolej'; o.gotowe = s.wpisane; o.biezaca = s.wpisane;
+      o.czas = s.limit > 0 ? Math.max(0, Math.min(1, s.zegar / s.limit)) : 0;
       o.podpis = dotykowy ? 'Dotykaj skrzydeł w tej samej kolejności' : 'Klikaj skrzydła albo Q W A S';
     } else if (s.faza === 'zaliczona') {
       o.tytul = 'Dobrze'; o.gotowe = n; o.podpis = 'Następna seria — o jedno skrzydło dłuższa';
@@ -4134,9 +4176,10 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     radioPusc: radioPusc, radioKrok: radioKrok,
     ULICE: ULICE, ulicePolecenie: ulicePolecenie, uliceNowa: uliceNowa, uliceMnoznik: uliceMnoznik, ulicePojazdy: ulicePojazdy,
     uliceKolizja: uliceKolizja, uliceWcisnij: uliceWcisnij, ulicePusc: ulicePusc, uliceKrok: uliceKrok, uliceTlo: uliceTlo,
-    graRekordyMapa: graRekordyMapa,
+    graRekordyMapa: graRekordyMapa, graZasady: graZasady,
     WAZKA: WAZKA, wazkaPolecenie: wazkaPolecenie, wazkaTempo: wazkaTempo, wazkaLosuj: wazkaLosuj, wazkaNowa: wazkaNowa, wazkaWcisnij: wazkaWcisnij,
     wazkaPusc: wazkaPusc, wazkaKrok: wazkaKrok, wazkaStrefa: wazkaStrefa, wazkaPanel: wazkaPanel,
+    wazkaPokaz: wazkaPokaz, wazkaLimit: wazkaLimit, wazkaWznow: wazkaWznow,
     DRAP: DRAP, drapPolecenie: drapPolecenie, drapNowa: drapNowa, drapStuk: drapStuk, drapPusc: drapPusc, drapKrok: drapKrok, drapTlo: drapTlo,
     drapGlowa: drapGlowa, drapBloki: drapBloki, drapPanel: drapPanel,
     PIATKA: PIATKA, piatkaPolecenie: piatkaPolecenie, piatkaLinie: piatkaLinie, piatkaZnak: piatkaZnak, piatkaDruga: piatkaDruga, piatkaStan: piatkaStan,
@@ -6034,7 +6077,9 @@ window.ZdzWiesci = W;
    wypełnia je rysuj gry), a gra dostaje dotknięcia planszy przez strefa(x, y) → klucz albo null (x, y w jednostkach rysunku);
    klucze: lista kluczy gry (zamiast g, l, p, d); klawisze: { kod klawisza (e.code) → klucz }; glowa: false — bez głowy
    ZDZISŁAWA na planszy; wznowBezRuchu: true — dotknięcie po pauzie tylko wznawia grę; napisStart, napisDalej — napisy startu
-   i pauzy, tekst albo funkcja (domyślnie „Strzałka — start”, „Strzałka — gramy dalej”). */
+   i pauzy, tekst albo funkcja (domyślnie „Strzałka — start”, „Strzałka — gramy dalej”).
+   Od wersji 0.25.1 gra może dostać znać o wznowieniu po pauzie: wznow(s) (opcja; Dragonfly pokazuje wtedy serię od początku,
+   żeby pauzą nie dało się zatrzymać zegara odpowiedzi w połowie serii). */
 (function () {
   'use strict';
   var R = window.ZdzRdzen;
@@ -6236,7 +6281,7 @@ window.ZdzWiesci = W;
       zaznacz(k);
       if (ekran === 'koniec') { if (teraz() - koniecOd >= 600) nowa(); return; }      // chwila oddechu: ostatni nerwowy ruch nie zaczyna nowej gry
       if (ekran === 'gotowy') { if (!gra.wcisnij(s, k)) return; ekran = 'gra'; ostatnia = 0; }
-      else if (ekran === 'pauza') { ekran = 'gra'; ostatnia = 0; if (!gra.wznowBezRuchu) gra.wcisnij(s, k); }
+      else if (ekran === 'pauza') { ekran = 'gra'; ostatnia = 0; if (gra.wznow) gra.wznow(s); if (!gra.wznowBezRuchu) gra.wcisnij(s, k); }
       else gra.wcisnij(s, k);
       rysujGre(null); rysujNapis();                // pętla tła (jeśli szła) sama przechodzi w pętlę gry
       if (s.stan === 'koniec') { koniecGry(); return; }           // skok prosto pod pojazd
@@ -6618,6 +6663,8 @@ window.ZdzWiesci = W;
    tylko pomaga). Zasady (seria, pokaz, kolej gracza, tempo, strefy dotyku, pole stanu) są w zrodlo/rdzen.js i mają testy bez
    ekranu; rama (plansza, pole stanu, klawisze, zegar, pauza, napisy) — w zrodlo/gra.js. Bez strzałek: dotyka się skrzydeł,
    na komputerze także klawisze Q W A S (układ czterech skrzydeł). Bez dźwięku, bez sieci i bez AI.
+   Od wersji 0.25.1 (19.12.2026): w polu stanu, pod kropkami serii, cienki pasek czasu na odpowiedź — kurczy się równo z obu
+   stron do środka (limit: czas pokazu serii i 3 s, zasady w rdzen.js); po pauzie ważka pokazuje serię od początku (wznow).
    API: ZdzWazka.ustaw(miejsce albo null, opcje), ZdzWazka.zakoncz(), ZdzWazka.stan() — jak ZdzWaz (opis w gra.js). */
 (function () {
   'use strict';
@@ -6681,9 +6728,9 @@ window.ZdzWiesci = W;
     }
     return g;
   }
-  function panel(c, s, g) {                       // pole pod planszą: czyja kolej, kropki serii, podpis
+  function panel(c, s, g) {                       // pole pod planszą: czyja kolej, kropki serii, pasek czasu (od 0.25.1), podpis
     if (!c.panel) return;
-    var p = R.wazkaPanel(s, g.dotykowy), k = '', i, kl;
+    var p = R.wazkaPanel(s, g.dotykowy), k = '', i, kl, w;
     if (p.n > 0 && p.n <= 14) {
       for (i = 0; i < p.n; i++) {
         kl = i === p.blad ? 'zd-wazka-kx' : i < p.gotowe ? 'zd-wazka-kg' : i === p.biezaca ? 'zd-wazka-kb' : '';
@@ -6692,8 +6739,11 @@ window.ZdzWiesci = W;
     } else if (p.n > 14) k = '<span class="zd-wazka-kl">' + Math.min(p.n, p.gotowe + (p.biezaca >= 0 ? 1 : 0)) + ' z ' + p.n + '</span>';
     var h = '<p class="zd-wazka-t" data-test="gra-wazka-tytul">' + esc(p.tytul) + '</p>' +
       '<div class="zd-wazka-k" data-test="gra-wazka-kropki" role="img" aria-label="' + esc(p.n ? 'Seria ' + p.n + ': ' + p.gotowe + ' z ' + p.n : 'Seria') + '">' + k + '</div>' +
+      '<div class="zd-wazka-lim' + (s.stan === 'gra' && s.faza === 'gracz' ? ' zd-wazka-lim-on' : '') + '" data-test="gra-wazka-czas" aria-hidden="true"><i></i></div>' +
       '<p class="zd-wazka-p" data-test="gra-wazka-podpis">' + esc(p.podpis) + '</p>';
-    if (c.panel.__h !== h) { c.panel.__h = h; c.panel.innerHTML = h; }
+    if (c.panel.__h !== h) { c.panel.__h = h; c.panel.innerHTML = h; c.panel.__lim = c.panel.querySelector('.zd-wazka-lim i'); }
+    w = 'scaleX(' + Math.round(p.czas * 1000) / 1000 + ')';      // pasek: ta część limitu, która została (co klatkę, bez budowania pola od nowa)
+    if (c.panel.__lim && c.panel.__lim.__w !== w) { c.panel.__lim.__w = w; c.panel.__lim.style.transform = w; }
   }
   function rysuj(c, s, zd, ekran) {
     var g = czesci(c), gra = s.stan === 'gra', k;
@@ -6708,7 +6758,8 @@ window.ZdzWiesci = W;
   }
   function stan(s) {                              // do testów
     return { faza: s.faza, seria: s.seria.slice(), n: s.seria.length, krok: s.krok, wpisane: s.wpisane, swieci: s.swieci,
-      dotkniete: s.dotkniete, blad: s.blad, zly: s.zly, pokazy: s.pokazy };
+      dotkniete: s.dotkniete, blad: s.blad, zly: s.zly, pokazy: s.pokazy, limit: s.limit, zostalo: s.faza === 'gracz' ? Math.round(s.zegar) : 0,
+      wznowienia: s.wznowienia };
   }
   function dotykowy() { try { return window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
 
@@ -6719,7 +6770,7 @@ window.ZdzWiesci = W;
     napisStart: function () { return dotykowy() ? 'Dotknij — start' : 'Kliknij — start'; },
     napisDalej: function () { return dotykowy() ? 'Dotknij — gramy dalej' : 'Kliknij — gramy dalej'; },
     rysunek: rysunek, rysuj: rysuj, stan: stan,
-    nowa: R.wazkaNowa, wcisnij: R.wazkaWcisnij, pusc: R.wazkaPusc, krok: R.wazkaKrok
+    nowa: R.wazkaNowa, wcisnij: R.wazkaWcisnij, pusc: R.wazkaPusc, krok: R.wazkaKrok, wznow: R.wazkaWznow
   });
 })();
 
@@ -7297,7 +7348,7 @@ window.ZdzWiesci = W;
     d: null, blad: '', push: 'nieznany', sub: null, skrot: null, praca: '', szybkoDo: 0, instaluj: null,
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
-    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: R.graRekordyMapa(null), gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: R.graRekordyMapa(null), gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, gryZasadyBez: false, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -7532,7 +7583,7 @@ window.ZdzWiesci = W;
     S.start = null; S.osoby = {}; S.wybrana = 'z'; S.widok = widokNaStart(); S.wiad = {}; S.zn = 0; S.startZn = 0; S.startKiedy = 0; S.czas = null; S.szukaj = '';
     S.zdz.forEach(function (x) { if (x.typ === 'og-formularz' && x.f) ogZwolnijZal(x.f.zal); });
     S.zdz = []; S.gra = null; S.wazRekord = null; S.wazRekordy = {}; S.wazBaza = null; S.wazKiedy = 0; S.wazZapis = null; S.karty = false; S.utarg = false; S.utargBaza = null; S.przyjeto = false; S.wrz = false; S.wrzBaza = null; S.wrzDni = null;
-    S.gryRekord = {}; S.gryRekordy = R.graRekordyMapa(null); S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {};      // mapa rekordów: wszystkie gry z jednego miejsca (od 0.25)
+    S.gryRekord = {}; S.gryRekordy = R.graRekordyMapa(null); S.gryBaza = null; S.gryKiedy = 0; S.gryZapis = {}; S.gryBez = {}; S.gryZasadyBez = false;      // mapa rekordów: wszystkie gry z jednego miejsca (od 0.25)
     Object.keys(GRY).forEach(function (g) { var m = GRY[g].modul(); if (m) m.ustaw(null); });      // gra znika razem z ekranem aplikacji
     S.zakres = ''; S.karta = null; S.grupa = null; S.szkice = {}; S.nizej = false; S.wzm = null; S.baza008 = false;      // od 0.17 do 0.18 ten wiersz stał przez pomyłkę w komentarzu
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
@@ -9141,7 +9192,11 @@ window.ZdzWiesci = W;
      ekranie (jak gry przy bazie bez 019), a Radioactive i Streets zapisują się dalej.
      Od wersji 0.25 szósta gra — Drapieżnik (zwrot „play pr3dat0r”, do zmiany przy ogłoszeniu dla załogi; gra 'drapieznik', ekran
      zrodlo/drapieznik.js, zasady w rdzen.js; na wizytówce „Drapieżnik” pod „Ważka”; rekordy w tej samej tabeli, migracja 029).
-     Baza bez 029 odpowiada na zapis rekordu Drapieżnika ZLA_WARTOSC:gra — tak samo jak baza bez 020 przy Dragonfly. */
+     Baza bez 029 odpowiada na zapis rekordu Drapieżnika ZLA_WARTOSC:gra — tak samo jak baza bez 020 przy Dragonfly.
+     Od wersji 0.25.1 Dragonfly ma limit odpowiedzi (zasady w rdzen.js), a rekord Ważki idzie do bazy z wersją zasad
+     (p_zasady = R.graZasady('wazka') = 2). Baza po migracji 031 przyjmuje rekord Ważki tylko z nią — strona bez limitu (do 0.25)
+     dostaje ZLA_WARTOSC:gra:zasady i trzyma rekord tylko na ekranie (jak przy bazie bez 020); inne gry zapisują się bez zmian.
+     Baza bez 031 nie zna p_zasady (funkcja o takich argumentach nie istnieje): wtedy S.gryZasadyBez i zapis jak dotąd. */
   var GRY = {
     waz: { modul: function () { return window.ZdzWaz; }, polecenie: R.wazPolecenie, test: 'waz' },
     radio: { modul: function () { return window.ZdzRadio; }, polecenie: R.radioPolecenie, test: 'gra-radio' },
@@ -9202,10 +9257,11 @@ window.ZdzWiesci = W;
     } finally { gryCzyta = false; }
   }
   function gryZapisz(g, w) {                      // nowy rekord osoby w grze g idzie do bazy w tle; gra na to nie czeka
-    var z = { stan: 'trwa', w: w, rekord: null };
+    var z = { stan: 'trwa', w: w, rekord: null }, arg = { p_gra: g, p_punkty: w.punkty, p_czas_ms: w.ms }, zasady = R.graZasady(g);
     S.gryZapis[g] = z;
     if (S.gryBaza === false || S.gryBez[g]) { z.stan = 'brak'; return; }
-    baza.rpc('zdzislaw_gry_zapisz', { p_gra: g, p_punkty: w.punkty, p_czas_ms: w.ms }).then(function (odp) {
+    if (zasady > 1 && !S.gryZasadyBez) arg.p_zasady = zasady;      // od 0.25.1: Ważka z limitem odpowiedzi (migracja 031)
+    baza.rpc('zdzislaw_gry_zapisz', arg).then(function (odp) {
       var j = ja(), r = odp ? R.graRekordyMapa({ rekordy: [odp] })[g][odp.osoba] : null;
       S.gryBaza = true;
       z.stan = odp && odp.zapisany ? 'ok' : 'nie';                       // 'nie': baza ma lepszy rekord tej osoby w tej grze (np. z innego urządzenia)
@@ -9213,6 +9269,7 @@ window.ZdzWiesci = W;
       if (j && r && odp.osoba === j.id) { S.gryRekordy[g][j.id] = r; if (!R.wazLepszy(S.gryRekord[g], r)) S.gryRekord[g] = r; }
     }, function (e) {
       if (koniecSesji(e)) return;
+      if (brakFunkcji(e) && arg.p_zasady) { S.gryZasadyBez = true; gryZapisz(g, w); return; }      // baza bez migracji 031: zapis jak dotąd, bez wersji zasad
       if (brakFunkcji(e)) { S.gryBaza = false; z.stan = 'brak'; }
       else if (/ZLA_WARTOSC:gra/.test(String((e && e.message) || ''))) { S.gryBez[g] = true; z.stan = 'brak'; }      // baza nie zna jeszcze tej gry (bez migracji 020)
       else z.stan = 'blad';
