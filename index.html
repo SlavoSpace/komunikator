@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-19 01:28 · 84fd501">
+<meta name="zdzislaw-wersja" content="2026-12-19 15:47 · 2650566">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -4042,6 +4042,23 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     var d = n % 10, s = n % 100;
     return n + ' ' + (n === 1 ? 'wygrana' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'wygrane' : 'wygranych');
   }
+  /** „1 przegrana”, „2 przegrane”, „5 przegranych”, „12 przegranych”, „22 przegrane” (od 0.25.2; twarda spacja jak w wygranych) */
+  function piatkaPrzegrane(n) {
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    var d = n % 10, s = n % 100;
+    return n + '\u00a0' + (n === 1 ? 'przegrana' : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? 'przegrane' : 'przegranych');
+  }
+  /** wynik osoby w Piątce — na wizytówce i pod planszą po wygranej (od 0.25.2, prośba Sławka z 19.12.2026, 15:17: „Pokazujemy
+      wygrane i przegrane: 16 👍🏼 10 👎🏼”): wygrane i przegrane ze wszystkich partii osoby, zawsze obie liczby; remisy się nie
+      liczą. przegrane — null, gdy baza ich nie podaje (baza bez migracji 032): wtedy dawny napis „N wygranych”.
+      → { napis, opis (słowami — dla czytnika ekranu), jest (czy wiersz na wizytówce: co najmniej jedna wygrana albo przegrana) } */
+  var PIATKA_WYGRANA = '\ud83d\udc4d\ud83c\udffc', PIATKA_PRZEGRANA = '\ud83d\udc4e\ud83c\udffc';      // 👍🏼 i 👎🏼 — jak w prośbie Sławka
+  function piatkaWynikOsoby(wygrane, przegrane) {
+    var w = Math.max(0, Math.floor(Number(wygrane) || 0));
+    if (przegrane == null) return { napis: piatkaWygrane(w), opis: piatkaWygrane(w), jest: w > 0 };
+    var p = Math.max(0, Math.floor(Number(przegrane) || 0));
+    return { napis: w + '\u00a0' + PIATKA_WYGRANA + ' ' + p + '\u00a0' + PIATKA_PRZEGRANA, opis: piatkaWygrane(w) + ', ' + piatkaPrzegrane(p), jest: w + p > 0 };
+  }
   /** „1 ruch”, „3 ruchy”, „9 ruchów”, „13 ruchów”, „22 ruchy” */
   function piatkaRuchow(n) {
     n = Math.max(0, Math.floor(Number(n) || 0));
@@ -4088,8 +4105,10 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return k;
   }
   /** pole stanu pod planszą. o: { ja, on, teraz, wybrane (pole albo -1), praca (ruch w drodze), blad, dotykowy, podpowiedz („Postaw”
-      bez wybranego pola — podpis świeci chwilę), wygrane (moje na wizytówce), rewanz (można zaprosić), nowa (w rozmowie czeka już
-      nowa partia) } → { stan, ruch, bilans, tytul, opis, aktywny: 'ja' | 'on' | '', przycisk, podpis, wyroznij, zle }
+      bez wybranego pola — podpis świeci chwilę), wygrane (moje na wizytówce), przegrane (moje na wizytówce, od 0.25.2; null —
+      baza bez 032), rewanz (można zaprosić), nowa (w rozmowie czeka już nowa partia) }
+      → { stan, ruch, bilans, tytul, opis, aktywny: 'ja' | 'on' | '', przycisk, podpis, podpisOpis (podpis słowami dla czytnika
+      ekranu, gdy podpis ma znaki 👍🏼 👎🏼; inaczej ''), wyroznij, zle }
       Od wersji 0.22.1 (prośba Sławka z 15.12.2026, 10:00): w partii w toku pole stanu nie ma napisu, czyj ruch („Twój ruch”,
       „Ruch: Aneta”) — tytuł jest pusty, a ten napis zostaje tylko w „opis” dla czytnika ekranu. Na swój ruch czynny „Postaw”
       (także bez wybranego pola — wtedy podpis świeci), a po „Postaw” (już w drodze do bazy) i przy ruchu drugiej osoby —
@@ -4097,7 +4116,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   function piatkaPole(p, o) {
     o = o || {};
     var st = piatkaStan(p, o.teraz), ja = o.ja, on = o.on || 'Ktoś', b = piatkaBilans(p, ja);
-    var w = { stan: st, ruch: st === 'trwa' ? p.ruchy + 1 : p.ruchy, bilans: b.napis, tytul: '', opis: '', aktywny: '', przycisk: null, podpis: '', wyroznij: false, zle: false };
+    var w = { stan: st, ruch: st === 'trwa' ? p.ruchy + 1 : p.ruchy, bilans: b.napis, tytul: '', opis: '', aktywny: '', przycisk: null, podpis: '', podpisOpis: '', wyroznij: false, zle: false };
     var rewanz = piatkaRewanzZaczyna(p) === ja ? 'W rewanżu zaczynasz Ty.' : 'W rewanżu zaczyna ' + on + '.';
     if (st === 'trwa') {
       var moj = p.kolej === ja && !o.praca;
@@ -4115,14 +4134,18 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
       w.tytul = st === 'remis' ? 'Remis — plansza pełna' : wygralem ? 'Pięć w rzędzie — wygrana' : 'Pięć w rzędzie — wygrywa ' + on;
       w.aktywny = st === 'remis' ? '' : wygralem ? 'ja' : 'on';
       if (o.rewanz) w.przycisk = { a: 'rewanz', napis: o.praca ? 'Zapraszam…' : 'Rewanż', wylaczony: !!o.praca };
-      if (wygralem && o.wygrane > 0) { w.podpis = 'Na wizytówce: ' + piatkaWygrane(o.wygrane); w.wyroznij = true; }
+      if (wygralem && o.wygrane > 0) {                // od 0.25.2: „Na wizytówce: 16 👍🏼 10 👎🏼” (baza bez 032 — „Na wizytówce: 16 wygranych”)
+        var wo = piatkaWynikOsoby(o.wygrane, o.przegrane);
+        w.podpis = 'Na wizytówce: ' + wo.napis; w.wyroznij = true;
+        if (wo.opis !== wo.napis) w.podpisOpis = 'Na wizytówce: ' + wo.opis;
+      }
       else if (o.rewanz) w.podpis = rewanz;
       else if (o.nowa) w.podpis = 'Nowa partia czeka w rozmowie.';
     } else if (st === 'wygasla') { w.tytul = 'Partia wygasła'; w.podpis = 'Doba bez ruchu — bez zwycięzcy.'; }
     else if (st === 'czeka') { w.tytul = 'Zaproszenie czeka'; w.podpis = p.gosc === ja ? 'Odpowiedz na karcie w rozmowie.' : 'Partia ruszy po „Gram”.'; }
     else if (st === 'odmowa') { w.tytul = 'Nie teraz'; w.podpis = 'Partia nie ruszyła.'; }
     if (st !== 'trwa') w.opis = w.tytul;
-    if (o.blad) { w.podpis = o.blad; w.zle = true; w.wyroznij = false; }
+    if (o.blad) { w.podpis = o.blad; w.podpisOpis = ''; w.zle = true; w.wyroznij = false; }
     return w;
   }
   /** wybór pola strzałką na komputerze: od wybranego (albo od środka planszy) o jedno pole; brzeg planszy zatrzymuje */
@@ -4183,7 +4206,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     DRAP: DRAP, drapPolecenie: drapPolecenie, drapNowa: drapNowa, drapStuk: drapStuk, drapPusc: drapPusc, drapKrok: drapKrok, drapTlo: drapTlo,
     drapGlowa: drapGlowa, drapBloki: drapBloki, drapPanel: drapPanel,
     PIATKA: PIATKA, piatkaPolecenie: piatkaPolecenie, piatkaLinie: piatkaLinie, piatkaZnak: piatkaZnak, piatkaDruga: piatkaDruga, piatkaStan: piatkaStan,
-    piatkaNowsza: piatkaNowsza, piatkaWygrane: piatkaWygrane, piatkaRuchow: piatkaRuchow, piatkaBilans: piatkaBilans, piatkaRewanzZaczyna: piatkaRewanzZaczyna, piatkaKarta: piatkaKarta,
+    piatkaNowsza: piatkaNowsza, piatkaWygrane: piatkaWygrane, piatkaPrzegrane: piatkaPrzegrane, piatkaWynikOsoby: piatkaWynikOsoby, piatkaRuchow: piatkaRuchow, piatkaBilans: piatkaBilans, piatkaRewanzZaczyna: piatkaRewanzZaczyna, piatkaKarta: piatkaKarta,
     piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu,
     alarmPolecenie: alarmPolecenie, alarmPrzedZnakiem: alarmPrzedZnakiem, alarmCel: alarmCel, alarmUwaga: alarmUwaga, alarmWzmianki: alarmWzmianki,
     kobieta: kobieta, alarmStan: alarmStan, alarmNowszy: alarmNowszy, alarmKiedy: alarmKiedy, alarmSkad: alarmSkad, alarmEkran: alarmEkran,
@@ -7041,7 +7064,8 @@ window.ZdzWiesci = W;
    Strona niczego nie rozstrzyga: stan partii (plansza, kolejka, wygrana) przychodzi z bazy (migracja 022), a napisy liczy
    rdzen.js (piatkaPole — z testami bez ekranu). Bez dźwięku i bez AI.
    API: ZdzPiatka.ustaw(miejsce albo null, opcje), ZdzPiatka.stan() — do testów.
-        opcje: { partia, ja, on (imię drugiej osoby), teraz() (ms zegara bazy), praca, blad, wygrane (moje na wizytówce), rewanz,
+        opcje: { partia, ja, on (imię drugiej osoby), teraz() (ms zegara bazy), praca, blad, wygrane i przegrane (moje na wizytówce;
+                 przegrane od 0.25.2, null — baza bez migracji 032), rewanz,
                  naPostaw(pole), naRewanz(), naRozmiar(szerokość w px) } */
 (function () {
   'use strict';
@@ -7149,7 +7173,7 @@ window.ZdzWiesci = W;
   function stanPola() {
     var p = op.partia;
     return R.piatkaPole(p, { ja: op.ja, on: op.on, teraz: teraz(), wybrane: wybrane, praca: op.praca, blad: op.blad, dotykowy: dotykowy(),
-      podpowiedz: Date.now() < podpowiedzDo, wygrane: op.wygrane, rewanz: op.rewanz });
+      podpowiedz: Date.now() < podpowiedzDo, wygrane: op.wygrane, przegrane: op.przegrane, rewanz: op.rewanz });
   }
   function mojRuch(w) { return w.stan === 'trwa' && op.partia.kolej === op.ja; }
   function rysuj() {
@@ -7201,7 +7225,8 @@ window.ZdzWiesci = W;
       (w.tytul ? '<p class="zd-pi-t" data-test="pi-tytul">' + esc(w.tytul) + '</p>' : '') +
       '<div class="zd-pi-zs" data-test="pi-gracze">' + zet('ja', moj, 'Ty') + '<span class="zd-pi-vs">vs</span>' + zet('on', jego, op.on || '') + '</div>' +
       przycisk +
-      (w.podpis ? '<p class="zd-pi-p' + (w.wyroznij ? ' zd-pi-pw' : '') + (w.zle ? ' zd-pi-pz' : '') + '" data-test="pi-podpis"' + (w.zle ? ' role="alert"' : '') + '>' + esc(w.podpis) + '</p>' : '');
+      (w.podpis ? '<p class="zd-pi-p' + (w.wyroznij ? ' zd-pi-pw' : '') + (w.zle ? ' zd-pi-pz' : '') + '" data-test="pi-podpis"' + (w.zle ? ' role="alert"' : '') + '>' +
+        (w.podpisOpis ? '<span role="img" aria-label="' + esc(w.podpisOpis) + '">' + esc(w.podpis) + '</span>' : esc(w.podpis)) + '</p>' : '');      // znaki 👍🏼 👎🏼 słowami dla czytnika ekranu
     if (cz.panel.__h !== hp) {
       var fok = document.activeElement && cz.panel.contains(document.activeElement) ? document.activeElement.getAttribute('data-pi') : null;
       cz.panel.__h = hp; cz.panel.innerHTML = hp;
@@ -7361,7 +7386,9 @@ window.ZdzWiesci = W;
     al: pustyAl()                                        // alarm — „alarm @Imię” (wersja 0.24)
   };
   // Piątka: baza — czy zna gry (null: jeszcze nie wiem, false: baza bez migracji 022); partie — znane partie po numerze (najnowszy
-  // stan); wygrane — liczba wygranych osób (wizytówka); kiedy — ostatni odczyt; widok — otwarta plansza { rozmowa, partia };
+  // stan); wygrane — liczba wygranych osób (wizytówka); przegrane — liczba przegranych osób (wizytówka, od 0.25.2; przegraneZna
+  // — baza je podaje, migracja 032; bez niej wizytówka pokazuje dawne „N wygranych”); kiedy — ostatni odczyt; widok — otwarta
+  // plansza { rozmowa, partia };
   // praca i blad — działanie w drodze i odmowa bazy, po numerze partii; uwaga — podpowiedź nad polem pisania { rozmowa, tekst };
   // doPlanszy — rozmowa z powiadomienia o ruchu: po otwarciu od razu plansza; czytane — partie, których wynik plansza już
   // oznaczyła jako przeczytany
@@ -7369,7 +7396,7 @@ window.ZdzWiesci = W;
   // „OK”, prosto z bazy; praca — moje „OK” w drodze; blad — „OK” nie doszło; uwaga — zdanie nad polem pisania, gdy alarm nie
   // może wyjść: { rozmowa, tekst }
   function pustyAl() { return { baza: null, lista: [], praca: false, blad: '', uwaga: null }; }
-  function pustyPi() { return { baza: null, partie: {}, wygrane: {}, kiedy: 0, widok: null, praca: {}, blad: {}, uwaga: null, doPlanszy: 0, czytane: {} }; }
+  function pustyPi() { return { baza: null, partie: {}, wygrane: {}, przegrane: {}, przegraneZna: false, kiedy: 0, widok: null, praca: {}, blad: {}, uwaga: null, doPlanszy: 0, czytane: {} }; }
   // ogłoszenia: praca i blad — „OK” w drodze i odmowa bazy, po numerze ogłoszenia; potw — otwarty kafel „Potwierdzenia”
   // { id, rozmowa, stan, osoby, potwierdzen, osob, pewny, praca, blad }; zegar — o ile zegar bazy różni się od zegara urządzenia (ms)
   function pustyOg() { return { praca: {}, blad: {}, potw: null, zegar: 0 }; }
@@ -9386,12 +9413,14 @@ window.ZdzWiesci = W;
     if (piCzyta || S.etap !== 'app' || S.pi.baza === false || (!wymus && Date.now() - S.pi.kiedy < 30000)) return;
     piCzyta = true;
     try {
-      var odp = await baza.rpc('zdzislaw_piatki', {}), zmiana = false, w = {};
+      var odp = await baza.rpc('zdzislaw_piatki', {}), zmiana = false, w = {}, pr = {}, zna = Array.isArray(odp && odp.przegrane);
       if (S.etap !== 'app') return;
       S.pi.baza = true; S.pi.kiedy = Date.now();
       (odp.partie || []).forEach(function (p) { if (piZapamietaj(p)) zmiana = true; });
       (odp.wygrane || []).forEach(function (x) { w[x.osoba] = x.ile; });
       if (JSON.stringify(w) !== JSON.stringify(S.pi.wygrane)) { S.pi.wygrane = w; zmiana = true; }
+      (zna ? odp.przegrane : []).forEach(function (x) { pr[x.osoba] = x.ile; });      // od 0.25.2 (migracja 032); bez niej — dawne „N wygranych”
+      if (zna !== S.pi.przegraneZna || JSON.stringify(pr) !== JSON.stringify(S.pi.przegrane)) { S.pi.przegrane = pr; S.pi.przegraneZna = zna; zmiana = true; }
       if (zmiana && S.start) render();
     } catch (e) {
       if (koniecSesji(e)) return;
@@ -9429,7 +9458,7 @@ window.ZdzWiesci = W;
     var p = S.pi.partie[v.partia], nowa = piNowsza(p);
     if (p.stan === 'wygrana' || p.stan === 'remis') piPrzeczytajWynik(p);
     P.ustaw(m, { partia: p, ja: jid, on: piImie(R.piatkaDruga(p, jid)), teraz: piTeraz, praca: !!S.pi.praca[p.id], blad: S.pi.blad[p.id] || '',
-      wygrane: S.pi.wygrane[jid] || 0, rewanz: piRewanzMozna(p), nowa: nowa && !!piWToku(p.rozmowa), czynny: !S.ust && !S.foto && !S.reak && !S.gify,
+      wygrane: S.pi.wygrane[jid] || 0, przegrane: S.pi.przegraneZna ? S.pi.przegrane[jid] || 0 : null, rewanz: piRewanzMozna(p), nowa: nowa && !!piWToku(p.rozmowa), czynny: !S.ust && !S.foto && !S.reak && !S.gify,
       naPostaw: function (pole) { piRuch(p.id, pole); }, naRewanz: function () { piRewanz(p.id); },
       naRozmiar: function (szer) { if (piPlansza()) k.style.width = szer + 'px'; } });
   }
@@ -11810,8 +11839,18 @@ window.ZdzWiesci = W;
         (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Droga</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.drapieznik[o.id] ? '<div class="zd-fakt" data-test="wiz-drapieznik"><span>Drapieżnik</span><b>' + esc(R.wazWynik(S.gryRekordy.drapieznik[o.id])) + '</b></div>' : '') +
-        (S.pi.wygrane[o.id] ? '<div class="zd-fakt" data-test="wiz-piatka"><span>Piątka</span><b>' + esc(R.piatkaWygrane(S.pi.wygrane[o.id])) + '</b></div>' : '') + '</div>' +
+        piWizytowka(o.id) + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
+  }
+
+  // wiersz Piątki na wizytówce (od 0.25.2): „16 👍🏼 10 👎🏼” — wygrane i przegrane osoby, zawsze obie liczby; czytnik ekranu dostaje
+  // je słowami („16 wygranych, 10 przegranych”). Wiersz tylko u osób z co najmniej jedną wygraną albo przegraną; baza bez 032
+  // (bez przegranych) — dawne „N wygranych”, tylko u osób z wygraną.
+  function piWizytowka(id) {
+    var wo = R.piatkaWynikOsoby(S.pi.wygrane[id], S.pi.przegraneZna ? S.pi.przegrane[id] || 0 : null);
+    if (!wo.jest) return '';
+    return '<div class="zd-fakt" data-test="wiz-piatka"><span>Piątka</span><b' +      // bez <span> w <b>: reguła „.zd-fakt span” to etykieta wiersza
+      (wo.opis !== wo.napis ? ' role="img" aria-label="' + esc(wo.opis) + '"' : '') + '>' + esc(wo.napis) + '</b></div>';
   }
 
   /* ───────────── ekran: składanie ───────────── */
