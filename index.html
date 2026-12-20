@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-20 01:18 · 143463b">
+<meta name="zdzislaw-wersja" content="2026-12-20 15:54 · 6139078">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1030,6 +1030,18 @@ html.zd.zd-jasny{--drap-skr:rgba(82,97,88,.20);--drap-nitka:rgba(60,74,66,.55)}
 .zd .zd-drap-mw{fill:var(--drap-skr)}
 .zd .zd-drap-ms{fill:var(--drap-skr);fill-opacity:.55;stroke:var(--drap-nitka);stroke-width:.22;stroke-opacity:.5}
 .zd .zd-drap-msm{fill:var(--drap-skr)}
+.zd .zd-drap-mz .zd-drap-mt{fill:url(#zd-drap-zc);stroke:#FFE7A0;stroke-width:.2}
+.zd .zd-drap-mz .zd-drap-mo{fill:#6B3F00}
+.zd .zd-drap-mz .zd-drap-mw{fill:rgba(255,226,140,.62)}
+.zd .zd-drap-mz .zd-drap-ms{fill:rgba(255,232,160,.5);stroke:#FFE7A0;stroke-opacity:.8}
+.zd .zd-drap-mz .zd-drap-msm{fill:rgba(255,211,92,.95)}
+.zd .zd-drap-mh{fill:url(#zd-drap-zl)}
+.zd .zd-drap-mi{fill:#FFF8DC}
+.zd .zd-drap-blz path{stroke:#FFD35C;stroke-width:.8}
+.zd .zd-drap-p.zd-drap-pz{color:#E9B53A;font-weight:600}
+.zd .zd-drap-b.zd-drap-bz{fill:#F2C14E}
+html.zd.zd-jasny .zd-drap-mz .zd-drap-mt{stroke:#8A5A00}
+html.zd.zd-jasny .zd-drap-p.zd-drap-pz{color:#A86F00}
 .zd .zd-drap-siec path{fill:none;stroke:var(--drap-nitka);stroke-width:.34;stroke-linecap:round}
 .zd .zd-drap-cel,.zd .zd-drap-smuga{fill:var(--akcent)}
 .zd .zd-drap-bl path{fill:none;stroke:#FFE08A;stroke-width:.6;stroke-linecap:round}
@@ -2712,7 +2724,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   }
   /** wersja zasad gry g, z którą strona zapisuje rekord (od 0.25.1, migracja 031): Ważka z limitem odpowiedzi — 2, reszta — 1.
       Baza po 031 przyjmuje rekord Ważki tylko z wersją 2, więc strona bez limitu (do 0.25) zapisu Ważki nie dostaje. */
-  function graZasady(g) { return g === 'wazka' ? 2 : 1; }
+  function graZasady(g) { return g === 'wazka' || g === 'drapieznik' ? 2 : 1; }      // Ważka od 0.25.1 (migracja 031), Drapieżnik od 0.25.4 (033)
 
   /* ───────────── Dragonfly u ZDZISŁAWA (wersja 0.19, 13.12.2026) ─────────────
      Prośba Sławka z 13.12.2026 (13:12): gra jak Simon na symbolu ważki — ważka ma cztery skrzydła; to ważka, która towarzyszy
@@ -2878,14 +2890,25 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
        12,5), kończy grę.
      • Wynik jak w innych grach: punkty i czas (wazWynik, wazLepszy). Zegar gry idzie od pierwszego dotknięcia; przed nim muchy
        już latają (drapTlo), a czas stoi.
-     • Najszybsza możliwa gra: na planszy najwyżej trzy muchy, a każda następna wlatuje co najmniej 0,45 s po złapaniu
-       poprzedniej i zza brzegu. Granica bazy (migracja 029) z zapasem: wynik N punktów trwa co najmniej (N − 3) × 150 ms.
+     • Złota mucha (od 0.25.4; Sławek 20.12.2026, 14:51: „wstawmy tam »złotą muchę«” — rzadka, trudniej ją złapać, złapana
+       daje więcej energii, „łakomy kąsek”; 15:17: nagroda „do pełna”, 6 s i pierwsza po 15 s — „tak”, rekordy od zera).
+       Pierwsza po 15 s gry, potem co 25–40 s; zawsze najwyżej jedna, jako czwarta mucha (zwykłe dalej trzy). Zostaje 6 s,
+       przez ostatnie 2 s miga, potem odlatuje najkrótszą drogą za brzeg. Leci 1,4 raza szybciej niż zwykła i zawsze robi unik,
+       gdy głowa ważki zbliży się na 12 jednostek (po 10 muchach 16, po 20 — 17, po 30 — 18); po uniku 0,7 s przerwy. Złapana:
+       1 punkt (liczy się też do „co 10 much”) i bateria do pełna. Przed startem gry jej nie ma.
+     • Najszybsza możliwa gra: na planszy najwyżej trzy zwykłe muchy, a każda następna wlatuje co najmniej 0,45 s po złapaniu
+       poprzedniej i zza brzegu (złota — najwyżej jedna na 25 s, po 15 s gry). Granica bazy (migracja 029) z zapasem: wynik
+       N punktów trwa co najmniej (N − 3) × 150 ms.
+     • Zapis rekordu (od 0.25.4): z wersją zasad 2 (graZasady); baza po migracji 033 nie przyjmuje rekordu Drapieżnika bez niej.
      Ruch liczony stałym krokiem 1/120 s (wynik nie zależy od liczby klatek ekranu); los — funkcja 0…1 (testy). Bez ekranu. */
   var DRAP = { k: 15, w: 15, krok: 1000 / 120, start: [75, 70], muchy: [[27, 31, 140], [120, 25, 230], [127, 90, 300]],
     vPik: 210, pikMin: 160, pikMax: 420, brzeg: 12, zasieg: 5.1, chwyt: 6, chwytOd: 0.6, energia: 10, koszt: 1, zaMuche: 2,
     okres: [3000, 2600, 2300, 2000], vMuchy: [20, 25, 30, 35], naraz: 3, wlot: [450, 900], wlatuje: 700,
     unikR: [8, 12, 13, 14], unikP: [0.2, 0.6, 0.75, 0.85], unikV: 1.8, unikDl: 320, unikCo: 700, lukR: 6, skretTau: 0.14, zawisSkret: 0.12, skretMin: 30,
-    co: 10, sieci: 4, siecR: 12.5, siecOdWazki: 40, siecOdSieci: 32, siecCzeka: 500, siecLapie: 0.7, naPunkt: 150, max: 9999 };
+    co: 10, sieci: 4, siecR: 12.5, siecOdWazki: 40, siecOdSieci: 32, siecCzeka: 500, siecLapie: 0.7, naPunkt: 150, max: 9999,
+    // złota mucha (od 0.25.4): pierwsza po 15 s gry, potem co 25–40 s, zostaje 6 s (ostatnie 2 s miga), 1,4 raza szybciej,
+    // zawsze unik z bliska (12, od 10 much 16–18), po uniku 0,7 s przerwy; złapana — bateria do pełna
+    zl: { od: 15000, co: [25000, 40000], zostaje: 6000, miga: 2000, v: 1.4, unikR: [12, 16, 17, 18], unikCo: 700 } };
   /** polecenie w oknie ZDZISŁAWA: zwrot „play pr3dat0r” (zasady zwrotu: zwrotGry; zwrot do zmiany przy ogłoszeniu dla załogi) */
   function drapPolecenie(tekst) { return zwrotGry('pr3dat0r', tekst); }
   function drapLos(los) { var r = Number(typeof los === 'function' ? los() : Math.random()); return r >= 0 && r < 1 ? r : 0; }
@@ -2895,15 +2918,21 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   // pajęczynę dłuższą drogą (np. 260° w lewo zamiast 100° w prawo), szorując przy tym o brzeg planszy
   function drapRoznica(a, b) { var d = (b - a) % 360; if (d >= 180) d -= 360; else if (d < -180) d += 360; return d; }
   function drapSkret(a, b, max) { var d = drapRoznica(a, b); return a + Math.max(-max, Math.min(max, d)); }
-  function drapMucha(s, x, y, kat, wlot, los) {
+  function drapMucha(s, x, y, kat, wlot, los, zlota) {
     var t = s.t;
     s.muchy.push({ id: ++s.nr, x: x, y: y, kat: kat, v: DRAP.vMuchy[0], om: -60 + 120 * drapLos(los), omC: 0, omDo: t + (wlot ? 500 : 100 + 300 * drapLos(los)),
-      tryb: 'lot', trybDo: t + (wlot ? DRAP.wlatuje : 200 + 600 * drapLos(los)), wlot: wlot ? t + DRAP.wlatuje : 0, unikDo: 0, unikT: -9999 });
+      tryb: 'lot', trybDo: t + (wlot ? DRAP.wlatuje : 200 + 600 * drapLos(los)), wlot: wlot ? t + DRAP.wlatuje : 0, unikDo: 0, unikT: -9999,
+      zlota: !!zlota, zostajeDo: zlota ? t + DRAP.zl.zostaje : 0, odlot: false });
+  }
+  function drapZBrzegu(s, los, zlota) {           // nowa mucha zza losowego brzegu, w stronę środka
+    var q = Math.floor(drapLos(los) * 4), d = 18 + 114 * drapLos(los), b = [[d, -5], [155, d], [d, 155], [-5, d]][q];
+    drapMucha(s, b[0], b[1], drapKier(75 - b[0], 75 - b[1]) - 28 + 56 * drapLos(los), true, los, zlota);
   }
   /** nowa gra: ważka zawisła na środku, trzy muchy przy brzegach; stan gotowy | gra | koniec */
   function drapNowa(los) {
     var s = { stan: 'gotowy', powod: null, punkty: 0, ms: 0, t: 0, reszta: 0, w: { x: DRAP.start[0], y: DRAP.start[1], kat: 0 }, pik: null, ostPik: null,
-      E: DRAP.energia, poziom: 0, proby: 0, trafione: 0, muchy: [], nastepne: [], sieci: [], lowy: [], stuki: [], uniki: 0, nr: 0 };
+      E: DRAP.energia, poziom: 0, proby: 0, trafione: 0, muchy: [], nastepne: [], sieci: [], lowy: [], stuki: [], uniki: 0, nr: 0,
+      zlotaOd: DRAP.zl.od, zlote: 0, zloteBylo: 0, zlotaT: -1e9 };      // złota mucha: kiedy następna (ms gry), ile złapanych, ile było, kiedy ostatnia złapana
     DRAP.muchy.forEach(function (m) { drapMucha(s, m[0], m[1], m[2], false, los); });
     return s;
   }
@@ -2951,9 +2980,10 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     }
   }
   function drapMuchyKrok(s, los, gra) {           // jeden krok lotu much (h — krok w sekundach)
-    var h = DRAP.krok / 1000, v0 = DRAP.vMuchy[s.poziom], g = drapGlowa(s), i, j, m, q, vc, d, b = 9, w, omT, cap;
+    var h = DRAP.krok / 1000, v00 = DRAP.vMuchy[s.poziom], v0, g = drapGlowa(s), i, j, m, q, vc, d, b = 9, w, omT, cap, uR, uP, uC, wyszly = false;
     for (i = 0; i < s.muchy.length; i++) {
-      m = s.muchy[i];
+      m = s.muchy[i]; v0 = v00 * (m.zlota ? DRAP.zl.v : 1);
+      if (m.zlota && !m.odlot && s.t >= m.zostajeDo) m.odlot = true;
       if (s.t >= m.omDo) { m.om = drapLos(los) < 0.3 ? -620 + 1240 * drapLos(los) : -300 + 600 * drapLos(los); m.omDo = s.t + 180 + 320 * drapLos(los); }
       if (s.t >= m.trybDo) {
         q = drapLos(los); m.tryb = q < 0.2 ? 'zawis' : q < 0.38 ? 'zryw' : 'lot';
@@ -2968,8 +2998,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
       cap = Math.max(DRAP.skretMin, m.v / DRAP.lukR * 180 / Math.PI);
       m.omC += (Math.max(-cap, Math.min(cap, omT)) - m.omC) * (1 - Math.exp(-h / DRAP.skretTau));
       m.kat += m.omC * h;
-      if (s.t > m.wlot) {
-        if (m.x < b || m.x > 150 - b || m.y < b || m.y > 150 - b) m.kat = drapSkret(m.kat, drapKier(75 - m.x, 75 - m.y) - 20 + 40 * drapLos(los), 420 * h);
+      if (m.odlot) {                              // złota odlatuje najkrótszą drogą za brzeg
+        q = Math.min(m.x, 150 - m.x, m.y, 150 - m.y);
+        m.kat = drapSkret(m.kat, q === m.x ? 270 : q === 150 - m.x ? 90 : q === m.y ? 0 : 180, 300 * h);
+      } else if (s.t > m.wlot && (m.x < b || m.x > 150 - b || m.y < b || m.y > 150 - b)) m.kat = drapSkret(m.kat, drapKier(75 - m.x, 75 - m.y) - 20 + 40 * drapLos(los), 420 * h);
+      if (s.t > m.wlot) {                         // pajęczyny omija każda mucha, także złota w drodze za brzeg
         for (j = 0; j < s.sieci.length; j++) {
           w = s.sieci[j]; d = Math.sqrt((m.x - w.x) * (m.x - w.x) + (m.y - w.y) * (m.y - w.y));
           if (d < w.r + 4) m.kat = drapSkret(m.kat, drapKier(m.x - w.x, m.y - w.y), 500 * h);
@@ -2977,21 +3010,24 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
       }
       if (gra) {                                  // unik: mucha czuje ważkę tuż przy sobie
         d = Math.sqrt((m.x - g[0]) * (m.x - g[0]) + (m.y - g[1]) * (m.y - g[1]));
-        if (d < DRAP.unikR[s.poziom] && s.t - m.unikT > DRAP.unikCo) {
+        uR = m.zlota ? DRAP.zl.unikR[s.poziom] : DRAP.unikR[s.poziom]; uP = m.zlota ? 1 : DRAP.unikP[s.poziom]; uC = m.zlota ? DRAP.zl.unikCo : DRAP.unikCo;      // złota: zawsze
+        if (d < uR && s.t - m.unikT > uC) {
           m.unikT = s.t;
-          if (drapLos(los) < DRAP.unikP[s.poziom]) { m.kat = drapKier(m.x - g[0], m.y - g[1]) + (drapLos(los) < 0.5 ? -1 : 1) * (30 + 40 * drapLos(los)); m.unikDo = s.t + DRAP.unikDl; s.uniki++; }
+          if (drapLos(los) < uP) { m.kat = drapKier(m.x - g[0], m.y - g[1]) + (drapLos(los) < 0.5 ? -1 : 1) * (30 + 40 * drapLos(los)); m.unikDo = s.t + DRAP.unikDl; s.uniki++; }
         }
       }
       m.x += Math.sin(m.kat * Math.PI / 180) * m.v * h; m.y -= Math.cos(m.kat * Math.PI / 180) * m.v * h;
-      if (s.t > m.wlot) { m.x = Math.max(2, Math.min(148, m.x)); m.y = Math.max(2, Math.min(148, m.y)); }
+      if (m.odlot) { if (m.x < -8 || m.x > 158 || m.y < -8 || m.y > 158) { m.wyszla = true; wyszly = true; } }
+      else if (s.t > m.wlot) { m.x = Math.max(2, Math.min(148, m.x)); m.y = Math.max(2, Math.min(148, m.y)); }
     }
+    if (wyszly) s.muchy = s.muchy.filter(function (x) { return !x.wyszla; });
     while (s.nastepne.length && s.nastepne[0] <= s.t) {
       s.nastepne.shift();
-      if (s.muchy.length < DRAP.naraz) {
-        q = Math.floor(drapLos(los) * 4); d = 18 + 114 * drapLos(los);
-        b = [[d, -5], [155, d], [d, 155], [-5, d]][q];
-        drapMucha(s, b[0], b[1], drapKier(75 - b[0], 75 - b[1]) - 28 + 56 * drapLos(los), true, los);
-      }
+      if (s.muchy.filter(function (x) { return !x.zlota; }).length < DRAP.naraz) drapZBrzegu(s, los, false);
+    }
+    if (gra && s.ms >= s.zlotaOd && !s.muchy.some(function (x) { return x.zlota; })) {      // złota mucha: rzadko, jedna naraz, jako czwarta
+      drapZBrzegu(s, los, true); s.zloteBylo++;
+      s.zlotaOd = s.ms + DRAP.zl.co[0] + (DRAP.zl.co[1] - DRAP.zl.co[0]) * drapLos(los);
     }
   }
   function drapKrokStaly(s, los) {
@@ -3009,9 +3045,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
           m = s.muchy[i];
           if (Math.sqrt((m.x - g[0]) * (m.x - g[0]) + (m.y - g[1]) * (m.y - g[1])) >= DRAP.chwyt) continue;
           s.muchy.splice(i, 1); p.traf++;
-          s.punkty = Math.min(DRAP.max, s.punkty + 1); s.E = Math.min(DRAP.energia, s.E + DRAP.zaMuche);
-          s.lowy.push({ t: s.t, x: m.x, y: m.y }); if (s.lowy.length > 6) s.lowy.shift();
-          s.nastepne.push(s.t + DRAP.wlot[0] + (DRAP.wlot[1] - DRAP.wlot[0]) * drapLos(los)); s.nastepne.sort(function (a, b) { return a - b; });
+          s.punkty = Math.min(DRAP.max, s.punkty + 1);
+          if (m.zlota) { s.E = DRAP.energia; s.zlote++; s.zlotaT = s.t; }      // złota: bateria do pełna
+          else s.E = Math.min(DRAP.energia, s.E + DRAP.zaMuche);
+          s.lowy.push({ t: s.t, x: m.x, y: m.y, zlota: m.zlota }); if (s.lowy.length > 6) s.lowy.shift();
+          if (!m.zlota) { s.nastepne.push(s.t + DRAP.wlot[0] + (DRAP.wlot[1] - DRAP.wlot[0]) * drapLos(los)); s.nastepne.sort(function (a, b) { return a - b; }); }
           if (s.punkty % DRAP.co === 0) { s.poziom = Math.min(DRAP.okres.length - 1, s.poziom + 1); if (s.sieci.length < DRAP.sieci) drapSiec(s, los); }
         }
       }
@@ -3042,8 +3080,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   /** co pokazuje pole pod planszą: { tytul, liczba, podpis } — przed startem podpowiedź, w grze trafienia, po końcu przyczyna */
   function drapPanel(s, dotykowy) {
     if (!s || s.stan === 'gotowy') return { tytul: dotykowy ? 'Dotknij planszy' : 'Kliknij planszę', liczba: '', podpis: 'Ważka zapikuje w to miejsce' };
-    var traf = s.trafione + ' z ' + s.proby;
+    var traf = s.trafione + ' z ' + s.proby, i, z = null;
     if (s.stan === 'koniec') return { tytul: s.powod === 'energia' ? 'Zabrakło energii' : s.powod === 'siec' ? 'Wpadka w pajęczynę' : 'Koniec gry', liczba: '', podpis: 'Trafione pikowania: ' + traf };
+    if (s.t - s.zlotaT < 1600) return { tytul: '', liczba: traf, podpis: 'złota mucha — bateria pełna', zlota: true };
+    for (i = 0; i < s.muchy.length; i++) if (s.muchy[i].zlota && !s.muchy[i].odlot) z = s.muchy[i];
+    if (z) return { tytul: '', liczba: traf, podpis: 'złota mucha · ' + Math.max(1, Math.ceil((z.zostajeDo - s.t) / 1000)) + ' s', zlota: true };
     return { tytul: '', liczba: traf, podpis: 'trafione pikowania' };
   }
 
@@ -6842,6 +6883,10 @@ window.ZdzWiesci = W;
    lotu z opóźnieniem ok. 0,05 s i przechyla w skręt (unik bez skoku o pół obrotu); zamiast drżenia 4–6 razy na sekundę
    (krok owada) — wysokość lotu, która zmienia się powoli: im wyżej, tym większa mucha, dalszy i jaśniejszy cień; tylko
    zawieszona mucha lekko dryfuje; w zrywie i uniku krótka smuga za muchą.
+   Od 0.25.4 (Sławek 20.12.2026, 14:51 i 15:17): złota mucha — złote ciało i skrzydła, ciemnobursztynowe oczy, złota poświata,
+   która pulsuje, i iskra; przez ostatnie 2 s na planszy miga. Pod paskiem energii, zamiast „trafione pikowania”, złoty napis
+   z odliczaniem („złota mucha · 4 s”), a po złapaniu „złota mucha — bateria pełna” (1,6 s); złoty rozbłysk (0,7 s), a bloki
+   baterii, które doszły ze złotą muchą, świecą przez 1,4 s na złoto. Zasady — rdzen.js.
    API: ZdzDrapieznik.ustaw(miejsce albo null, opcje), ZdzDrapieznik.zakoncz(), ZdzDrapieznik.stan() — jak ZdzWaz (opis w gra.js). */
 (function () {
   'use strict';
@@ -6898,7 +6943,13 @@ window.ZdzWiesci = W;
       '<filter id="zd-drap-cm" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="0.6"/></filter>' +
       '<radialGradient id="zd-drap-oko"><stop offset="0" stop-color="#FFF4C2"/><stop offset="0.6" stop-color="#FFD35C"/><stop offset="1" stop-color="#E2A54E"/></radialGradient>' +
       '<radialGradient id="zd-drap-bl"><stop offset="0" stop-color="#FFF8D8"/><stop offset="0.35" stop-color="#FFE08A" stop-opacity="0.75"/>' +
-      '<stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient></defs>';
+      '<stop offset="1" stop-color="#FFE08A" stop-opacity="0"/></radialGradient>' +
+      // złota mucha (od 0.25.4): poświata, ciało ze złota, złoty rozbłysk
+      '<radialGradient id="zd-drap-zl"><stop offset="0" stop-color="#FFF3B0" stop-opacity="0.85"/><stop offset="0.45" stop-color="#FFD35C" stop-opacity="0.38"/>' +
+      '<stop offset="1" stop-color="#FFD35C" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="zd-drap-zc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B3"/><stop offset="0.45" stop-color="#F2C14E"/><stop offset="1" stop-color="#B8801C"/></linearGradient>' +
+      '<radialGradient id="zd-drap-blz"><stop offset="0" stop-color="#FFFBEA"/><stop offset="0.3" stop-color="#FFE08A" stop-opacity="0.9"/>' +
+      '<stop offset="0.7" stop-color="#F2C14E" stop-opacity="0.35"/><stop offset="1" stop-color="#F2C14E" stop-opacity="0"/></radialGradient></defs>';
     return { pod: defs + '<g class="zd-drap-sieci"></g><g class="zd-drap-cienie">' + cienSvg() + '</g><g class="zd-drap-muchy"></g>' +
         '<g class="zd-drap-cele"><circle class="zd-drap-cel" r="0"/><circle class="zd-drap-cel" r="0"/></g><path class="zd-drap-smuga" d="M0 0" filter="url(#zd-drap-roz)"/>',
       nad: wazkaSvg() + '<g class="zd-drap-blyski"></g>' };
@@ -6918,6 +6969,8 @@ window.ZdzWiesci = W;
     '<ellipse class="zd-drap-mt" cx="0" cy="1.7" rx="1.35" ry="2.25"/><ellipse class="zd-drap-mt" cx="0" cy="-0.9" rx="1.5" ry="1.45"/>' +
     '<circle class="zd-drap-mt" cx="0" cy="-2.75" r="1.15"/><circle class="zd-drap-mo" cx="-0.82" cy="-2.95" r="0.62"/><circle class="zd-drap-mo" cx="0.82" cy="-2.95" r="0.62"/>' +
     '<path class="zd-drap-mw" d="' + WACH + '"/><g class="zd-drap-mk">' + skrzydlaMuchy(82) + '</g>';      // od 0.25.3: wachlarz i jedna para skrzydeł, bez przeskoków
+  var ISKRA = 'M0 -1.7L0.32 -0.32L1.7 0L0.32 0.32L0 1.7L-0.32 0.32L-1.7 0L-0.32 -0.32Z';
+  var MUCHA_Z = '<circle class="zd-drap-mh" cx="0" cy="-0.3" r="6.2"/>' + MUCHA + '<path class="zd-drap-mi" d="' + ISKRA + '"/>';      // złota mucha: poświata, mucha, iskra
   var CIEN_MUCHY = '<g><ellipse cx="0" cy="0.3" rx="1.5" ry="3.4"/><ellipse class="zd-drap-mcs" cx="0" cy="-0.4" rx="3.6" ry="1.5"/></g>';
   function nowyElement(rodzic, klasa, h, przed) {
     var e = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -6988,9 +7041,17 @@ window.ZdzWiesci = W;
     for (i = 0; i < s.muchy.length; i++) {
       m = s.muchy[i]; jest[m.id] = true; e = g.m[m.id];
       if (!e) {
-        e = g.m[m.id] = { cien: nowyElement(g.cienie, 'zd-drap-mc', CIEN_MUCHY, g.cienie.firstChild), cialo: nowyElement(g.muchy, 'zd-drap-m', MUCHA), r: null };
+        e = g.m[m.id] = { cien: nowyElement(g.cienie, 'zd-drap-mc', CIEN_MUCHY, g.cienie.firstChild), cialo: nowyElement(g.muchy, m.zlota ? 'zd-drap-m zd-drap-mz' : 'zd-drap-m', m.zlota ? MUCHA_Z : MUCHA), r: null };
         e.cien.setAttribute('filter', 'url(#zd-drap-cm)'); e.cg = e.cien.firstChild;
         e.mw = e.cialo.querySelector('.zd-drap-mw'); e.sm = e.cialo.querySelector('.zd-drap-msm');
+        e.mh = e.cialo.querySelector('.zd-drap-mh'); e.mi = e.cialo.querySelector('.zd-drap-mi');
+      }
+      if (m.zlota) {                              // złota: poświata pulsuje, iskra błyska, w ostatnich 2 s mucha miga
+        var tz = s.t / 1000, tw = Math.max(0, Math.sin(tz * 2 * Math.PI * 0.9 + m.id)), mg = s.t > m.zostajeDo - D.zl.miga && !koniec;
+        ustawA(e.mh, 'opacity', f(0.6 + 0.3 * Math.sin(tz * 2 * Math.PI * 1.6)));
+        ustawA(e.mi, 'opacity', f(0.25 + 0.75 * tw * tw * tw));
+        ustawA(e.mi, 'transform', 'translate(2.7 -3.6) rotate(' + f(40 * tz) + ') scale(' + f(0.55 + 0.6 * tw) + ')');
+        ustawA(e.cialo, 'opacity', f(mg ? 0.45 + 0.55 * (0.5 + 0.5 * Math.cos((s.t - m.zostajeDo) / 1000 * 2 * Math.PI * 3)) : 1));
       }
       w = e.r = R.drapWyglad(m, e.r, s.t, v0, koniec);      // od 0.25.3: obrót z opóźnieniem i przechyłem, wysokość lotu, wachlarz, smuga (rdzen.js)
       ustawA(e.cialo, 'transform', 'translate(' + f(w.x) + ' ' + f(w.y) + ') rotate(' + f(w.kat) + ') scale(' + f(w.sk) + ')');
@@ -7016,17 +7077,17 @@ window.ZdzWiesci = W;
       else ustawA(e, 'r', '0');
     }
     var jest = {};
-    for (i = 0; i < s.lowy.length; i++) {         // rozbłysk złapanej muchy: 0,4 s
-      c = s.lowy[i]; u = (s.t - c.t) / 400; k = String(c.t);
+    for (i = 0; i < s.lowy.length; i++) {         // rozbłysk złapanej muchy: 0,4 s (złotej — 0,7 s, większy, 12 promieni)
+      c = s.lowy[i]; u = (s.t - c.t) / (c.zlota ? 700 : 400); k = String(c.t);
       if (u < 0 || u >= 1) continue;
       jest[k] = true;
-      if (!g.bl[k]) g.bl[k] = nowyElement(g.blyski, 'zd-drap-bl', '<circle fill="url(#zd-drap-bl)"/><path/>');
+      if (!g.bl[k]) g.bl[k] = nowyElement(g.blyski, c.zlota ? 'zd-drap-bl zd-drap-blz' : 'zd-drap-bl', '<circle fill="url(#' + (c.zlota ? 'zd-drap-blz' : 'zd-drap-bl') + ')"/><path/>');
       e = g.bl[k]; d = '';
-      for (a = 0; a < 8; a++) {
-        r0 = 4.6 + 2.5 * u; r1 = 7.6 + 3.5 * u; w = (a * 45 + 22.5) * Math.PI / 180;
+      for (a = 0; a < (c.zlota ? 12 : 8); a++) {
+        r0 = c.zlota ? 5.5 + 5 * u : 4.6 + 2.5 * u; r1 = c.zlota ? 10 + 7 * u : 7.6 + 3.5 * u; w = (a * (c.zlota ? 30 : 45) + (c.zlota ? 15 : 22.5)) * Math.PI / 180;
         d += 'M' + f(c.x + Math.cos(w) * r0) + ' ' + f(c.y + Math.sin(w) * r0) + 'L' + f(c.x + Math.cos(w) * r1) + ' ' + f(c.y + Math.sin(w) * r1);
       }
-      ustawA(e.firstChild, 'cx', f(c.x)); ustawA(e.firstChild, 'cy', f(c.y)); ustawA(e.firstChild, 'r', f(5 + 5 * u)); ustawA(e.firstChild, 'opacity', f(1 - u));
+      ustawA(e.firstChild, 'cx', f(c.x)); ustawA(e.firstChild, 'cy', f(c.y)); ustawA(e.firstChild, 'r', f(c.zlota ? 8 + 9 * u : 5 + 5 * u)); ustawA(e.firstChild, 'opacity', f(1 - u));
       ustawA(e.lastChild, 'd', d); ustawA(e.lastChild, 'opacity', f(0.9 * (1 - u)));
     }
     for (k in g.bl) if (!jest[k]) { g.bl[k].remove(); delete g.bl[k]; }
@@ -7042,15 +7103,15 @@ window.ZdzWiesci = W;
         '<p class="zd-drap-t" data-test="gra-drapieznik-tytul"></p><p class="zd-drap-l" data-test="gra-drapieznik-liczba"></p>' +
         '<p class="zd-drap-p" data-test="gra-drapieznik-podpis"></p>';
       c.panel.__h = null;
-      g.bat = c.panel.querySelector('.zd-drap-bat'); g.bloki = c.panel.querySelectorAll('.zd-drap-b'); g.zmiana = []; g.ost = D.energia;
-      for (i = 0; i < D.energia; i++) g.zmiana.push(-1e9);
+      g.bat = c.panel.querySelector('.zd-drap-bat'); g.bloki = c.panel.querySelectorAll('.zd-drap-b'); g.zmiana = []; g.zl = []; g.ost = D.energia;
+      for (i = 0; i < D.energia; i++) { g.zmiana.push(-1e9); g.zl.push(false); }
       g.tyt = c.panel.querySelector('.zd-drap-t'); g.lic = c.panel.querySelector('.zd-drap-l'); g.pod = c.panel.querySelector('.zd-drap-p');
     }
     n = R.drapBloki(s);
-    if (n !== g.ost) { for (i = 0; i < D.energia; i++) if ((i < n) !== (i < g.ost)) g.zmiana[i] = s.t; g.ost = n; ustawA(g.bat, 'aria-label', 'Energia: ' + n + ' z ' + D.energia); }
-    for (i = 0; i < D.energia; i++) ustawA(g.bloki[i], 'class', 'zd-drap-b' + (i < n ? (s.t - g.zmiana[i] < 450 ? ' zd-drap-bn' : '') : ' zd-drap-b0'));
+    if (n !== g.ost) { for (i = 0; i < D.energia; i++) if ((i < n) !== (i < g.ost)) { g.zmiana[i] = s.t; g.zl[i] = s.t - s.zlotaT < 60; } g.ost = n; ustawA(g.bat, 'aria-label', 'Energia: ' + n + ' z ' + D.energia); }
+    for (i = 0; i < D.energia; i++) ustawA(g.bloki[i], 'class', 'zd-drap-b' + (i < n ? (g.zl[i] && s.t - g.zmiana[i] < 1400 ? ' zd-drap-bz' : s.t - g.zmiana[i] < 450 ? ' zd-drap-bn' : '') : ' zd-drap-b0'));
     p = R.drapPanel(s, g.dotykowy);
-    tekst(g.tyt, p.tytul); tekst(g.lic, p.liczba); tekst(g.pod, p.podpis);
+    tekst(g.tyt, p.tytul); tekst(g.lic, p.liczba); tekst(g.pod, p.podpis); ustawA(g.pod, 'class', 'zd-drap-p' + (p.zlota ? ' zd-drap-pz' : ''));
     ustawA(c.panel, 'data-tryb', s.stan);
   }
   function rysuj(c, s) {
@@ -7062,8 +7123,8 @@ window.ZdzWiesci = W;
   }
   function stan(s) {                              // do testów
     return { E: Math.round(s.E * 1000) / 1000, bloki: R.drapBloki(s), proby: s.proby, trafione: s.trafione, poziom: s.poziom, pik: !!s.pik,
-      wx: s.w.x, wy: s.w.y, kat: s.w.kat, sieci: s.sieci.length, uniki: s.uniki, t: s.t,
-      muchy: s.muchy.map(function (m) { return { id: m.id, x: m.x, y: m.y, kat: m.kat, v: m.v, tryb: m.tryb, wlot: m.wlot > s.t }; }) };
+      wx: s.w.x, wy: s.w.y, kat: s.w.kat, sieci: s.sieci.length, uniki: s.uniki, t: s.t, zlote: s.zlote, zloteBylo: s.zloteBylo,
+      muchy: s.muchy.map(function (m) { return { id: m.id, x: m.x, y: m.y, kat: m.kat, v: m.v, tryb: m.tryb, wlot: m.wlot > s.t, zlota: m.zlota, odlot: m.odlot, zostaje: m.zlota ? m.zostajeDo - s.t : 0 }; }) };
   }
 
   window.ZdzDrapieznik = window.ZdzGra.rama({
@@ -9257,7 +9318,9 @@ window.ZdzWiesci = W;
      Od wersji 0.25.1 Dragonfly ma limit odpowiedzi (zasady w rdzen.js), a rekord Ważki idzie do bazy z wersją zasad
      (p_zasady = R.graZasady('wazka') = 2). Baza po migracji 031 przyjmuje rekord Ważki tylko z nią — strona bez limitu (do 0.25)
      dostaje ZLA_WARTOSC:gra:zasady i trzyma rekord tylko na ekranie (jak przy bazie bez 020); inne gry zapisują się bez zmian.
-     Baza bez 031 nie zna p_zasady (funkcja o takich argumentach nie istnieje): wtedy S.gryZasadyBez i zapis jak dotąd. */
+     Baza bez 031 nie zna p_zasady (funkcja o takich argumentach nie istnieje): wtedy S.gryZasadyBez i zapis jak dotąd.
+     Od wersji 0.25.4 Drapieżnik ma złotą muchę i jego rekord też idzie z wersją zasad 2 (R.graZasady('drapieznik')); baza po
+     migracji 033 przyjmuje go tylko z nią (rekordy Drapieżnika od zera) — strona 0.25.3 trzyma wtedy rekord tylko na ekranie. */
   var GRY = {
     waz: { modul: function () { return window.ZdzWaz; }, polecenie: R.wazPolecenie, test: 'waz' },
     radio: { modul: function () { return window.ZdzRadio; }, polecenie: R.radioPolecenie, test: 'gra-radio' },
