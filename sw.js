@@ -1,4 +1,4 @@
-/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-20 15:54 · 6139078. S40, 23.11.2026.
+/* zdzislaw.dysza.app — program powiadomień w tle (service worker). Wersja 2026-12-22 19:31 · 70b81cd. S40, 23.11.2026.
    Dostaje powiadomienie od usługi przeglądarki (treść przychodzi zaszyfrowana, przeglądarka ją odszyfrowuje), pokazuje je
    i dopiero po pokazaniu odsyła do bazy potwierdzenie: numer powiadomienia i jego losowy znak (bez sesji osoby).
    Stuknięcie w powiadomienie otwiera aplikację, a powiadomienie z rozmowy (wersja 0.8) — od razu tę rozmowę.
@@ -40,6 +40,29 @@ function powiedzOknom(wiadomosc) {
   return okna().then(function (lista) { lista.forEach(function (o) { o.postMessage(wiadomosc); }); }, function () {});
 }
 
+// Własne dźwięki aplikacji (wersja 0.26): gdy aplikacja jest otwarta i widoczna, dźwięk nowej wiadomości gra ona sama —
+// powiadomienie pokazane w tej samej chwili przychodzi wtedy po cichu (inaczej grałyby dwa dźwięki naraz). Pytam widoczne
+// okna aplikacji i czekam na odpowiedź najwyżej ćwierć sekundy; strona sprzed 0.26, strona z wyłączonymi dźwiękami albo
+// brak odpowiedzi — powiadomienie z dźwiękiem systemu, jak dotąd. Alarm zawsze przychodzi z dźwiękiem.
+function oknoGra() {
+  if (typeof MessageChannel !== 'function') return Promise.resolve(false);
+  return okna().then(function (lista) {
+    var widoczne = lista.filter(function (o) { return o.visibilityState === 'visible'; });
+    if (!widoczne.length) return false;
+    return new Promise(function (wynik) {
+      var koniec = false, zamknij = function (w) { if (!koniec) { koniec = true; wynik(w); } };
+      setTimeout(function () { zamknij(false); }, 250);
+      widoczne.forEach(function (o) {
+        try {
+          var k = new MessageChannel();
+          k.port1.onmessage = function (e) { if (e.data && e.data.gra === true) zamknij(true); };
+          o.postMessage({ typ: 'dzwiek' }, [k.port2]);
+        } catch (x) { /* to okno nie odpowie */ }
+      });
+    });
+  }, function () { return false; });
+}
+
 // pole „r” przesyłki: rodzaj powiadomienia, a po dwukropku numer rozmowy („wiadomosc:12”, „wzmianka:12”, od 0.21 „gra:12” —
 // ruch w Piątce); próbne: „proba”; decyzja o wniosku o zmianę płatności: „wniosek” (bez rozmowy — prowadzi do rozmowy ze ZDZISŁAWEM);
 // od 0.24 alarm: „alarm:12” (padł w rozmowie, do której osoba należy) albo samo „alarm” (prowadzi do aplikacji — tam stoi ekran alarmu)
@@ -58,7 +81,8 @@ function naPush(e) {
   if (z.rodzaj === 'alarm') { opcje.tag = 'zdz-alarm'; opcje.renotify = true; opcje.requireInteraction = true; }      // alarm: jedno powiadomienie, powtórka znów daje znać; zostaje na ekranie do stuknięcia (albo do „OK” w aplikacji)
   else if (z.rozmowa) { opcje.tag = (z.rodzaj === 'wzmianka' ? 'zdz-w' : 'zdz-r') + z.rozmowa; opcje.renotify = true; }
   else if (d.id) opcje.tag = 'zdz-' + d.id;
-  e.waitUntil(self.registration.showNotification(d.t || 'ZDZISŁAW', opcje)
+  e.waitUntil((z.rodzaj === 'alarm' ? Promise.resolve(false) : oknoGra())
+    .then(function (gra) { if (gra) opcje.silent = true; return self.registration.showNotification(d.t || 'ZDZISŁAW', opcje); })
     .then(function () { return potwierdz(d.id, d.z, 'pokazano'); })
     .then(plakietka)
     .then(function () { return powiedzOknom({ typ: 'powiadomienie', id: d.id, rozmowa: z.rozmowa }); }));

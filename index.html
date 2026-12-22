@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-20 15:54 · 6139078">
+<meta name="zdzislaw-wersja" content="2026-12-22 19:31 · 70b81cd">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1239,6 +1239,25 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   .zd .zd-al-k{display:none}
   .zd .zd-al-t{margin-top:0}
 }
+/* ── oznaczenie z „OK” (wersja 0.26): wiadomość z „@Imię” czeka u oznaczonej osoby jako żółta kartka (papier i atrament jak
+   żółta kartka ogłoszenia, kontrast 11:1) z małym „OK” — pole dotyku 44 px, sam przycisk 64 × 36, jak przy ogłoszeniu.
+   Wygląd B „Żółta kartka” z pokazu, wybrany przez Sławka 22.12.2026. Zmienne barw wewnątrz kartki wskazują atrament,
+   więc cytat, numer i oznaczenia w treści zostają czytelne w obu motywach. ── */
+.zd .zd-dymek.zd-oz{--tekst:#14201A;--tekst2:rgba(20,32,26,.74);--akcent:#14201A;background:#FFE58A;color:#14201A;padding:6px 8px 6px 14px}
+.zd .zd-dymek.zd-oz.zd-dymek-c{padding-top:10px}
+.zd .zd-dymek.zd-oz.zd-dymek-f{padding:4px}
+.zd .zd-oz-w{display:flex;align-items:center;gap:10px}
+.zd .zd-oz-t{min-width:0;flex:1 1 auto}
+.zd .zd-oz .zd-foto-p{padding:2px 4px 2px 10px}
+.zd .zd-oz .zd-wzm-ja{background:rgba(20,32,26,.14)}
+.zd .zd-oz-ok{flex:0 0 auto;height:44px;padding:4px 0;display:flex;align-items:center}
+.zd .zd-oz-ok>span{display:flex;align-items:center;justify-content:center;min-width:64px;height:36px;padding:0 16px;border-radius:18px;background:#14201A;color:#FFFFFF;font-size:14px;line-height:20px;font-weight:700;letter-spacing:.04em}
+.zd .zd-oz-ok[disabled]>span{opacity:.6}
+.zd .zd-oz-b{padding-left:44px;font-size:12px;line-height:18px;color:var(--bursztyn)}
+/* zdania dla autora pod jego wiadomością („@Kasia · OK 12:41”, „@Kasia · czeka”): pastylki jak przy alarmie, przy kilku osobach
+   łamią się do prawej */
+.zd .zd-oz-st{flex-wrap:wrap;gap:4px 6px}
+.zd .zd-oz-st .zd-al-zn[data-stan="ok"]{background:color-mix(in srgb,var(--akcent) 20%,transparent);color:var(--akcent);font-weight:500}
 
 </style>
 </head>
@@ -2126,7 +2145,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   /** podgląd ostatniej wiadomości na liście: w grupie „Imię: …”, własna „Ty: …” */
   function podgladListy(r, jaId, osoby) {
     var o = r && r.ostatnia;
-    if (r && r.blokada) return OG_ZASLONA_LISTA;                       // ogłoszenie czeka na moje „OK” — dalszych wiadomości nie widzę
+    // zasłona: ogłoszenie albo oznaczenie (wersja 0.26) czeka na moje „OK” — dalszych wiadomości nie widzę. Ostatnia
+    // widoczna wiadomość to ta, przy której stoi zasłona: po niej poznaję, czy to oznaczenie; gdy jej nie znam — ogłoszenie
+    if (r && r.blokada) return o && o.id === r.blokada && !o.ogloszenie ? OZ_ZASLONA_LISTA : OG_ZASLONA_LISTA;
     if (!o) return '';
     var t = String(o.tresc || '').replace(/\s+/g, ' ').trim();
     if (o.ogloszenie) t = t ? 'Ogłoszenie: ' + t : 'Ogłoszenie';
@@ -3350,6 +3371,68 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     var kto = o && String(o.imie || '').trim() ? '@' + String(o.imie).trim() + ' ' : '', pow = kto + (o && kobieta(o.pelne || o.imie) ? 'powiadomiona' : 'powiadomiony');
     return a.ok ? { stan: 'ok', tekst: pow + ' · OK ' + alarmGodzina(a.ok, teraz) } : { stan: 'powiadomiono', tekst: pow };
   }
+  /* ───────────── oznaczenie z „OK” (wersja 0.26, migracja 034) ─────────────
+     Wiadomość z „@Imię” czeka u oznaczonej osoby jako żółta kartka z „OK”; dopóki osoba nie stuknie „OK”, dalsza rozmowa
+     stoi za zasłoną (jak przy ogłoszeniu) i pisać nie można. „@wszyscy” i osoba alarmowana tą wiadomością — bez „OK”.
+     Baza podaje przy wiadomości pole „potw”: osobie oznaczonej { ja: true, ok } (ok — chwila „OK” albo nic), autorowi
+     { kto: [{ o, ok }] } — kto ma potwierdzić i kto już to zrobił. Baza bez migracji 034 pola nie ma. */
+  var OZ_ZASLONA_LISTA = 'Oznaczenie — stuknij „OK”, żeby czytać dalej';      // podpis grupy na liście rozmów (jak przy ogłoszeniu)
+  /** czy wiadomość czeka na moje „OK” */
+  function ozCzeka(m) { return !!(m && typeof m.id === 'number' && m.potw && m.potw.ja === true && !m.potw.ok); }
+  /** czy wśród wiadomości jest taka, która czeka na moje „OK” */
+  function ozNowe(lista) { return (lista || []).some(ozCzeka); }
+  /** wiadomości bez tych, które stoją za zasłoną swojej rozmowy; blokady: [{ rozmowa, wiadomosc }] — jak w „co nowego” */
+  function ozBezUkrytych(lista, blokady) {
+    var bl = {};
+    (blokady || []).forEach(function (b) { if (b && b.wiadomosc != null) bl[b.rozmowa] = b.wiadomosc; });
+    return (lista || []).filter(function (m) { return !(bl[m.rozmowa] != null && typeof m.id === 'number' && m.id > bl[m.rozmowa]); });
+  }
+  /** czyjeś „OK” z „co nowego” ({ wiadomosc, o, ok }) wpisane do wiadomości: u autora przy osobie, u oznaczonego — przy nim;
+   *  true — wiadomość się zmieniła (godzina już wpisana nie zmienia się) */
+  function ozZastosuj(m, x, jaId) {
+    if (!m || !m.potw || !x || !x.ok || m.id !== x.wiadomosc) return false;
+    if (m.potw.ja === true) { if (x.o !== jaId || m.potw.ok) return false; m.potw.ok = x.ok; return true; }
+    var zm = false;
+    (m.potw.kto || []).forEach(function (k) { if (k.o === x.o && !k.ok) { k.ok = x.ok; zm = true; } });
+    return zm;
+  }
+  /** zdania dla autora pod jego wiadomością, po jednym na oznaczoną osobę: [{ o, stan: 'ok' | 'czeka', tekst }] —
+   *  „@Kasia · OK 12:41” albo „@Kasia · czeka”; osoby: mapa osób po numerze (osoba mogła stracić aplikację — „@Ktoś”) */
+  function ozStany(m, osoby, teraz) {
+    if (!m || !m.potw || !Array.isArray(m.potw.kto)) return [];
+    return m.potw.kto.map(function (k) {
+      var o = osoby && osoby[k.o], kto = '@' + (o && String(o.imie || '').trim() ? String(o.imie).trim() : 'Ktoś');
+      return k.ok ? { o: k.o, stan: 'ok', tekst: kto + ' · OK ' + alarmGodzina(k.ok, teraz) } : { o: k.o, stan: 'czeka', tekst: kto + ' · czeka' };
+    });
+  }
+  /* ───────────── własne dźwięki (wersja 0.26) ─────────────
+     Pięć zdarzeń, każde ma swój dźwięk: wiadomość w grupie, wiadomość w rozmowie we dwoje, wiadomość z oznaczeniem mnie,
+     ogłoszenie w grupie, alarm. Grają w otwartej, widocznej aplikacji, przy cudzych wiadomościach (własne — nie). */
+  var DZWIEKI = ['grupa', 'para', 'wzmianka', 'ogloszenie', 'alarm'];      // od najmniej do najbardziej pilnego
+  /** dźwięk nowej wiadomości: null — własna albo spoza moich rozmów; 'ogloszenie' — ogłoszenie; 'wzmianka' — oznacza mnie
+   *  (wprost albo przez @wszyscy); 'para' — rozmowa we dwoje; 'grupa' — pozostałe wiadomości w grupie. r — rozmowa wiadomości */
+  function dzwiekWiadomosci(m, r, jaId) {
+    if (!m || !r || m.autor === jaId) return null;
+    if (m.ogloszenie) return 'ogloszenie';
+    if (wzmDlaMnie(m, jaId)) return 'wzmianka';
+    return r.rodzaj === 'para' ? 'para' : 'grupa';
+  }
+  /** z dwóch dźwięków ten pilniejszy (kilka wiadomości naraz gra jednym dźwiękiem); nieznana nazwa się nie liczy */
+  function dzwiekPilniejszy(a, b) {
+    var ia = DZWIEKI.indexOf(a), ib = DZWIEKI.indexOf(b);
+    return ia < 0 && ib < 0 ? null : ib > ia ? b : a;
+  }
+  /** czy wersja (np. aplikacji ze sklepu: „0.3”, „0.10.1”) jest co najmniej taka jak wymagana; zły zapis — nie */
+  function wersjaCoNajmniej(mam, trzeba) {
+    var a = String(mam === null || mam === undefined ? '' : mam), b = String(trzeba === null || trzeba === undefined ? '' : trzeba);
+    if (!/^[0-9]{1,6}(\.[0-9]{1,6}){0,3}$/.test(a) || !/^[0-9]{1,6}(\.[0-9]{1,6}){0,3}$/.test(b)) return false;
+    var x = a.split('.'), y = b.split('.');
+    for (var i = 0; i < Math.max(x.length, y.length); i++) {
+      var p = Number(x[i] || 0), q = Number(y[i] || 0);
+      if (p !== q) return p > q;
+    }
+    return true;
+  }
   /** czy stan alarmu z bazy idzie dalej niż ten, który strona już ma (odpowiedź wysłana wcześniej nie cofa zdania) */
   function alarmNowszy(stary, nowy) {
     if (!nowy) return false;
@@ -4277,6 +4360,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     piatkaPole: piatkaPole, piatkaKrok: piatkaKrok, piatkaPoleNapis: piatkaPoleNapis, graZAdresu: graZAdresu,
     alarmPolecenie: alarmPolecenie, alarmPrzedZnakiem: alarmPrzedZnakiem, alarmCel: alarmCel, alarmUwaga: alarmUwaga, alarmWzmianki: alarmWzmianki,
     kobieta: kobieta, alarmStan: alarmStan, alarmNowszy: alarmNowszy, alarmKiedy: alarmKiedy, alarmSkad: alarmSkad, alarmEkran: alarmEkran,
+    ozCzeka: ozCzeka, ozNowe: ozNowe, ozBezUkrytych: ozBezUkrytych, ozZastosuj: ozZastosuj, ozStany: ozStany, OZ_ZASLONA_LISTA: OZ_ZASLONA_LISTA,
+    DZWIEKI: DZWIEKI, dzwiekWiadomosci: dzwiekWiadomosci, dzwiekPilniejszy: dzwiekPilniejszy, wersjaCoNajmniej: wersjaCoNajmniej,
     alarmWczesniej: alarmWczesniej };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -4595,6 +4680,131 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 
   return { SLOWA: SLOWA, NA_STRONE: NA_STRONE, ustaw: ustaw, czynne: czynne, wyczysc: wyczysc, szukaj: szukaj, rozwiaz: rozwiaz,
     znany: znany, stan: stan, zaIle: zaIle, sprawdzKlucz: sprawdzKlucz, zOdpowiedzi: zOdpowiedzi };
+});
+
+</script>
+<script>
+/* zdzislaw.dysza.app — własne dźwięki aplikacji. Wersja 0.26, sprawa S40, 22.12.2026.
+   Pięć zdarzeń, każde ma swój dźwięk (brzmienie „Atom”, wybór Sławka z 22.12.2026; pliki liczy dzwieki.py):
+     grupa — wiadomość w grupie · para — wiadomość w rozmowie we dwoje · wzmianka — wiadomość z oznaczeniem mnie ·
+     ogloszenie — ogłoszenie w grupie · alarm — alarm („alarm @Imię”).
+   Ten plik tylko gra: wczytuje pięć plików WAV leżących obok strony (katalog dzwieki/) i odtwarza je przez Web Audio.
+   O tym, kiedy i co zagrać, decyduje app.js (otwarta, widoczna aplikacja; cudze wiadomości; wyłącznik w ustawieniach).
+   Przeglądarka pozwala grać dopiero po pierwszym dotknięciu albo klawiszu — wtedy woła się odblokuj(). (W aplikacji na
+   iPhone'a od wersji 0.3 ten plik nie gra: dźwięki gra sama aplikacja, na prośbę strony.) Dźwięk, którego przeglądarka
+   jeszcze nie pozwala zagrać, przepada — nie gra z opóźnieniem. Wyjście dźwięku urządzenia jest zajęte tylko na czas grania: chwilę po ostatnim dźwięku kontekst
+   zasypia (suspend), a przed następnym budzi się (resume) — otwarta aplikacja nie trzyma głośnika ani słuchawek
+   i nie zużywa na to baterii. Bez sieci poza własną stroną, bez zapisu, bez AI. */
+(function (root, factory) {
+  var m = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = m; else root.ZdzDzwieki = m;
+})(typeof self !== 'undefined' ? self : this, function (root) {
+  'use strict';
+  var NAZWY = ['grupa', 'para', 'wzmianka', 'ogloszenie', 'alarm'];
+  var ADRESY = {"alarm": "dzwieki/alarm.wav?v=cbc2baab", "grupa": "dzwieki/grupa.wav?v=71fea364", "ogloszenie": "dzwieki/ogloszenie.wav?v=6a9e3577", "para": "dzwieki/para.wav?v=f315fe84", "wzmianka": "dzwieki/wzmianka.wav?v=bf6fcfbc"};           // nazwa → adres pliku z wersją (skrót zawartości); wstawia zbuduj.py
+  var CZEKAM = 1000;                    // ms: tyle najwyżej czekam, aż przeglądarka obudzi wyjście dźwięku; potem dźwięk przepada
+  var ZAPAS = 400;                      // ms ciszy po ostatnim dźwięku, zanim kontekst zaśnie
+  var ctx = null, bufory = {}, wDrodze = {}, zagrane = [];
+  var wolno = false;                    // kontekst choć raz grał — przeglądarka pozwala (po pierwszym dotknięciu)
+  var graDo = 0;                        // do kiedy trwa ostatni zaczęty dźwięk (ms, Date.now)
+  var zegar = null, usypiam = false;    // zegar zasypiania; prośba o uśpienie w drodze
+  function adres(n) { return ADRESY && typeof ADRESY === 'object' && typeof ADRESY[n] === 'string' ? ADRESY[n] : 'dzwieki/' + n + '.wav'; }
+  function klasa() { return root.AudioContext || root.webkitAudioContext || null; }
+  /** czy to urządzenie umie grać dźwięki aplikacji */
+  function wspiera() { return !!klasa() && typeof root.fetch === 'function'; }
+  function kontekst() {
+    if (!ctx && wspiera()) { try { ctx = new (klasa())(); } catch (e) { ctx = null; } }
+    return ctx;
+  }
+  function dekoduj(c, dane) {           // starsze Safari: decodeAudioData tylko z funkcjami zwrotnymi
+    return new Promise(function (ok, nie) {
+      try { var p = c.decodeAudioData(dane, ok, nie); if (p && typeof p.then === 'function') p.then(ok, nie); } catch (e) { nie(e); }
+    });
+  }
+  /** wczytuje plik dźwięku (raz); wynik: true — gotowy do grania */
+  function wczytaj(n) {
+    var c = kontekst();
+    if (!c || NAZWY.indexOf(n) < 0) return Promise.resolve(false);
+    if (bufory[n]) return Promise.resolve(true);
+    if (!wDrodze[n]) {
+      wDrodze[n] = root.fetch(adres(n))
+        .then(function (o) { if (!o || !o.ok) throw new Error('brak pliku'); return o.arrayBuffer(); })
+        .then(function (b) { return dekoduj(c, b); })
+        .then(function (buf) { bufory[n] = buf; delete wDrodze[n]; return true; }, function () { delete wDrodze[n]; return false; });
+    }
+    return wDrodze[n];
+  }
+  // Spoczynek: gdy ostatni dźwięk wybrzmi (i minie zapas ciszy), kontekst zasypia — wyjście dźwięku urządzenia jest wolne.
+  function odpocznij() {
+    if (zegar) clearTimeout(zegar);
+    zegar = setTimeout(function () {
+      zegar = null;
+      if (!ctx || ctx.state !== 'running' || typeof ctx.suspend !== 'function') return;
+      if (Date.now() < graDo) { odpocznij(); return; }
+      usypiam = true;
+      var koniec = function () { usypiam = false; };
+      try { var p = ctx.suspend(); if (p && typeof p.then === 'function') p.then(koniec, koniec); else koniec(); } catch (e) { koniec(); }
+    }, Math.max(graDo - Date.now(), 0) + ZAPAS);
+  }
+  /** pierwsze dotknięcie albo klawisz (i każde następne — nic nie kosztuje): przeglądarka pozwala odtąd grać, pliki się
+      wczytują. Kontekst budzi się tu tylko raz — żeby przeglądarka zapamiętała zgodę — i zaraz wraca do spoczynku. */
+  function odblokuj() {
+    var c = kontekst();
+    if (!c) return;
+    NAZWY.forEach(wczytaj);
+    if (wolno) return;
+    if (c.state === 'running') { wolno = true; odpocznij(); return; }
+    if (typeof c.resume !== 'function') return;
+    try {
+      Promise.resolve(c.resume()).then(function () { if (c.state === 'running') { wolno = true; odpocznij(); } }, function () { /* jeszcze nie wolno */ });
+    } catch (e) { /* jw. */ }
+  }
+  function start(c, n) {
+    try {
+      var z = c.createBufferSource();
+      z.buffer = bufory[n];
+      z.connect(c.destination);
+      z.start(0);
+      wolno = true;
+      graDo = Math.max(graDo, Date.now() + Math.round((Number(bufory[n] && bufory[n].duration) || 0) * 1000));
+      odpocznij();
+      zagrane.push(n);
+      if (zagrane.length > 50) zagrane.shift();
+      return true;
+    } catch (e) { return false; }
+  }
+  /** gra dźwięk; wynik (obietnica): true — zagrał. Gdy przeglądarka jeszcze nie pozwala albo plik się nie wczytał — false. */
+  function graj(n) {
+    var c = kontekst();
+    if (!c || NAZWY.indexOf(n) < 0) return Promise.resolve(false);
+    return wczytaj(n).then(function (jest) {
+      if (!jest) return false;
+      if (c.state === 'running' && !usypiam) return start(c, n);
+      if (typeof c.resume !== 'function') return false;
+      // kontekst śpi (spoczynek po poprzednim dźwięku, powrót aplikacji z tła) albo przeglądarka czeka na pierwsze
+      // dotknięcie: budzę go i czekam najwyżej sekundę. Zgoda, która przyszła później, niczego już nie gra — kontekst
+      // wraca do spoczynku. Budzenie, które się nie udało, znaczy, że przeglądarka znów czeka na dotknięcie (na przykład
+      // po przerwaniu przez rozmowę telefoniczną): najbliższe dotknięcie odblokuje dźwięk od nowa.
+      return new Promise(function (wynik) {
+        var koniec = false, zamknij = function (w) { if (!koniec) { koniec = true; wynik(w); } };
+        setTimeout(function () { if (!koniec) wolno = false; zamknij(false); }, CZEKAM);
+        try {
+          Promise.resolve(c.resume()).then(function () {
+            if (koniec) { if (c.state === 'running') { wolno = true; odpocznij(); } return; }
+            zamknij(c.state === 'running' ? start(c, n) : false);
+          }, function () { zamknij(false); });
+        } catch (e) { zamknij(false); }
+      });
+    }, function () { return false; });
+  }
+  /** czy nic już nie trzeba robić przy dotknięciu: przeglądarka pozwala grać i wszystkie pliki są wczytane */
+  function gotowe() { return wolno && NAZWY.every(function (n) { return !!bufory[n]; }); }
+  /** stan dla testów: wolno — przeglądarka pozwala grać (kontekst choć raz grał); gra — wyjście dźwięku jest teraz zajęte
+      (kontekst nie śpi); które pliki są wczytane; co ostatnio zagrało */
+  function stan() {
+    return { wspiera: wspiera(), wolno: wolno, gra: !!ctx && ctx.state === 'running', gotowe: NAZWY.filter(function (n) { return !!bufory[n]; }), zagrane: zagrane.slice() };
+  }
+  return { NAZWY: NAZWY, wspiera: wspiera, odblokuj: odblokuj, gotowe: gotowe, wczytaj: wczytaj, graj: graj, stan: stan, adres: adres };
 });
 
 </script>
@@ -7452,12 +7662,12 @@ window.ZdzWiesci = W;
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
-  var R = window.ZdzRdzen, SB = window.ZdzBaza, N = window.KlientNumer, K = window.KlientKarta, Gify = window.ZdzGify;
+  var R = window.ZdzRdzen, SB = window.ZdzBaza, N = window.KlientNumer, K = window.KlientKarta, Gify = window.ZdzGify, Dz = window.ZdzDzwieki;
   var Wiesci = window.ZdzWiesci || null, Obrot = window.ZdzObrot || null;      // „ZDZISŁAW mówi” (moduły z Tablicy) i obrót postaci — bez nich kącik stoi i milczy
   var WERSJA = (document.querySelector('meta[name="zdzislaw-wersja"]') || {}).content || 'dev';
   var IKONA = (document.querySelector('link[rel="apple-touch-icon"]') || {}).getAttribute ? document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href') : 'apple-touch-icon.png';
   var KONF = window.__ZDZ_KONFIG__ || {};
-  var KL = { sesja: 'zdzislaw-sesja', osoby: 'zdzislaw-osoby', motyw: 'zdzislaw-motyw', apns: 'zdzislaw-apns', pochwaly: 'zdzislaw-pochwaly' };
+  var KL = { sesja: 'zdzislaw-sesja', osoby: 'zdzislaw-osoby', motyw: 'zdzislaw-motyw', apns: 'zdzislaw-apns', pochwaly: 'zdzislaw-pochwaly', dzwieki: 'zdzislaw-dzwieki' };
   var czytaj = SB.czytaj, pisz = SB.pisz;
   var baza = SB.supabase(KONF.url || 'https://srmiealxhcbjornmnboe.supabase.co', KONF.klucz || 'sb_publishable_NkiS-_7GBmW5d3ufWjjFEg_CuCpaADz', KL);
   var CO_ILE = KONF.coIle || 20000, SZYBKO = KONF.szybko || 1200, CO_NOWE = KONF.coNowe || 2500, CO_NOWE_W_TLE = KONF.coNoweWTle || 15000;
@@ -7478,7 +7688,9 @@ window.ZdzWiesci = W;
     og: pustyOg(), baza015: false,                       // ogłoszenia w grupach (wersja 0.14); baza015 — czy baza je zna
     odczyt: null,                                        // otwarty kafel „Kto przeczytał” (wersja 0.15): { id, rozmowa, stan, osoby, przeczytalo, osob, blad }
     pi: pustyPi(),                                       // Piątka — gra dla dwóch osób w rozmowie we dwoje (wersja 0.21)
-    al: pustyAl()                                        // alarm — „alarm @Imię” (wersja 0.24)
+    al: pustyAl(),                                       // alarm — „alarm @Imię” (wersja 0.24)
+    oz: pustyOz(),                                       // oznaczenie z „OK” (wersja 0.26)
+    dzwUkr: {}                                           // własne dźwięki: ile wiadomości stało za zasłoną grupy przy ostatnim „co nowego” (rozmowa → { blokada, ile })
   };
   // Piątka: baza — czy zna gry (null: jeszcze nie wiem, false: baza bez migracji 022); partie — znane partie po numerze (najnowszy
   // stan); wygrane — liczba wygranych osób (wizytówka); przegrane — liczba przegranych osób (wizytówka, od 0.25.2; przegraneZna
@@ -7491,6 +7703,11 @@ window.ZdzWiesci = W;
   // „OK”, prosto z bazy; praca — moje „OK” w drodze; blad — „OK” nie doszło; uwaga — zdanie nad polem pisania, gdy alarm nie
   // może wyjść: { rozmowa, tekst }
   function pustyAl() { return { baza: null, lista: [], praca: false, blad: '', uwaga: null }; }
+  // Oznaczenie z „OK” (wersja 0.26): baza — czy zna „OK” przy oznaczeniu (null: jeszcze nie wiem, false: baza bez migracji 034);
+  // trzeba — „widzę” nie doszło do bazy (brak połączenia), ponowię przy najbliższym „co nowego”; praca i blad — moje „OK”
+  // w drodze i odmowa bazy, po numerze wiadomości; podglad — rozmowy, w których lista była już odświeżona, bo jej podgląd
+  // pokazywał wiadomość zza zasłony (rozmowa → „zasłona:podgląd”)
+  function pustyOz() { return { baza: null, trzeba: false, praca: {}, blad: {}, podglad: {} }; }
   function pustyPi() { return { baza: null, partie: {}, wygrane: {}, przegrane: {}, przegraneZna: false, kiedy: 0, widok: null, praca: {}, blad: {}, uwaga: null, doPlanszy: 0, czytane: {} }; }
   // ogłoszenia: praca i blad — „OK” w drodze i odmowa bazy, po numerze ogłoszenia; potw — otwarty kafel „Potwierdzenia”
   // { id, rozmowa, stan, osoby, potwierdzen, osob, pewny, praca, blad }; zegar — o ile zegar bazy różni się od zegara urządzenia (ms)
@@ -7533,6 +7750,7 @@ window.ZdzWiesci = W;
     reakcja: ik('<path d="M20.4 11.3A8.5 8.5 0 1 1 12.7 3.6"></path><path d="M9 10.2v.1M15 10.2v.1"></path><path d="M8.6 14.3a4.3 4.3 0 0 0 6.8 0"></path><path d="M18.5 2.5v6M15.5 5.5h6"></path>'),
     odp: ik('<path d="M9.5 7.5 4.5 12l5 4.5"></path><path d="M4.5 12h9a6 6 0 0 1 6 6v.5"></path>'),
     odpM: ik('<path d="M9.5 7.5 4.5 12l5 4.5"></path><path d="M4.5 12h9a6 6 0 0 1 6 6v.5"></path>', 'zd-i18'),
+    glosnik: ik('<path d="M5 9.5v5h3.2l4.3 3.6V5.9L8.2 9.5z"></path><path d="M16 9.2a4 4 0 0 1 0 5.6"></path><path d="M18.4 6.8a7.4 7.4 0 0 1 0 10.4"></path>'),
     megafon: ik('<path d="M4 10.2v3.6l2.4.5 9.1 4.2V5.5L6.4 9.7z"></path><path d="M7.4 14.6l1.2 4.4h2.3l-1-3.4"></path><path d="M18.6 9.6a3.4 3.4 0 0 1 0 4.8"></path>'),
     klodka: ik('<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>'),
     plik: ik('<path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"></path><path d="M14 3v4h4"></path>'),
@@ -7569,6 +7787,51 @@ window.ZdzWiesci = W;
   function chceApns() { return czytaj(KL.apns, null) === 1; }
   function ustawChceApns(tak) { pisz(KL.apns, tak ? 1 : null); }
   function toUrzadzenie() { return R.urzadzenie(navigator.userAgent, navigator.maxTouchPoints || 0, zIkony(), PW); }
+  /* ───────────── własne dźwięki (wersja 0.26) ─────────────
+     Prośba Sławka (22.12.2026): własne dźwięki dla pięciu zdarzeń — wiadomość w grupie, wiadomość w rozmowie we dwoje,
+     wiadomość z oznaczeniem, ogłoszenie, alarm (brzmienie „Atom”; pliki liczy dzwieki.py). Grają w otwartej, widocznej
+     aplikacji: przy cudzej wiadomości jeden dźwięk na jedno „co nowego” (ten najpilniejszy), przy ekranie alarmu dźwięk
+     alarmu od razu i co 5 sekund do „OK”, najwyżej minutę. Wyłącznik „Dźwięki” w ustawieniach pamięta to urządzenie
+     (domyślnie włączone).
+     Kto gra: w przeglądarce i w aplikacji na Androida — strona (zrodlo/dzwieki.js, Web Audio; przeglądarka pozwala na to
+     dopiero po pierwszym dotknięciu). W aplikacji na iPhone'a od wersji 0.3 — sama aplikacja, na prośbę strony (pytanie
+     „dzwiek”): tą samą drogą, co dźwięki systemu, czyli głośnością dzwonka i z poszanowaniem wyciszenia telefonu.
+     Aplikacja na iPhone'a starsza niż 0.3 tych pytań nie zna — strona w niej nie gra, dźwięk zostaje powiadomieniu.
+     Przy zamkniętej aplikacji dźwięk daje powiadomienie systemu: na iPhonie od wersji 0.3 — własny (plik w aplikacji,
+     nazwę podaje baza po migracji 034), w przeglądarce i na Androidzie — systemowy.
+     Żeby nie grały dwa naraz: program w tle pyta widoczną stronę, czy gra (wtedy powiadomienie przychodzi po cichu) —
+     strona odpowiada „tak” tylko wtedy, gdy przeglądarka już pozwala jej grać; aplikacja na iPhone'a dostaje to samo
+     zgłoszeniem „dzwieki”. Alarm zawsze przychodzi z dźwiękiem powiadomienia. */
+  var dzwiekiPowloki = !!PW && R.wersjaCoNajmniej(PW.wersja, '0.3');      // aplikacja na iPhone'a, która gra na prośbę strony
+  function dzwiekiMozliwe() { return PW ? dzwiekiPowloki : (!!Dz && Dz.wspiera()); }
+  function dzwiekiWlaczone() { return czytaj(KL.dzwieki, 1) !== 0; }
+  function dzwiekiCzynne() { return dzwiekiMozliwe() && dzwiekiWlaczone(); }
+  // czy w tej chwili wolno grać: włączone, osoba zalogowana, aplikacja widoczna
+  function dzwiekiTeraz() { return dzwiekiCzynne() && S.etap === 'app' && !document.hidden; }
+  // odpowiedź dla programu w tle („czy grasz” — wtedy powiadomienie przychodzi po cichu): tak tylko wtedy, gdy przeglądarka
+  // już pozwala grać. Strona otwarta bez żadnego dotknięcia grać jeszcze nie może — dźwięk zostaje powiadomieniu.
+  function dzwiekiGraja() { return !PW && dzwiekiTeraz() && Dz.stan().wolno; }
+  function zagraj(n) {
+    if (!n || !dzwiekiTeraz()) return;
+    if (PW) doPowloki({ typ: 'dzwiek', nazwa: n }); else Dz.graj(n);
+  }
+  // aplikacja na iPhone'a (od 0.3): strona mówi powłoce, czy prowadzi dźwięki — powłoka pokazuje wtedy powiadomienie przy
+  // otwartej aplikacji bez dźwięku (dźwięk zamawia strona pytaniem „dzwiek”)
+  function dzwiekiDoPowloki() { if (dzwiekiPowloki) doPowloki({ typ: 'dzwieki', gra: dzwiekiWlaczone() && S.etap === 'app' }); }
+  // przeglądarka: próba obudzenia dźwięku. Przeglądarka pozwala grać dopiero po dotknięciu albo klawiszu — przy dotyku
+  // liczy się chwila oderwania palca (pointerup, touchend, click), przy myszy naciśnięcie; pliki wczytują się raz.
+  // Gdy wszystko gotowe, kolejne dotknięcia nic nie kosztują.
+  function dzwiekiOdblokuj() { if (PW || !Dz || Dz.gotowe()) return; if (dzwiekiCzynne()) Dz.odblokuj(); }
+  function dzwiekiPrzelacz() {
+    var wl = !dzwiekiWlaczone();
+    pisz(KL.dzwieki, wl ? null : 0);
+    if (wl) { dzwiekiOdblokuj(); zagraj('grupa'); }                  // włączone: od razu słychać, jak brzmi nowa wiadomość
+    dzwiekiDoPowloki();
+    render();
+  }
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (z) {
+    document.addEventListener(z, dzwiekiOdblokuj, { capture: true, passive: true });
+  });
   function wspieraPush() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
   function dotyk() { try { return window.matchMedia && window.matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
   // szerokość okna: od 1100 px trzy kafle, 720–1099 px dwa, niżej jeden (te same progi co w modul.css)
@@ -7694,6 +7957,7 @@ window.ZdzWiesci = W;
   function pokazLogowanie(komunikat) {
     S.etap = 'logowanie';
     zatrzymajCykl();
+    alCisza(); dzwiekiDoPowloki();                        // ekran logowania nie gra: dźwięk zostaje powiadomieniu systemu
     render();
     var ost = osobyUrz()[0];
     if (komunikat && /^Sesja wygasła/.test(komunikat) && ost) okno.pokaz({ krok: 'pin', osoba: { login: ost.login, imie: ost.imie, dl: ost.dl || 6 }, komunikat: komunikat });
@@ -7715,6 +7979,7 @@ window.ZdzWiesci = W;
     S.wn = pustyWn(); zalegaRozmowa = '';
     S.pi = pustyPi(); if (window.ZdzPiatka) window.ZdzPiatka.ustaw(null);      // Piątka: partie i plansza znikają razem z ekranem aplikacji
     S.al = pustyAl(); alSprzatnij();                                           // alarm: ekran alarmu znika razem z ekranem aplikacji
+    S.oz = pustyOz(); S.dzwUkr = {};
     S.odczyt = null; odczOst = {};
     S.og = pustyOg(); S.baza015 = false; PLIKI = {}; clearTimeout(plikiCzas); ogRuch = {};
     szkielet = false;
@@ -7763,6 +8028,8 @@ window.ZdzWiesci = W;
     if (S.d && S.d.ja && S.d.ja.id !== j.id) wyczysc();
     S.etap = 'app';
     okno.ukryj();
+    dzwiekiDoPowloki();                                   // aplikacja na iPhone'a: czy strona prowadzi dźwięki (wersja 0.26)
+    dzwiekiOdblokuj();                                    // przeglądarka: czy pozwala grać bez dotknięcia (aplikacja z ekranu początkowego)
     await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), sprawdzWrzutnie(), wczytajPlatnosci(), piWczytaj(true)]);
     if (S.etap !== 'app') return;
     render();
@@ -7883,6 +8150,7 @@ window.ZdzWiesci = W;
   async function wczytajStart() {
     try {
       var nrOdcz = ++odczNr, stareOdcz = {}, nrAl = ++alNr;
+      await ozWidze();                                                // oznaczenia bez „OK” stawiają zasłonę, zanim przyjdzie lista rozmów
       var s = await baza.rpc('zdzislaw_start', {}), bylyZaslony = {};
       ((S.start && S.start.rozmowy) || []).forEach(function (r) { if (r.blokada) bylyZaslony[r.id] = r.blokada; if (Array.isArray(r.czytaja)) stareOdcz[r.id] = r.czytaja; });
       S.start = s; S.osoby = {};
@@ -8011,6 +8279,7 @@ window.ZdzWiesci = W;
       if (r && r.rodzaj === 'para' && odp.czyta != null) r.czyta = Math.max(r.czyta || 0, odp.czyta);
       odczytyUstaw(r, odp.czytaja, nrOdcz);                             // grupa: odczyty moich wiadomości (wersja 0.15)
       if (r && 'blokada' in odp) { r.blokada = odp.blokada || null; r.ukryte = r.blokada ? odp.ukryte || 0 : 0; }       // ogłoszenie, które czeka na moje „OK”
+      if (!starsze) await ozPrzyWczytaniu(id);                          // oznaczenie, które czeka na moje „OK” (wersja 0.26)
     } catch (e) {
       if (koniecSesji(e)) return;
       w.stan = 'blad'; w.blad = R.komunikat(e);
@@ -8056,14 +8325,22 @@ window.ZdzWiesci = W;
     try { odp = await baza.rpc('zdzislaw_nowe', { p_od: S.zn, p_czas: S.czas }); }
     catch (e) { if (koniecSesji(e)) return; planujNowe(document.hidden ? CO_NOWE_W_TLE : CO_NOWE * 2); return; }
     if (S.etap !== 'app') return;
+    // oznaczenie z „OK” (wersja 0.26): przyszła wiadomość, która czeka na moje „OK” (albo poprzednie „widzę” nie doszło) —
+    // mówię bazie „widzę” i dostaję zasłony; wiadomości, które przyszły razem z nią, a stoją za zasłoną, nie trafiają na ekran
+    if (S.oz.baza !== false && (S.oz.trzeba || R.ozNowe(odp.wiadomosci))) {
+      var ozBl = await ozWidze();
+      if (S.etap !== 'app') return;
+      if (ozBl) { odp.blokady = ozBl; odp.wiadomosci = R.ozBezUkrytych(odp.wiadomosci, ozBl); }
+    }
     // lista od nowa: zmieniła się liczba moich rozmów, ktoś zmienił przydomek albo minęły 3 minuty (nowe osoby, zmiany w grupach)
     var przydomki = odp.przydomki != null && S.start.przydomki != null && odp.przydomki !== S.start.przydomki;
     var zmiana = false, odNowa = odp.rozmow !== ((S.start.rozmowy || []).length) || przydomki || Date.now() - S.startKiedy > 180000, mojeId = ja() && ja().id;
-    var patrze = !document.hidden && widacRozmowe(), wOtwartej = false;
+    var patrze = !document.hidden && widacRozmowe(), wOtwartej = false, dzw = null;
     (odp.wiadomosci || []).forEach(function (m) {
       var r = rozmowa(m.rozmowa);
       if (!r) { odNowa = true; return; }
       zmiana = true;
+      dzw = R.dzwiekPilniejszy(dzw, R.dzwiekWiadomosci(m, r, mojeId));      // własny dźwięk (wersja 0.26): cudza wiadomość — „co nowego” przynosi każdą raz, także tę, którą lista z bazy zdążyła już policzyć
       if (m.wniosek) wnZapamietaj(m.wniosek);
       if (m.piatka) piZapamietaj(m.piatka);
       if (m.rozmowa === S.wybrana && m.autor !== mojeId) wOtwartej = true;
@@ -8120,6 +8397,9 @@ window.ZdzWiesci = W;
     // alarmy, które zgłosiłem, zmienione od poprzedniego pytania — „powiadomiony”, „OK” z godziną
     if (alPrzyjmij(odp.alarmy, nrAl)) zmiana = true;
     (odp.alarmy_zmiany || []).forEach(function (a) { if (alZmiana(a)) zmiana = true; });
+    // oznaczenia potwierdzone „OK” od poprzedniego pytania (wersja 0.26): w moich wiadomościach — zdanie pod wiadomością;
+    // moje własne, dane na innym urządzeniu — żółta kartka gaśnie i tu
+    (odp.oznaczenia_zmiany || []).forEach(function (x) { if (ozZmiana(x)) zmiana = true; });
     // ── ogłoszenia (wersja 0.14) ──
     var zegar = Date.parse(odp.teraz), doczytaj = [], stoj = false;
     if (!isNaN(zegar)) S.og.zegar = zegar - Date.now();
@@ -8142,7 +8422,15 @@ window.ZdzWiesci = W;
       (S.start.rozmowy || []).forEach(function (r) {
         if (r.rodzaj !== 'grupa' || (ogRuch[r.id] || 0) > ogNr0) return;
         var b = bl[r.id], byla = r.blokada || null, jest = b ? b.wiadomosc : null, ukr = b ? b.ukryte || 0 : 0;
+        // własny dźwięk (wersja 0.26): za stojącą zasłoną przybyło wiadomości — treści nie widać, ale dźwięk „grupa” daje
+        // znać, że w grupie coś się dzieje (zasłona, która dopiero stanęła albo się przesunęła, niczego nie gra)
+        var slad = S.dzwUkr[r.id];
+        if (jest && slad && slad.blokada === jest && ukr > slad.ile) dzw = R.dzwiekPilniejszy(dzw, 'grupa');
+        if (jest) S.dzwUkr[r.id] = { blokada: jest, ile: ukr }; else delete S.dzwUkr[r.id];
         if ((r.ukryte || 0) !== ukr) { r.ukryte = ukr; zmiana = true; }
+        // podgląd na liście pokazuje wiadomość, która stoi za zasłoną (strona poznała ją, zanim baza dostała „widzę”):
+        // lista rozmów od nowa z bazy — raz na daną parę zasłona–podgląd
+        if (jest && r.ostatnia && r.ostatnia.id > jest && S.oz.podglad[r.id] !== jest + ':' + r.ostatnia.id) { S.oz.podglad[r.id] = jest + ':' + r.ostatnia.id; odNowa = true; }
         if (byla === jest) return;
         r.blokada = jest; zmiana = true;
         if (byla && (!jest || jest > byla)) { doczytaj.push(r.id); if (r.id === S.wybrana) stoj = true; }
@@ -8153,6 +8441,7 @@ window.ZdzWiesci = W;
         }
       });
     }
+    if (dzw && !S.al.lista.length) zagraj(dzw);          // własny dźwięk: jeden na jedno „co nowego”; przy alarmie gra sam alarm (ekran alarmu), nie wiadomości
     S.zn = Math.max(S.zn, odp.znacznik || 0);
     S.czas = odp.teraz || S.czas;
     if (doczytaj.length) {
@@ -8760,9 +9049,25 @@ window.ZdzWiesci = W;
       if (zablokuj) c.setAttribute('inert', ''); else c.removeAttribute('inert');
     });
   }
+  // dźwięk alarmu (wersja 0.26): gdy ekran alarmu staje — od razu i co 5 sekund, do „OK”, najwyżej minutę; nowy alarm przy
+  // stojącym ekranie zaczyna minutę od nowa. Wyłączone dźwięki albo aplikacja w tle — cisza (w tle gra powiadomienie systemu).
+  var alGra = { zegar: null, id: 0 };
+  var AL_DZWIEK = Array.isArray(KONF.alarmDzwiek) && KONF.alarmDzwiek.length === 2 ? KONF.alarmDzwiek : [5000, 60000];      // co ile ms, jak długo najwyżej (testy podają krótsze)
+  function alCisza() { clearInterval(alGra.zegar); alGra.zegar = null; alGra.id = 0; }
+  function alDzwiek(doId) {
+    if (alGra.id === doId) return;
+    alCisza();
+    alGra.id = doId;
+    var koniec = Date.now() + AL_DZWIEK[1];
+    zagraj('alarm');
+    alGra.zegar = setInterval(function () {
+      if (!alWidac || Date.now() >= koniec) { clearInterval(alGra.zegar); alGra.zegar = null; return; }
+      zagraj('alarm');
+    }, AL_DZWIEK[0]);
+  }
   function alZamknij(el) {
     if (!alWidac) return;
-    alWidac = false; clearInterval(alZegar); alZegar = null;
+    alWidac = false; clearInterval(alZegar); alZegar = null; alCisza();
     el.hidden = true;
     ustaw($('#zd-al-s'), '');
     alTlo(false);
@@ -8770,7 +9075,7 @@ window.ZdzWiesci = W;
     alFokus = null;
     if (f && f.isConnected && !dotyk()) { try { f.focus({ preventScroll: true }); } catch (e) { /* tego miejsca już nie ma */ } }
   }
-  function alSprzatnij() { alWidac = false; clearInterval(alZegar); alZegar = null; alFokus = null; alWidziane = 0; alOst = 0; alCzysto = false; }      // wylogowanie
+  function alSprzatnij() { alWidac = false; clearInterval(alZegar); alZegar = null; alCisza(); alFokus = null; alWidziane = 0; alOst = 0; alCzysto = false; }      // wylogowanie
   // ekran alarmu: rysuje się przy każdym rysowaniu aplikacji i co 20 s („3 min temu” idzie z czasem). Przycisk „OK” stoi
   // w szkielecie na stałe — rysowanie zmienia tylko opis nad nim, więc stuknięcie w trakcie rysowania nie ginie.
   function rysujAlarm() {
@@ -8793,6 +9098,7 @@ window.ZdzWiesci = W;
       alZegar = setInterval(rysujAlarm, 20000);
     }
     if (document.activeElement !== ok) ok.focus({ preventScroll: true });
+    alDzwiek(e.doId);
     // ekran alarmu stoi przed oczami osoby: zgłaszający zobaczy „powiadomiony” (raz na alarm; nieudane zgłoszenie idzie ponownie)
     if (e.nowe && e.doId > alWidziane && !document.hidden) {
       var doId = e.doId;
@@ -8830,6 +9136,113 @@ window.ZdzWiesci = W;
       navigator.serviceWorker.getRegistration().then(function (r) { return r && r.getNotifications ? r.getNotifications({ tag: 'zdz-alarm' }) : []; })
         .then(function (lista) { lista.forEach(function (p) { p.close(); }); }).catch(function () { /* powiadomienie zostanie do stuknięcia */ });
     } catch (e) { /* jw. */ }
+  }
+  /* ───────────── oznaczenie z „OK” (wersja 0.26, migracja 034) ─────────────
+     Prośba Sławka (22.12.2026): osoba oznaczona w wiadomości („@Imię”) widzi ten wpis wyróżniony — żółta kartka z „OK” —
+     a rozmowa zostaje w tym miejscu, dopóki nie stuknie „OK”: dalsze wiadomości stoją za zasłoną i pisać nie można (jak przy
+     ogłoszeniu). Po „OK” wyróżnienie znika i rozmowa idzie dalej; autor widzi pod swoją wiadomością „@Imię · OK 12:41”.
+     „@wszyscy” i osoba alarmowana tą wiadomością — bez „OK”; oznaczenia sprzed wdrożenia — bez „OK”. Kilka oznaczeń idzie
+     po kolei, od najstarszego; „OK” na jednym urządzeniu gasi kartkę na wszystkich. Wszystkiego pilnuje baza: zasłona
+     staje, gdy strona powie „widzę” (zdzislaw_oznaczenie_widze) — strona sprzed tej wersji tego nie mówi, więc osoba, która
+     jej jeszcze nie odświeżyła, czyta i pisze jak dotąd. Pierwsze „widzę” wpisuje też osobę na listę tych, których aplikacja
+     umie pokazać „OK”: baza zapisuje oznaczenie do potwierdzenia tylko osobie z tej listy (wdrożenie liczy się więc u każdej
+     osoby osobno — oznaczenia z czasu jej starszej aplikacji „OK” nie wymagają, a autor nie widzi przy nich „czeka”).
+     Baza bez migracji 034: kartki nie ma, oznaczenie wygląda jak dotąd. */
+  // „widzę”: odpowiedź to moje zasłony (jak w „co nowego”) albo null — baza bez 034 albo pytanie nie doszło (ponowię).
+  // Bazę bez 034 pyta tylko wczytanie listy rozmów (co kilka minut) — „co nowego” i wczytanie rozmowy wtedy nie pytają.
+  // Gdy migracja wejdzie przy otwartej aplikacji, oznaczenie z „OK” włącza się więc samo, bez odświeżania strony.
+  async function ozWidze() {
+    try {
+      var odp = await baza.rpc('zdzislaw_oznaczenie_widze', {});
+      S.oz.baza = true; S.oz.trzeba = false;
+      return odp && Array.isArray(odp.blokady) ? odp.blokady : null;
+    } catch (e) {
+      if (e && e.sesja) return null;
+      if (brakFunkcji(e)) S.oz.baza = false; else S.oz.trzeba = true;
+      return null;
+    }
+  }
+  // Zasłony z odpowiedzi „widzę” na liście rozmów: „widzę” może zasłonę tylko postawić albo cofnąć do wcześniejszej wiadomości
+  // (zdjęcie zasłony i doczytanie rozmowy prowadzi „co nowego”). Wiadomości zza zasłony znikają z ekranu. true — coś się zmieniło.
+  function ozZaslony(blokady) {
+    var bl = {}, zm = false;
+    blokady.forEach(function (b) { bl[b.rozmowa] = b; });
+    ((S.start && S.start.rozmowy) || []).forEach(function (r) {
+      var b = bl[r.id], jest = b ? b.wiadomosc : null, byla = r.blokada || null;
+      if (r.rodzaj !== 'grupa' || jest == null || (byla != null && byla <= jest)) return;
+      r.blokada = jest; r.ukryte = b.ukryte || 0; zm = true;
+      var wz = S.wiad[r.id], j = ja();
+      if (!wz || !wz.lista) return;
+      wz.lista = wz.lista.filter(function (m) { return typeof m.id !== 'number' || m.id <= jest; });
+      r.nowe = wz.lista.filter(function (m) { return typeof m.id === 'number' && m.id > (r.moje || 0) && (!j || m.autor !== j.id); }).length;
+    });
+    return zm;
+  }
+  // Rozmowa właśnie wczytana albo odsłonięta (po „OK” ogłoszenia): jest w niej oznaczenie, które czeka na moje „OK”, a zasłona
+  // przy nim nie stoi — ta wiadomość nie przyszła przez „co nowego”. Mówię bazie „widzę” i stawiam zasłonę z jej odpowiedzi,
+  // zanim ekran się narysuje. Oznaczenie, przy którym baza zasłony nie stawia, jest już potwierdzone (na innym urządzeniu) —
+  // kartka gaśnie.
+  async function ozPrzyWczytaniu(rid) {
+    var r = rozmowa(rid), w = S.wiad[rid];
+    var bez = function () { return !!r && !!w && (w.lista || []).some(function (m) { return R.ozCzeka(m) && r.blokada !== m.id; }); };
+    if (S.oz.baza === false || !bez()) return;
+    var bl = await ozWidze();
+    if (!bl || S.etap !== 'app') return;
+    ozZaslony(bl);
+    r = rozmowa(rid); w = S.wiad[rid];
+    if (bez()) w.lista.forEach(function (m) { if (R.ozCzeka(m) && r.blokada !== m.id) m.potw.ok = new Date(terazBazy()).toISOString(); });
+  }
+  // wiadomość po numerze — we wszystkich wczytanych rozmowach
+  function ozWiad(id) {
+    var klucze = Object.keys(S.wiad);
+    for (var i = 0; i < klucze.length; i++) {
+      var l = (S.wiad[klucze[i]] || {}).lista || [];
+      for (var k = l.length - 1; k >= 0; k--) if (l[k].id === id) return l[k];
+    }
+    return null;
+  }
+  function ozZmiana(x) {                     // czyjeś „OK” z „co nowego”: true — wiadomość na ekranie się zmieniła
+    var j = ja();
+    return !!x && R.ozZastosuj(ozWiad(x.wiadomosc), x, j && j.id);
+  }
+  // zdania dla autora pod jego wiadomością: „@Kasia · OK 12:41” albo „@Kasia · czeka” — po jednym na oznaczoną osobę
+  function htmlOzStany(m) {
+    var st = R.ozStany(m, S.osoby, terazBazy());
+    if (!st.length) return '';
+    return '<div class="zd-al-st zd-oz-st" data-test="oz-stany">' + st.map(function (s) {
+      return '<span class="zd-al-zn" data-test="oz-stan" data-stan="' + s.stan + '">' + (s.stan === 'ok' ? IK.ptaszek : IK.zegar) + '<span>' + esc(s.tekst) + '</span></span>';
+    }).join('') + '</div>';
+  }
+  // „OK” przy oznaczeniu: kartka gaśnie, zasłona znika albo przesuwa się do następnego oznaczenia (ogłoszenia), rozmowa
+  // idzie dalej od tego miejsca. Bez połączenia kartka zostaje ze zdaniem, że „OK” nie doszło.
+  async function ozOk(id) {
+    id = Number(id);
+    var m = ozWiad(id);
+    if (!R.ozCzeka(m) || S.oz.praca[id]) return;
+    var rid = m.rozmowa;
+    S.oz.praca[id] = true; delete S.oz.blad[id];
+    render();
+    try {
+      var odp = await baza.rpc('zdzislaw_oznaczenie_ok', { p_wiadomosc: id });
+      ogRuch[rid] = ++ogNr;                                           // starsza odpowiedź „co nowego” nie cofa zasłony
+      m = ozWiad(id);
+      if (m && m.potw) m.potw.ok = odp.ok || new Date(terazBazy()).toISOString();
+      var r = rozmowa(rid);
+      if (r) { r.blokada = odp.blokada || null; r.ukryte = r.blokada ? odp.ukryte || 0 : 0; r.moje = Math.max(r.moje || 0, id); }
+      delete S.oz.praca[id];
+      await ogDoczytaj(rid);                                          // to, co stało za zasłoną
+      ogRuch[rid] = ++ogNr;
+    } catch (e) {
+      delete S.oz.praca[id];
+      if (koniecSesji(e)) return;
+      if (/NIE_MA:oznaczenie/.test(String((e && e.message) || ''))) {   // oznaczenie już nie czeka (albo nie należę już do grupy): rozmowa od nowa
+        await ogDoczytaj(rid);
+        await wczytajStart();
+      } else if (ozWiad(id)) S.oz.blad[id] = e && e.siec ? 'Brak połączenia — „OK” nie doszło. Stuknij jeszcze raz.' : R.komunikat(e);
+    }
+    if (S.etap !== 'app') return;
+    render('stoj');                                                   // ekran stoi: odsłonięte wiadomości czyta się od kartki w dół
+    if (S.wybrana === rid) oznaczPrzeczytane(rid);
   }
   // „alarm @Imię” w oknie ZDZISŁAWA: alarm bez wiadomości (baza: zdzislaw_alarm). Zdanie „@Imię powiadomiony” stoi w odpowiedzi
   // ZDZISŁAWA i — jak cała ta rozmowa — znika po wyjściu z niej.
@@ -10288,6 +10701,7 @@ window.ZdzWiesci = W;
       odczytyUstaw(r, odp.czytaja, nrOdcz);
       if (ost && (!r.ostatnia || r.ostatnia.id < ost.id)) r.ostatnia = { id: ost.id, autor: ost.autor, tresc: String(ost.tresc).slice(0, 160), utworzono: ost.utworzono, zdjecie: !!ost.zdjecie, gif: !!ost.gif, ogloszenie: !!ost.ogloszenie };
       r.nowe = w.lista.filter(function (m) { return typeof m.id === 'number' && m.id > (r.moje || 0) && (!j || m.autor !== j.id); }).length;
+      await ozPrzyWczytaniu(rid);                                       // wśród odsłoniętych wiadomości jest oznaczenie, które czeka na moje „OK” (wersja 0.26)
     } catch (e) { koniecSesji(e); }
   }
 
@@ -10953,6 +11367,9 @@ window.ZdzWiesci = W;
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', function (e) {
       var t = e.data && e.data.typ;
+      // program w tle ma powiadomienie do pokazania i pyta, czy widoczna strona sama gra dźwięki (wersja 0.26): „tak” —
+      // powiadomienie przychodzi po cichu
+      if (t === 'dzwiek') { if (e.ports && e.ports[0]) { try { e.ports[0].postMessage({ gra: dzwiekiGraja() }); } catch (x) { /* program w tle już nie czeka */ } } return; }
       if (t === 'rozmowa' && S.etap !== 'app') { doOtwarcia = Number(e.data.rozmowa) || 0; if (e.data.gra) doPlanszy = doOtwarcia; return; }
       if (t === 'zdzislaw' && S.etap !== 'app') { doZdzislawa = true; return; }
       if (S.etap !== 'app') return;
@@ -11188,8 +11605,19 @@ window.ZdzWiesci = W;
       (z ? '<img src="' + esc(z.maly.url) + '" alt="" width="' + d.w + '" height="' + d.h + '" draggable="false" referrerpolicy="no-referrer">' : '<span class="zd-gif-t" aria-hidden="true">GIF</span>') +
       (z ? '<span class="zd-gif-z" aria-hidden="true">GIPHY</span>' : '') + '</button>';
   }
+  // treść wiadomości, która czeka na moje „OK” (wersja 0.26): obok tekstu mały przycisk „OK” (pole dotyku 44 px)
+  function htmlOzTresc(m, kl) {
+    return '<div class="' + kl + ' zd-oz-w"><span class="zd-oz-t">' + tekstDymka(m) + '</span>' +
+      '<button type="button" class="zd-oz-ok" data-a="oz-ok" data-id="' + m.id + '" aria-label="OK — wiadomość do mnie przeczytana" data-test="oz-ok"' + (S.oz.praca[m.id] ? ' disabled' : '') + '><span>OK</span></button></div>';
+  }
   function htmlDymek(m) {
     var kl = 'zd-dymek' + (m.stan === 'blad' ? ' zd-nie' : ''), wid = mozeReakcje(m) ? ' data-wid="' + m.id + '"' : '', cyt = m.odp ? htmlCytat(m.odp) : '';
+    if (R.ozCzeka(m) && !m.wniosek && !m.piatka && m.tresc) {         // oznaczenie do potwierdzenia: żółta kartka z „OK”
+      kl += ' zd-oz'; wid += ' data-oz="czeka"';
+      if (m.gif) return '<div class="' + kl + ' zd-dymek-f zd-dymek-g zd-dymek-fp"' + wid + ' data-test="dymek">' + cyt + htmlGif(m) + htmlOzTresc(m, 'zd-foto-p') + '</div>';
+      if (m.zdjecie) return '<div class="' + kl + ' zd-dymek-f zd-dymek-fp"' + wid + ' data-test="dymek">' + cyt + htmlZdjecie(m) + htmlOzTresc(m, 'zd-foto-p') + '</div>';
+      return '<div class="' + kl + (cyt ? ' zd-dymek-c' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlOzTresc(m, 'zd-oz-s') + '</div>';
+    }
     if (m.wniosek) return '<div class="' + kl + ' zd-dymek-w"' + wid + ' data-test="dymek">' + htmlWniosek(m.wniosek, 'grupa') + '</div>';      // wniosek o zmianę płatności
     if (m.piatka && typeof m.id === 'number') return '<div class="' + kl + ' zd-dymek-p"' + wid + ' data-test="dymek">' + htmlPiatka(m) + '</div>';      // karta partii Piątki (wersja 0.21)
     if (m.gif) return '<div class="' + kl + ' zd-dymek-f zd-dymek-g' + (m.tresc || cyt ? ' zd-dymek-fp' : '') + '"' + wid + ' data-test="dymek">' + cyt + htmlGif(m) + (m.tresc ? '<div class="zd-foto-p">' + tekstDymka(m) + '</div>' : '') + '</div>';
@@ -11260,6 +11688,8 @@ window.ZdzWiesci = W;
         (moja ? (st ? '<span class="zd-stan-w' + st.klasa + '" role="img" aria-label="' + st.opis + '" data-test="stan-wiad" data-stan="' + st.opis + '">' + st.ikona + '</span>' : '<span class="zd-puste" aria-hidden="true"></span>') : rb) + '</div>';
       if (m.stan === 'blad') h += '<div class="zd-blad-w"><span>' + esc(m.blad || 'Nie wysłano.') + '</span><button type="button" class="zd-lacze" data-a="ponow-wiad" data-id="' + esc(m.id) + '" data-test="ponow-wiad">Wyślij ponownie</button></div>';
       if (moja && m.alarm && typeof m.id === 'number') h += '<div class="zd-al-st">' + htmlAlarmStan(m.alarm) + '</div>';      // alarm: zdanie dla zgłaszającego (wersja 0.24)
+      if (moja && m.potw && typeof m.id === 'number') h += htmlOzStany(m);      // oznaczenie: kto potwierdził „OK” (wersja 0.26)
+      if (!moja && S.oz.blad[m.id] && R.ozCzeka(m)) h += '<p class="zd-oz-b" role="alert" data-test="oz-blad">' + esc(S.oz.blad[m.id]) + '</p>';
       h += htmlReakcje(m) + (m.wniosek || m.piatka ? '' : htmlZamowienia(m));
       if (moja && ostMoja != null && m.id === ostMoja) h += htmlOdczytLicznik(m);      // grupa: „Przeczytane: n z m” pod moją ostatnią wiadomością
     });
@@ -11603,8 +12033,18 @@ window.ZdzWiesci = W;
      „Jest nowa wersja” i komunikat o błędzie zostają widoczne. Zamyka je krzyżyk, znak w nagłówku, Esc, „Wstecz” i kliknięcie obok. */
   function htmlUstawienia() {
     if (!S.d) return '<p class="zd-pusto">Wczytuję…</p>';
-    return htmlPush() + htmlProby() + htmlUrzadzenia() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() +
+    return htmlPush() + htmlProby() + htmlUrzadzenia() + htmlDzwieki() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() +
       '<p class="zd-stopka zd-stopka-u" data-test="wersja-ust">wersja ' + esc(WERSJA) + '</p>';
+  }
+  // karta „Dźwięki” (wersja 0.26): wyłącznik własnych dźwięków aplikacji na tym urządzeniu; bez karty tam, gdzie strona nie gra
+  // (urządzenie bez Web Audio, aplikacja na iPhone'a starsza niż 0.3)
+  function htmlDzwieki() {
+    if (!dzwiekiMozliwe()) return '';
+    var wl = dzwiekiWlaczone();
+    return '<section class="zd-karta" data-test="karta-dzwieki" data-stan="' + (wl ? 'wlaczone' : 'wylaczone') + '"><h2>' + IK.glosnik + 'Dźwięki na tym urządzeniu</h2>' +
+      (wl ? '<p class="zd-stan zd-ok" data-test="dzwieki-stan">' + IK.ok + 'Włączone</p>' : '<p class="zd-stan" data-test="dzwieki-stan">Wyłączone</p>') +
+      '<p class="zd-tekst">Własne dźwięki ZDZISŁAWA przy otwartej aplikacji: wiadomość w grupie, wiadomość do Ciebie, oznaczenie, ogłoszenie i alarm.</p>' +
+      '<div class="zd-rzad"><button type="button" class="zd-btn' + (wl ? '' : ' zd-glowny') + '" data-a="dzwieki" aria-pressed="' + (wl ? 'true' : 'false') + '" data-test="dzwieki">' + (wl ? 'Wyłącz dźwięki' : 'Włącz dźwięki') + '</button></div></section>';
   }
   function htmlUstawieniaDol() {
     var j = ja();
@@ -12270,6 +12710,7 @@ window.ZdzWiesci = W;
     else if (a === 'odswiez') odswiez();
     else if (a === 'wlacz') wlacz();
     else if (a === 'wylacz') wylacz();
+    else if (a === 'dzwieki') dzwiekiPrzelacz();
     else if (a === 'ustawienia-pw') doPowloki({ typ: 'ustawienia' });      // aplikacja ze sklepu: ekran powiadomień ZDZISŁAWA w ustawieniach systemu
     else if (a === 'proba') proba();
     else if (a === 'instaluj') instaluj();
@@ -12325,6 +12766,7 @@ window.ZdzWiesci = W;
     else if (a === 'og-anuluj') ogAnuluj(id);
     else if (a === 'og-idz') wybierz(Number(id));
     else if (a === 'og-ok') ogOk(id);
+    else if (a === 'oz-ok') ozOk(id);
     else if (a === 'og-plik') ogPlikOtworz(id);
     else if (a === 'og-potw') ogPotwOtworz(id);
     else if (a === 'og-potw-zamknij') ogPotwZamknij();
