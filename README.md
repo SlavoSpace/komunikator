@@ -40,6 +40,13 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   (zdjęcie albo plik PDF, Word, Excel, PowerPoint, TXT, CSV do 10 MB), czas trwania (dziś, 3, 7 albo 30 dni) i kolor kartki.
   Ogłoszenie staje w grupie jako kartka z małym „OK”. Kto nie stuknie „OK”, nie czyta dalszych wiadomości tej grupy
   i w niej nie pisze. Po czasie trwania ogłoszenie znika. Autor widzi, kto potwierdził, i może ogłoszenie wycofać.
+- **Sygnał** — u ZDZISŁAWA „sygnał dyspozytor”: karta z przyciskami ON i OFF zapala i gasi czerwoną lampkę w pokoju
+  dyspozytora (żarówka Zigbee, którą steruje Kokpit Fabryki). Po ON lampka świeci światłem ciągłym przez minutę, potem
+  aż do OFF miga (2 s zgaszona, 2 s świeci; rytm w bazie). Pytanie „gdzie KOD” w Transporcie zapala lampkę na niebiesko
+  na minutę, a eksport DYSZY, który czeka na trasę z Routific, na zielono — aż trasa zostanie wgrana; kilka barw naraz
+  świeci na zmianę. Karta pokazuje, kto i kiedy przełączył lampkę, czy Kokpit to potwierdził i co jeszcze świeci.
+  Katalog kokpit/ — instalator dodatku Kokpitu: jawny (adres bazy i klucz strony jak w index.html), hasła losuje Kokpit
+  przy instalacji.
 - **Przycisk „Wstecz”** — w telefonie z Androidem i w przeglądarce zamyka to, co na wierzchu (powiększone zdjęcie, pasek reakcji,
   wybór GIF-a), potem wraca ze szczegółów do rozmowy i z rozmowy do listy; dopiero z listy wychodzi z aplikacji.
 - **Aplikacja na Androida** — plik do instalacji i trzy kroki: zdzislaw.dysza.app/android/ (ramka na tę stronę; logowanie i powiadomienia
@@ -69,4 +76,4 @@ Powiadomienia wysyła funkcja `zdzislaw-push`: do przeglądarek drogą Web Push 
 do aplikacji na iPhone'a i iPada drogą Apple — w obu tylko „kto pisze i gdzie”, bez treści wiadomości.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-22 19:31 · 70b81cd
+Wersja 2026-12-23 19:50 · 1869bd1

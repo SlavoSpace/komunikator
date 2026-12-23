@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-22 19:31 · 70b81cd">
+<meta name="zdzislaw-wersja" content="2026-12-23 19:50 · 1869bd1">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1259,6 +1259,63 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-oz-st{flex-wrap:wrap;gap:4px 6px}
 .zd .zd-oz-st .zd-al-zn[data-stan="ok"]{background:color-mix(in srgb,var(--akcent) 20%,transparent);color:var(--akcent);font-weight:500}
 
+/* ───────────── „sygnał” (wersja 0.27): karta lampki u dyspozytora i kod parowania Kokpitu ─────────────
+   W dymku ZDZISŁAWA, szerokość jak karta „Utarg” (348 px; na telefonie do prawej krawędzi pola pisania). Kółko w barwie lampki
+   (z bazy, zmienna --sy): świeci — pełne z poświatą, czeka na Kokpit — przerywana obwódka, nie świeci — cienka obwódka.
+   Dwa przyciski równej szerokości, „ON” i „OFF”, na jednej linii; wciśnięty jest ten, który odpowiada stanowi zadanemu
+   („ON” w barwie lampki, „OFF” w barwie tekstu); napisy 19 px pogrubione — duży tekst, czytelny także na czerwieni lampki.
+   Zdanie o Kokpicie: potwierdził — akcent, czeka — bursztyn, kłopot — „źle”. Lampka, która miga (po minucie światła ciągłego),
+   miga i na karcie: kółko pół cyklu puste, pół pełne (cykl i miejsce w cyklu podaje strona; rytm 2 s / 2 s to równe połowy —
+   inny rytm z bazy kółko pokazuje w równych połowach o tej samej długości cyklu); przy ograniczonym ruchu — kółko pełne. */
+.zd .zd-dymek.zd-dymek-sy{width:348px;padding:12px 16px 14px;white-space:normal}
+.zd .zd-sy{display:flex;flex-direction:column;min-width:0}
+.zd .zd-sy-n{display:flex;align-items:center;gap:12px;min-height:40px}
+.zd .zd-sy-l{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--tekst2);background:transparent}
+.zd .zd-sy[data-stan="swieci"] .zd-sy-l{border-color:var(--sy);background:var(--sy);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy) 28%,transparent),0 0 16px var(--sy)}
+.zd .zd-sy[data-stan="zapalam"] .zd-sy-l{border:2px dashed var(--sy)}
+.zd .zd-sy[data-stan="miga"] .zd-sy-l{border-color:var(--sy);background:var(--sy);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy) 28%,transparent),0 0 16px var(--sy);
+  animation:zd-sy-miga var(--sy-cykl,4s) step-end var(--sy-faza,0s) infinite}
+@keyframes zd-sy-miga{0%{background:transparent;box-shadow:none}50%{background:var(--sy);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy) 28%,transparent),0 0 16px var(--sy)}}
+@media (prefers-reduced-motion:reduce){.zd .zd-sy[data-stan="miga"] .zd-sy-l{animation:none}}
+/* pytanie „gdzie” (zmiana Sławka z 23.12.2026, 16:11) i czekająca trasa (18:09): kółko tak jak żarówka — jedna barwa: światło
+   stałe; kilka naraz: na zmianę po kolei (--sy-a…--sy-d) w rytmie migania (dwie albo cztery, z czerwonym sygnałem czerwony co drugi
+   raz); bez ruchu — kółko podzielone na barwy */
+.zd .zd-sy[data-kolo="stale"] .zd-sy-l{border-color:var(--sy-a);background:var(--sy-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-a) 28%,transparent),0 0 16px var(--sy-a);animation:none}
+.zd .zd-sy[data-kolo="dwie"] .zd-sy-l{border-color:var(--sy-a);background:var(--sy-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-a) 28%,transparent),0 0 16px var(--sy-a);
+  animation:zd-sy-oba var(--sy-cykl,4s) step-end var(--sy-faza,0s) infinite}
+.zd .zd-sy[data-kolo="cztery"] .zd-sy-l{border-color:var(--sy-a);background:var(--sy-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-a) 28%,transparent),0 0 16px var(--sy-a);
+  animation:zd-sy-cztery var(--sy-cykl,8s) step-end var(--sy-faza,0s) infinite}
+@keyframes zd-sy-oba{0%{border-color:var(--sy-a);background:var(--sy-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-a) 28%,transparent),0 0 16px var(--sy-a)}
+  50%{border-color:var(--sy-b);background:var(--sy-b);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-b) 28%,transparent),0 0 16px var(--sy-b)}}
+@keyframes zd-sy-cztery{0%{border-color:var(--sy-a);background:var(--sy-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-a) 28%,transparent),0 0 16px var(--sy-a)}
+  25%{border-color:var(--sy-b);background:var(--sy-b);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-b) 28%,transparent),0 0 16px var(--sy-b)}
+  50%{border-color:var(--sy-c);background:var(--sy-c);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-c) 28%,transparent),0 0 16px var(--sy-c)}
+  75%{border-color:var(--sy-d);background:var(--sy-d);box-shadow:0 0 0 4px color-mix(in srgb,var(--sy-d) 28%,transparent),0 0 16px var(--sy-d)}}
+@media (prefers-reduced-motion:reduce){
+  .zd .zd-sy[data-kolo="dwie"] .zd-sy-l{animation:none;border-color:var(--sy-b);background:linear-gradient(90deg,var(--sy-a) 50%,var(--sy-b) 50%)}
+  .zd .zd-sy[data-kolo="cztery"] .zd-sy-l{animation:none;border-color:var(--sy-b);background:linear-gradient(90deg,var(--sy-a) 33.34%,var(--sy-b) 33.34% 66.67%,var(--sy-c) 66.67%)}}
+.zd .zd-sy[data-stan="gasze"] .zd-sy-l{border:2px dashed var(--tekst2)}
+.zd .zd-sy-t{display:flex;flex-direction:column;min-width:0}
+.zd .zd-sy-t b{font-size:15px;line-height:22px;font-weight:600}
+.zd .zd-sy-t small{font-size:12px;line-height:18px;color:var(--tekst2)}
+.zd .zd-sy-s{margin-top:10px;font-size:14px;line-height:20px}
+.zd .zd-sy-nb{margin-top:2px;font-size:14px;line-height:20px;color:var(--tekst2)}
+.zd .zd-sy-k{margin-top:4px;font-size:12px;line-height:18px;color:var(--tekst2)}
+.zd .zd-sy-k.zd-sy-k-ok{color:var(--akcent)}
+.zd .zd-sy-k.zd-sy-k-czeka{color:var(--bursztyn)}
+.zd .zd-sy-k.zd-sy-k-zle{color:var(--zle)}
+.zd .zd-sy-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.zd .zd-sy-b{min-height:52px;border-radius:14px;border:1px solid var(--ramka);background:transparent;color:var(--tekst);font-size:19px;line-height:24px;font-weight:700;letter-spacing:.08em;text-align:center}
+.zd .zd-sy-on[aria-pressed="true"]{background:var(--sy);border-color:var(--sy);color:#FFFFFF}
+.zd .zd-sy-off[aria-pressed="true"]{background:var(--tekst);border-color:var(--tekst);color:var(--pow)}
+.zd .zd-sy-b:disabled{opacity:.6}
+.zd .zd-sy-u{margin-top:8px;font-size:12px;line-height:18px;color:var(--zle)}
+.zd .zd-sy-kod{margin-top:10px;font-family:var(--mono);font-size:28px;line-height:36px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.zd .zd-sy-pol{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--pow);font-family:var(--mono);font-size:13px;line-height:18px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+@media (max-width:719px){
+  .zd .zd-dymek.zd-dymek-sy{flex:1 1 0;width:auto;max-width:none;padding:12px 14px 14px}
+}
+
 </style>
 </head>
 <body>
@@ -2067,6 +2124,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (/ZLA_WARTOSC:(koperty|koperta_znaczek|zgloszenie)/.test(m)) return 'Tego zgłoszenia nie umiem wysłać — napisz „wrzutnia” i wpisz koperty jeszcze raz.';
     // alarm (wersja 0.24)
     if (/ZA_CZESTO:alarm/.test(m)) return 'Ta osoba dostała już Twój alarm. Następny po minucie.';
+    // sygnał (wersja 0.27)
+    if (/ZA_CZESTO:sygnal/.test(m)) return 'Za szybko — lampkę przełączysz znowu za chwilę.';
+    if (/NIE_MA:lampa/.test(m)) return 'Tej lampki już nie ma.';
+    if (/BRAK_PRAWA:parowanie/.test(m)) return 'Kod dla Kokpitu daje tylko Architekt.';
+    if (/NIE_MA:mostek/.test(m)) return 'Tego Kokpitu nie ma w bazie.';
     if (/ZLA_WARTOSC:alarm/.test(m)) return 'Tej osoby nie da się zaalarmować — nie ma teraz aplikacji ZDZISŁAW.';
     if (/ZA_CZESTO/.test(m)) return 'Za dużo prób naraz. Spróbuj za kilka minut.';
     if (/BRAK_URZADZEN/.test(m)) return 'Najpierw włącz powiadomienia na tym urządzeniu.';
@@ -4311,6 +4373,178 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   /** czy powiadomienie z adresem „g=1” (ruch w Piątce) ma od razu otworzyć planszę */
   function graZAdresu(szukaj) { return /(?:^|[?&])g=1(?:&|$)/.test(String(szukaj || '')); }
 
+  /* ───────────── „sygnał” (wersja 0.27, 23.12.2026): lampka u dyspozytora ─────────────
+     „sygnał dyspozytor” u ZDZISŁAWA stawia kartę lampki z przyciskami „ON” i „OFF”. Lampki i to, co o nich wie Kokpit Fabryki
+     (mini PC z modułem Zigbee), podaje baza (zdzislaw_sygnal_stan, migracja 035). Lampka z bazy:
+       { id, nazwa, gdzie, kolor, ciagle, miga_wl, miga_wyl, wlaczona, zmiana, zmieniono, kto, kto_imie, fakt, fakt_zmiana,
+         fakt_kiedy, dostepna, blad, mostek: { nazwa, sparowany, widziano, zigbee } }
+     — „wlaczona” to stan zadany (ON/OFF), „fakt” i „fakt_zmiana” — co lampka robi według Kokpitu i przy której zmianie.
+     Rytm (zmiana Sławka z 23.12.2026, 13:05): po „ON” lampka świeci światłem ciągłym przez „ciagle” sekund (60), potem aż do
+     „OFF” miga — „miga_wyl” sekund zgaszona, „miga_wl” sekund świeci (2 / 2); „ciagle” null — nie miga. Miga Kokpit.
+     Pytanie „gdzie” (zmiana Sławka z 23.12.2026, 16:11): po pytaniu „gdzie KOD” w grupie z pytaniem „gdzie” lampka świeci barwą
+     pytania („pytanie_kolor”, niebieski) do „pytanie_do”; „pytanie_kto”, „pytanie_kto_imie” — kto zapytał. Gdy w tym czasie
+     świeci też czerwony sygnał — na zmianę barwa pytania i czerwień, w rytmie migania (barwa pytania w miejscu przerwy).
+     Czeka trasa (zmiana Sławka z 23.12.2026, 18:09): gdy eksport DYSZY dla Routific czeka na wgranie trasy, lampka świeci barwą
+     trasy („trasa_kolor”, zielony); „trasa_czeka” — { godziny: [18], od: chwila najstarszego czekającego eksportu } albo null.
+     Kilka barw naraz — na zmianę w rytmie migania, czerwony co drugi raz (jak żarówka; liczy Kokpit, kółko na karcie tak samo).
+     Chwila „teraz” pochodzi z bazy: o tym, czy Kokpit odpowiada, decyduje zegar bazy, nie urządzenia. */
+  var SYGNAL_ZYJE = 5 * 60000;          // karta żyje 5 minut od ostatniego naciśnięcia
+  var SYGNAL_CO = 2000;                 // co ile strona pyta bazę o stan lampki, dopóki karta stoi na ekranie
+  var SYGNAL_CISZA = 60;                // Kokpit milczy dłużej niż tyle sekund — „nie odpowiada”
+  /** polecenie w oknie ZDZISŁAWA: „sygnał <lampka>” (z ogonkiem albo bez, wielkość liter dowolna, znak na końcu) →
+   *  { nazwa } (małe litery bez ogonków; samo „sygnał” — nazwa pusta), „sygnał parowanie” → { parowanie: true }, inne — null */
+  function sygnalPolecenie(tekst) {
+    var m = /^\s*sygna[łl](?:\s+([^?!.]*?))?\s*[?!.]?\s*$/i.exec(String(tekst == null ? '' : tekst));
+    if (!m) return null;
+    var reszta = bezOgonkow(m[1] || '').replace(/\s+/g, ' ').trim();
+    return reszta === 'parowanie' ? { parowanie: true } : { nazwa: reszta };
+  }
+  /** lampka o podanej nazwie (jak z sygnalPolecenie): po słowie lampki albo jej nazwie, bez ogonków; brak — null */
+  function sygnalLampa(lampy, nazwa) {
+    var n = bezOgonkow(nazwa).trim();
+    if (!n) return null;
+    return (lampy || []).filter(function (l) { return l && (bezOgonkow(l.id) === n || bezOgonkow(l.nazwa) === n); })[0] || null;
+  }
+  /** podpowiedź z poleceniami lampek: „Napisz „sygnał dyspozytor”, a zapalisz albo zgasisz lampkę w pokoju dyspozytora.” */
+  function sygnalPowitanie(lampy) {
+    var l = (lampy || []).filter(Boolean);
+    if (!l.length) return '';
+    if (l.length === 1) return 'Napisz „sygnał ' + l[0].id + '”, a zapalisz albo zgasisz lampkę ' + l[0].gdzie + '.';
+    return 'Napisz „sygnał ' + l.map(function (x) { return x.id; }).slice(0, -1).join('”, „sygnał ') + '” albo „sygnał ' + l[l.length - 1].id +
+      '”, a zapalisz albo zgasisz lampkę.';
+  }
+  /** godzina z sekundami: „12:03:04” */
+  function godzinaSek(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.getHours() + ':' + dwa(d.getMinutes()) + ':' + dwa(d.getSeconds());
+  }
+  /** czy lampka jest tam, gdzie ma być: Kokpit potwierdził bieżącą zmianę (albo nikt jej jeszcze nie zmieniał) */
+  function sygnalPotwierdzona(l) {
+    return !!l && ((Number(l.zmiana) === 0 && !l.wlaczona) || (l.fakt_zmiana !== null && l.fakt_zmiana !== undefined &&
+      Number(l.fakt_zmiana) === Number(l.zmiana) && l.fakt === l.wlaczona));
+  }
+  /** kłopot, przez który lampka może nie robić tego, co ma: zdanie albo '' (od najpoważniejszego) */
+  function sygnalKlopot(l, teraz) {
+    var m = (l && l.mostek) || {}, t = Date.parse(teraz), w = Date.parse(m.widziano);
+    if (!m.sparowany) return 'Kokpit nie jest jeszcze połączony z aplikacją.';
+    if (isNaN(w) || (!isNaN(t) && (t - w) / 1000 > SYGNAL_CISZA)) return 'Kokpit nie odpowiada' + (isNaN(w) ? '' : ' od ' + czasKrotki(m.widziano)) + '.';
+    if (m.zigbee === 'offline' || m.zigbee === 'brak') return 'Kokpit nie łączy się z modułem Zigbee.';
+    if (l.blad === 'nie_ma') return 'Żarówka nie jest jeszcze dołączona do Kokpitu.';
+    if (l.dostepna === false || l.blad === 'nie_odpowiada') return 'Żarówka nie odpowiada — sprawdź, czy lampka ma prąd.';
+    return '';
+  }
+  /** czy lampka (zapalona) już miga: po „ON” minęło „ciagle” sekund według zegara bazy (teraz — ISO) →
+   *  { od: chwila początku migania (ISO), wl, wyl } albo null (zgaszona, jeszcze światło ciągłe, bez rytmu) */
+  function sygnalMiga(l, teraz) {
+    if (!l || !l.wlaczona || l.ciagle === null || l.ciagle === undefined || !l.zmieniono) return null;
+    var c = Number(l.ciagle), wl = Number(l.miga_wl), wyl = Number(l.miga_wyl), z = Date.parse(l.zmieniono), t = Date.parse(teraz);
+    if (!(c >= 0) || !(wl >= 1) || !(wyl >= 1) || isNaN(z) || isNaN(t)) return null;
+    var od = z + c * 1000;
+    return t >= od ? { od: new Date(od).toISOString(), wl: wl, wyl: wyl } : null;
+  }
+  /** miejsce w cyklu migania w chwili t (ms, zegar bazy): sekundy od początku cyklu — cykl zaczyna się od zgaszenia
+   *  (pierwsze „wyl” sekund zgaszona, potem „wl” sekund świeci); m — z sygnalMiga (albo kółko z sygnalKolo: cykl „cykl”) */
+  function sygnalFaza(m, t) {
+    var cykl = m.cykl || m.wl + m.wyl, x = (t - Date.parse(m.od)) / 1000, r = x % cykl;
+    return (r < 0 ? r + cykl : r) || 0;                  // „|| 0”: bez NaN i bez −0 (cykl liczony do przodu daje −0 na granicy)
+  }
+  /** pytanie „gdzie”: lampka świeci barwą pytania do „pytanie_do” (zegar bazy; teraz — ISO z bazy) → { koniec: ISO, kolor } albo null */
+  function sygnalPytanie(l, teraz) {
+    if (!l || !l.pytanie_do) return null;
+    var d = Date.parse(l.pytanie_do), t = Date.parse(teraz);
+    if (isNaN(d) || isNaN(t) || d <= t) return null;
+    return { koniec: new Date(d).toISOString(), kolor: /^#[0-9A-F]{6}$/i.test(String(l.pytanie_kolor || '')) ? String(l.pytanie_kolor).toUpperCase() : '#0000FF' };
+  }
+  /** rytm zmiany barw, gdy lampka świeci czerwonym sygnałem i barwą pytania naraz: { od, wl, wyl } jak z sygnalMiga — cykl
+   *  liczony od chwili, w której zaczyna się (albo zaczęłoby się) miganie, także w czasie światła ciągłego; pierwsze „wyl”
+   *  sekund cyklu — barwa pytania, potem „wl” sekund — czerwień (ten sam rytm co w Kokpicie). p — z sygnalPytanie */
+  function sygnalNaZmiane(l, p) {
+    if (!l || !l.wlaczona || !p) return null;
+    var c = Number(l.ciagle), wl = Number(l.miga_wl), wyl = Number(l.miga_wyl), z = Date.parse(l.zmieniono);
+    var rytmOk = wl >= 1 && wl <= 60 && wyl >= 1 && wyl <= 60, ciagleOk = rytmOk && l.ciagle !== null && l.ciagle !== undefined && c >= 0 && c <= 3600;
+    if (!rytmOk) { wl = 2; wyl = 2; }                    // jak w Kokpicie: zły rytm — 2 s / 2 s, cykl od chwili „ON”
+    var od = isNaN(z) ? Date.parse(p.koniec) : z + (ciagleOk ? c : 0) * 1000;
+    return isNaN(od) ? null : { od: new Date(od).toISOString(), wl: wl, wyl: wyl };
+  }
+  /** czeka trasa: eksport DYSZY dla Routific bez wgranej trasy (baza: „trasa_czeka”) → { kolor, godziny: [18, 19], od: ISO albo
+   *  null } albo null (nic nie czeka, zła postać, baza bez tej zmiany) */
+  function sygnalTrasa(l) {
+    var c = l ? l.trasa_czeka : null;
+    if (!c || typeof c !== 'object' || !Array.isArray(c.godziny)) return null;
+    var g = c.godziny.filter(function (h) { return typeof h === 'number' && Math.floor(h) === h && h >= 0 && h <= 23; });
+    if (!g.length) return null;
+    var od = Date.parse(c.od);
+    return { kolor: /^#[0-9A-F]{6}$/i.test(String(l.trasa_kolor || '')) ? String(l.trasa_kolor).toUpperCase() : '#00FF00', godziny: g,
+             od: isNaN(od) ? null : new Date(od).toISOString() };
+  }
+  /** godziny tras na kartę: [18] → „18–19”, [17, 18, 19] → „17–18, 18–19 i 19–20” */
+  function sygnalGodzinyTras(g) {
+    var x = (g || []).map(function (h) { return h + '–' + (h + 1); });
+    return x.length < 2 ? (x[0] || '') : x.slice(0, -1).join(', ') + ' i ' + x[x.length - 1];
+  }
+  /** kółko na karcie, gdy lampka świeci barwą pytania „gdzie” albo trasy (a Kokpit potwierdził stan zadany) — tak jak żarówka:
+   *  { barwy: [x] } — światło stałe tą barwą; { barwy: [a, b] albo [a, b, c, d], od, cykl } — na zmianę po kolei, każda barwa
+   *  przez cykl / liczba barw sekund, cykl liczony od „od” (zegar bazy). Z czerwonym sygnałem: w przerwach migania po kolei barwa
+   *  pytania i barwa trasy, w fazach świecenia czerwień (cykl od początku migania, jak w Kokpicie); bez czerwonego — barwa pytania
+   *  i barwa trasy na zmianę, cykl od końca pytania (najpierw barwa pytania). Sam czerwony sygnał, nic innego albo stan jeszcze
+   *  niepotwierdzony — null (kółko według „stan” i „miga”). pyt — z sygnalPytanie, trasa — z sygnalTrasa */
+  function sygnalKolo(l, potw, pyt, trasa) {
+    var inne = [pyt && pyt.kolor, trasa && trasa.kolor].filter(Boolean);
+    if (!l || !potw || !inne.length) return null;
+    var czer = /^#[0-9A-F]{6}$/i.test(String(l.kolor || '')) ? String(l.kolor).toUpperCase() : '#FF0000';
+    if (l.wlaczona) {
+      var r = sygnalNaZmiane(l, pyt || { koniec: trasa.od });
+      if (!r) return null;
+      return inne.length === 1 ? { barwy: [inne[0], czer], od: r.od, cykl: r.wl + r.wyl }
+                               : { barwy: [inne[0], czer, inne[1], czer], od: r.od, cykl: 2 * (r.wl + r.wyl) };
+    }
+    if (inne.length === 1) return { barwy: inne };
+    var wl = Number(l.miga_wl), wyl = Number(l.miga_wyl);
+    if (!(wl >= 1 && wl <= 60 && wyl >= 1 && wyl <= 60)) { wl = 2; wyl = 2; }
+    return { barwy: inne, od: pyt.koniec, cykl: wl + wyl };
+  }
+  /** karta lampki. l — lampka z bazy, teraz — chwila bazy (ISO), o — osoba, która ostatnio zmieniła ({ imie, pelne }) albo null,
+   *  op — osoba, która zadała pytanie „gdzie” (tak samo) →
+   *  { stan: 'swieci' | 'miga' | 'zgaszona' | 'zapalam' | 'gasze', tekst, kokpit: { rodzaj: 'ok' | 'czeka' | 'zle', tekst }, on, off,
+   *    miga: { od, wl, wyl } albo null, niebieski: { koniec, kolor, tekst, naZmiane: { od, wl, wyl } albo null } albo null,
+   *    zielony: { kolor, godziny, od, tekst } albo null, kolo: z sygnalKolo };
+   *  „on”/„off” — który przycisk pokazuje stan zadany; „stan” i „tekst” mówią o czerwonym sygnale, „niebieski” — o pytaniu „gdzie”,
+   *  „zielony” — o czekającej trasie, „kolo” — jak wygląda kółko, gdy świeci barwa pytania albo trasy */
+  function sygnalKarta(l, teraz, o, op) {
+    if (!l) return null;
+    var potw = sygnalPotwierdzona(l), klopot = sygnalKlopot(l, teraz), wl = !!l.wlaczona, miga = potw ? sygnalMiga(l, teraz) : null;
+    var imie = o && String(o.imie || '').trim() ? String(o.imie).trim() : String(l.kto_imie || '').trim();
+    var ona = imie && kobieta((o && o.pelne) || imie), kiedy = l.zmieniono ? czasKrotki(l.zmieniono) : '';
+    var kto = imie ? (wl ? (ona ? 'zapaliła ' : 'zapalił ') : (ona ? 'zgasiła ' : 'zgasił ')) + imie : '';
+    var stan = potw ? (wl ? (miga ? 'miga' : 'swieci') : 'zgaszona') : (wl ? 'zapalam' : 'gasze'), tekst;
+    if (stan === 'swieci') tekst = 'Świeci' + (kiedy ? ' od ' + kiedy : '') + (kto ? ' · ' + kto : '');
+    else if (stan === 'miga') tekst = 'Miga od ' + czasKrotki(miga.od) + (kto ? ' · ' + kto + (kiedy ? ' o ' + kiedy : '') : '');
+    else if (stan === 'zgaszona') tekst = 'Nie świeci' + (kto ? ' · ' + kto + (kiedy ? ' o ' + kiedy : '') : '');
+    else tekst = (wl ? 'Ma świecić' : 'Ma nie świecić') + (kto ? ' · ' + kto + (kiedy ? ' o ' + kiedy : '') : '');
+    var kokpit = klopot ? { rodzaj: 'zle', tekst: klopot }
+      : !potw ? { rodzaj: 'czeka', tekst: wl ? 'Zapalam — czekam, aż Kokpit potwierdzi…' : 'Gaszę — czekam, aż Kokpit potwierdzi…' }
+      : Number(l.zmiana) > 0 && l.fakt_kiedy ? { rodzaj: 'ok', tekst: 'Kokpit potwierdził o ' + godzinaSek(l.fakt_kiedy) + '.' }
+      : { rodzaj: 'ok', tekst: 'Kokpit czuwa.' };
+    var pyt = sygnalPytanie(l, teraz), trasa = sygnalTrasa(l), niebieski = null, zielony = null;
+    if (pyt) {
+      var ip = op && String(op.imie || '').trim() ? String(op.imie).trim() : String(l.pytanie_kto_imie || '').trim(), onap = ip && kobieta((op && op.pelne) || ip);
+      niebieski = { koniec: pyt.koniec, kolor: pyt.kolor, naZmiane: potw && wl ? sygnalNaZmiane(l, pyt) : null,
+        tekst: (wl || trasa ? 'Na zmianę z niebieskim do ' : 'Na niebiesko do ') + godzinaSek(pyt.koniec) + ' · ' + (ip ? (onap ? 'zapytała ' : 'zapytał ') + ip + ' „gdzie”' : 'pytanie „gdzie”') };
+    }
+    if (trasa) {
+      zielony = { kolor: trasa.kolor, godziny: trasa.godziny, od: trasa.od,
+        tekst: (wl || pyt ? 'Na zmianę z zielonym' : 'Na zielono') + (trasa.od ? ' od ' + czasKrotki(trasa.od) : '') + ' · czeka na ' +
+               (trasa.godziny.length > 1 ? 'trasy ' : 'trasę ') + sygnalGodzinyTras(trasa.godziny) };
+    }
+    return { stan: stan, tekst: tekst, kokpit: kokpit, on: wl, off: !wl, miga: miga, niebieski: niebieski, zielony: zielony, kolo: sygnalKolo(l, potw, pyt, trasa) };
+  }
+  /** kod parowania Kokpitu na kartę: { kod: '4831 2207', polecenie: 'sudo kokpit-sygnal paruj 48312207', wazny: '12:13' } */
+  function sygnalKod(k) {
+    var kod = String((k && k.kod) || '');
+    if (!/^[0-9]{8}$/.test(kod)) return null;
+    return { kod: kod.slice(0, 4) + ' ' + kod.slice(4), polecenie: 'sudo kokpit-sygnal paruj ' + kod, wazny: k.wazny_do ? czasKrotki(k.wazny_do) : '' };
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -4362,7 +4596,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     kobieta: kobieta, alarmStan: alarmStan, alarmNowszy: alarmNowszy, alarmKiedy: alarmKiedy, alarmSkad: alarmSkad, alarmEkran: alarmEkran,
     ozCzeka: ozCzeka, ozNowe: ozNowe, ozBezUkrytych: ozBezUkrytych, ozZastosuj: ozZastosuj, ozStany: ozStany, OZ_ZASLONA_LISTA: OZ_ZASLONA_LISTA,
     DZWIEKI: DZWIEKI, dzwiekWiadomosci: dzwiekWiadomosci, dzwiekPilniejszy: dzwiekPilniejszy, wersjaCoNajmniej: wersjaCoNajmniej,
-    alarmWczesniej: alarmWczesniej };
+    alarmWczesniej: alarmWczesniej,
+    SYGNAL_ZYJE: SYGNAL_ZYJE, SYGNAL_CO: SYGNAL_CO, SYGNAL_CISZA: SYGNAL_CISZA, sygnalPolecenie: sygnalPolecenie, sygnalLampa: sygnalLampa,
+    sygnalPowitanie: sygnalPowitanie, godzinaSek: godzinaSek, sygnalPotwierdzona: sygnalPotwierdzona, sygnalKlopot: sygnalKlopot, sygnalKarta: sygnalKarta,
+    sygnalKod: sygnalKod, sygnalMiga: sygnalMiga, sygnalPytanie: sygnalPytanie, sygnalNaZmiane: sygnalNaZmiane, sygnalFaza: sygnalFaza,
+    sygnalTrasa: sygnalTrasa, sygnalGodzinyTras: sygnalGodzinyTras, sygnalKolo: sygnalKolo };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7679,6 +7917,7 @@ window.ZdzWiesci = W;
     pw: null, bezApns: false,                            // aplikacja ze sklepu: ostatnia odpowiedź powłoki o powiadomieniach; baza sprzed migracji 014
     start: null, osoby: {}, wybrana: 'z', widok: 'rozmowa', wiad: {}, zn: 0, startZn: 0, startKiedy: 0, czas: null, szukaj: '',
     zdz: [], gra: null, wazRekord: null, wazRekordy: {}, wazBaza: null, wazKiedy: 0, wazZapis: null, gryRekord: {}, gryRekordy: R.graRekordyMapa(null), gryBaza: null, gryKiedy: 0, gryZapis: {}, gryBez: {}, gryZasadyBez: false, karty: false, utarg: false, utargBaza: null, przyjeto: false, wrz: false, wrzBaza: null, wrzDni: null, zakres: '', karta: null, grupa: null, szkice: {}, nizej: false,
+    sy: syPusty(),                                       // sygnał (wersja 0.27): lampki z bazy, chwila bazy, czy Architekt
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
@@ -7979,6 +8218,7 @@ window.ZdzWiesci = W;
     S.wn = pustyWn(); zalegaRozmowa = '';
     S.pi = pustyPi(); if (window.ZdzPiatka) window.ZdzPiatka.ustaw(null);      // Piątka: partie i plansza znikają razem z ekranem aplikacji
     S.al = pustyAl(); alSprzatnij();                                           // alarm: ekran alarmu znika razem z ekranem aplikacji
+    S.sy = syPusty(); clearTimeout(syCzas); syCzas = 0;                        // sygnał: lampki i pytania o ich stan znikają razem z ekranem aplikacji
     S.oz = pustyOz(); S.dzwUkr = {};
     S.odczyt = null; odczOst = {};
     S.og = pustyOg(); S.baza015 = false; PLIKI = {}; clearTimeout(plikiCzas); ogRuch = {};
@@ -8030,7 +8270,7 @@ window.ZdzWiesci = W;
     okno.ukryj();
     dzwiekiDoPowloki();                                   // aplikacja na iPhone'a: czy strona prowadzi dźwięki (wersja 0.26)
     dzwiekiOdblokuj();                                    // przeglądarka: czy pozwala grać bez dotknięcia (aplikacja z ekranu początkowego)
-    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), sprawdzWrzutnie(), wczytajPlatnosci(), piWczytaj(true)]);
+    await Promise.all([wczytaj(), wczytajStart(), sprawdzKarty(), sprawdzUtarg(), sprawdzWrzutnie(), sprawdzSygnal(), wczytajPlatnosci(), piWczytaj(true)]);
     if (S.etap !== 'app') return;
     render();
     var zPowiadomienia = R.rozmowaZAdresu(location.search) || doOtwarcia, doZdz = R.zdzislawZAdresu(location.search) || doZdzislawa;
@@ -8091,6 +8331,7 @@ window.ZdzWiesci = W;
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.etap === 'app') {
       utargMinelo();                                     // karta „Utarg”, której minuta minęła w tle, znika od razu po powrocie
+      syPlanuj(150);                                     // karta lampki: stan od razu po powrocie (w tle strona o niego nie pyta)
       pilnujPlakietki();                                 // w tle liczbę na ikonie mógł postawić program w tle — strona stawia swoją od nowa
       alCzysto = false;                                  // alarm z „OK” danym na innym urządzeniu: jego powiadomienia sprzątnie najbliższe „co nowego”
       odczytajPush().then(render); planuj(400); planujNowe(200);
@@ -8565,6 +8806,7 @@ window.ZdzWiesci = W;
       }
       var z = await baza.rpc('zdzislaw_wyslij', dane);
       szturchnijPoWiadomosci(m.rozmowa);                              // powiadomienia odbiorców wychodzą od razu (zapas: co minutę)
+      syPytanieGdzie(m, z);                                           // pytanie „gdzie”: lampka dyspozytora na niebiesko
       if (m.plik && z.zdjecie) ZDJ[z.zdjecie.miniatura] = { stan: 'jest', url: m.plik.url };    // własnej miniatury nie pobieram drugi raz
       if (w) w.lista = scal(w.lista, [z]);
       var r = rozmowa(m.rozmowa);
@@ -9259,6 +9501,168 @@ window.ZdzWiesci = W;
       p.typ = 'blad'; p.tekst = e && e.siec ? 'Brak połączenia — alarm nie wyszedł. Napisz go jeszcze raz.' : R.komunikat(e);
     }
     if (S.etap === 'app') render('dol');
+  }
+
+  /* ───────────── „sygnał” (wersja 0.27): lampka u dyspozytora — „sygnał dyspozytor”, przyciski „ON” i „OFF” ─────────────
+     Lampki i to, co wie o nich Kokpit Fabryki, podaje baza (zdzislaw_sygnal_stan, migracja 035) — przy starcie (zdanie
+     w powitaniu ZDZISŁAWA) i przy każdym słowie „sygnał”. Po „sygnał <lampka>” ZDZISŁAW stawia kartę lampki: czy świeci, kto
+     i kiedy ją zapalił albo zgasił, co potwierdził Kokpit, i dwa przyciski — „ON” i „OFF” (zdzislaw_sygnal_ustaw). Lampka,
+     która po minucie światła ciągłego miga (rytm z bazy), miga i na karcie — kółkiem, w tym samym rytmie. Karta jest
+     tylko na ekranie pytającego, żyje 5 minut od ostatniego naciśnięcia i — jak cała rozmowa ze ZDZISŁAWEM — znika po wyjściu
+     z rozmowy; dopóki stoi na ekranie i strona jest widoczna, strona pyta bazę o stan lampek co 2 sekundy. Nowe „sygnał” tej
+     samej lampki zastępuje jej poprzednią kartę. „sygnał parowanie” (tylko Architekt): jednorazowy kod do sparowania Kokpitu
+     (zdzislaw_sygnal_parowanie), na ekranie do końca ważności kodu. Baza bez migracji 035: „sygnał” jest zwykłym tekstem,
+     a powitanie o nim nie wspomina. Bez AI. */
+  var SY_CO = Number(KONF.sygnalCo) > 0 ? Number(KONF.sygnalCo) : R.SYGNAL_CO;      // tylko testy: krótszy odstęp pytań
+  var SY_ZYJE = Number(KONF.sygnalZyje) > 0 ? Number(KONF.sygnalZyje) : R.SYGNAL_ZYJE;
+  var syNr = 0, syOst = 0, syCzas = 0;
+  function syPusty() { return { baza: null, lampy: [], arch: false, teraz: null, zegar: 0 }; }
+  // zegar bazy (różnica do zegara urządzenia) — rytm migania na karcie liczy się jak w Kokpicie, od chwili „ON” według bazy
+  function syZegar(teraz) { var z = Date.parse(teraz); if (!isNaN(z)) S.sy.zegar = z - Date.now(); }
+  // stan lampek z bazy; odpowiedź na pytanie wysłane wcześniej niż ostatnio przyjęte nie cofa stanu. Baza bez 035: S.sy.baza = false
+  async function sprawdzSygnal() {
+    if (S.sy.baza === false) return;
+    var nr = ++syNr;
+    try { syPrzyjmij(await baza.rpc('zdzislaw_sygnal_stan', {}), nr); S.sy.baza = true; }
+    catch (e) { if (brakFunkcji(e)) { S.sy = syPusty(); S.sy.baza = false; } }
+  }
+  function syPrzyjmij(o, nr) {
+    if (!o || !Array.isArray(o.lampy) || nr < syOst) return;
+    syOst = nr;
+    S.sy.lampy = o.lampy; S.sy.arch = !!o.architekt; S.sy.teraz = o.teraz || S.sy.teraz; syZegar(o.teraz);
+  }
+  function syLampa(id) { return S.sy.lampy.filter(function (l) { return l && l.id === id; })[0] || null; }
+  function syOsoba(l) { var o = l && l.kto ? S.osoby[l.kto] : null; return o ? { imie: o.imie, pelne: o.pelne } : null; }
+  function syOsobaPytania(l) { var o = l && l.pytanie_kto ? S.osoby[l.pytanie_kto] : null; return o ? { imie: o.imie, pelne: o.pelne } : null; }
+  function syKartaLampy(l) { return R.sygnalKarta(l, S.sy.teraz, syOsoba(l), syOsobaPytania(l)); }
+  // pytanie „gdzie” w grupie z pytaniem „gdzie” (zmiana Sławka z 23.12.2026, 16:11): lampka dyspozytora świeci na niebiesko.
+  // Strona tylko mówi bazie, którą wiadomość wysłała (zdzislaw_sygnal_pytanie, migracja 035); czy to pytanie, czy grupa ma
+  // „gdzie”, czy wiadomość jest świeża i moja — sprawdza baza. Bez czekania i bez zdań na ekranie: wiadomość już poszła.
+  // Baza bez 035: strona więcej nie próbuje.
+  function syPytanieGdzie(m, z) {
+    try {                                                           // nic stąd nie może zatrzymać wysłanej już wiadomości
+      if (S.sy.baza === false || S.sy.bezPytan || !S.gdzieOk || !z || typeof z.id !== 'number' || !gdzieWRozmowie(m.rozmowa) || !R.gdziePytanie(m.tresc)) return;
+      baza.rpc('zdzislaw_sygnal_pytanie', { p_wiadomosc: z.id }).catch(function (e) { if (brakFunkcji(e)) S.sy.bezPytan = true; });
+    } catch (e) { /* nic */ }
+  }
+  function syKarty() { return S.zdz.filter(function (p) { return p.typ === 'sygnal'; }); }
+  // „sygnał …” u ZDZISŁAWA (baza już odpowiedziała: S.sy świeże)
+  async function sygnalOdZdzislawa(sy, pyt) {
+    if (sy.parowanie) {
+      if (!S.sy.arch) { zdzDodaj({ od: 'z', tekst: 'Kod dla Kokpitu daje tylko Architekt.' }); render('dol'); return; }
+      var k = zdzDodaj({ od: 'z', typ: 'szuka-kod' });
+      render('dol');
+      try {
+        var o = await baza.rpc('zdzislaw_sygnal_parowanie', {});
+        if (S.zdz.indexOf(k) < 0 || S.etap !== 'app') return;
+        var x = R.sygnalKod(o);
+        if (!x) throw new Error('Baza nie dała kodu.');
+        k.typ = 'sy-kod'; k.k = x;
+        k.znika = Date.now() + Math.max(60000, Date.parse(o.wazny_do) - Date.parse(o.teraz)) || Date.now() + 600000; k.minuta = 'sy-kod';
+        if (pyt) { pyt.znika = k.znika; pyt.minuta = 'sy-kod'; }
+        utargSprzatnij();                                               // budzik na chwilę zniknięcia
+      } catch (e) {
+        if (koniecSesji(e)) return;
+        k.typ = 'blad'; k.tekst = e && e.siec ? 'Brak połączenia — kodu nie ma. Napisz „sygnał parowanie” jeszcze raz.' : R.komunikat(e);
+      }
+      if (S.etap === 'app') render('dol');
+      return;
+    }
+    var l = R.sygnalLampa(S.sy.lampy, sy.nazwa);
+    if (!l) {
+      var rada = R.sygnalPowitanie(S.sy.lampy);
+      zdzDodaj({ od: 'z', tekst: !S.sy.lampy.length ? 'Nie ma jeszcze żadnej lampki.' : (sy.nazwa ? 'Nie znam lampki „' + sy.nazwa + '”. ' : '') + rada });
+      render('dol'); return;
+    }
+    S.zdz = S.zdz.filter(function (x) { return x.minuta !== 'sygnal:' + l.id; });      // poprzednia karta tej lampki i jej słowo ustępują nowej
+    var p = zdzDodaj({ od: 'z', typ: 'sygnal', lampa: l.id, praca: '', blad: '', pyt: pyt ? pyt.lid : null, minuta: 'sygnal:' + l.id });
+    if (pyt) pyt.minuta = p.minuta;                                   // słowo znika razem z kartą
+    syOdnow(p);
+    render('dol');
+    syPlanuj();
+  }
+  // karta żyje 5 minut od ostatniego naciśnięcia — razem ze słowem, którym ją wywołano
+  function syOdnow(p) {
+    p.znika = Date.now() + SY_ZYJE;
+    var pyt = p.pyt !== null ? zdzPoLid(p.pyt) : null;
+    if (pyt) pyt.znika = p.znika;
+    utargSprzatnij();
+  }
+  // „ON” / „OFF”: baza zapisuje stan zadany; ten sam stan co dotąd — baza niczego nie zmienia (karta mówi, kto i kiedy)
+  async function syUstaw(lid, wlacz) {
+    var p = zdzPoLid(lid);
+    if (!p || p.typ !== 'sygnal' || p.praca) return;
+    p.praca = wlacz ? 'on' : 'off'; p.blad = ''; syOdnow(p);
+    render('zostan');
+    var nr = ++syNr;
+    try {
+      var l = await baza.rpc('zdzislaw_sygnal_ustaw', { p_lampa: p.lampa, p_wlacz: wlacz });
+      if (l && l.id && nr >= syOst) {
+        syOst = nr;
+        S.sy.lampy = S.sy.lampy.map(function (x) { return x && x.id === l.id ? l : x; });
+        S.sy.teraz = l.teraz || S.sy.teraz; syZegar(l.teraz);
+      }
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      p.blad = e && e.siec ? 'Brak połączenia — lampka się nie zmieniła. Naciśnij jeszcze raz.' : R.komunikat(e);
+      if (/NIE_MA:lampa/.test(String((e && e.message) || ''))) sprawdzSygnal();
+    }
+    p.praca = '';
+    if (S.etap === 'app') { render('zostan'); syPlanuj(); }
+  }
+  // pytania o stan lampek: co 2 sekundy, dopóki karta lampki stoi na ekranie, a strona jest widoczna
+  function syPlanuj(ms) {
+    clearTimeout(syCzas); syCzas = 0;
+    if (S.etap !== 'app' || S.wybrana !== 'z' || !syKarty().length) return;
+    syCzas = setTimeout(syPytaj, ms === undefined ? SY_CO : ms);
+  }
+  function syObraz() {
+    return JSON.stringify(syKarty().map(function (p) { var l = syLampa(p.lampa); return [p.lid, p.praca, p.blad, l && syKartaLampy(l)]; }));
+  }
+  async function syPytaj() {
+    syCzas = 0;
+    if (S.etap !== 'app' || S.wybrana !== 'z' || !syKarty().length) return;
+    if (document.hidden) return;                                        // w tle nie pytam; po powrocie strony pytam od razu
+    var przed = syObraz(), nr = ++syNr;
+    try { syPrzyjmij(await baza.rpc('zdzislaw_sygnal_stan', {}), nr); }
+    catch (e) { if (koniecSesji(e)) return; }                         // bez połączenia karta zostaje z ostatnim stanem; pytam dalej
+    if (S.etap !== 'app') return;
+    if (syObraz() !== przed) render('zostan');
+    syPlanuj();
+  }
+  // karta lampki: kółko w barwie lampki (świeci — pełne; miga — miga w rytmie lampki; czeka — obwódka; pytanie „gdzie” albo
+  // czekająca trasa — w ich barwie, a kilka barw naraz — na zmianę, jak żarówka), nazwa i miejsce, stan, zdania o pytaniu „gdzie”
+  // i o czekającej trasie, zdanie o Kokpicie, „ON” i „OFF”. Miganie kółka to animacja CSS: długość cyklu i miejsce w cyklu (zegar
+  // bazy) w zmiennych — nowe rysowanie karty (np. po odpowiedzi bazy) nie gubi rytmu
+  function htmlSygnal(p) {
+    var l = syLampa(p.lampa);
+    if (!l) return '<p class="zd-sy-s" data-test="sy-brak">Tej lampki już nie ma.</p>';
+    var k = syKartaLampy(l), wyl = p.praca ? ' disabled' : '', nb = k.niebieski, zi = k.zielony, ko = k.kolo, r = ko && ko.od ? ko : k.miga;
+    var rytm = (r ? ';--sy-cykl:' + (r.cykl || r.wl + r.wyl) + 's;--sy-faza:-' + R.sygnalFaza(r, Date.now() + (S.sy.zegar || 0)).toFixed(3) + 's' : '') +
+      (ko ? ko.barwy.map(function (b, i) { return ';--sy-' + 'abcd'.charAt(i) + ':' + b; }).join('') : '');
+    var przycisk = function (co, napis, wcisniety) {
+      return '<button type="button" class="zd-sy-b zd-sy-' + co + '" data-a="sy-' + co + '" data-id="' + p.lid + '" data-test="sy-' + co + '" aria-pressed="' + (wcisniety ? 'true' : 'false') + '"' + wyl + '>' +
+        (p.praca === co ? '…' : napis) + '</button>';
+    };
+    return '<div class="zd-sy" data-test="sygnal" data-lampa="' + esc(l.id) + '" data-stan="' + k.stan + '"' + (nb ? ' data-niebieski="' + (nb.naZmiane ? 'na-zmiane' : 'tak') + '"' : '') +
+      (zi ? ' data-zielony="' + (ko && ko.barwy.length > 1 ? 'na-zmiane' : 'tak') + '"' : '') + (ko ? ' data-kolo="' + ['', 'stale', 'dwie', '', 'cztery'][ko.barwy.length] + '"' : '') +
+      ' style="--sy:' + esc(/^#[0-9A-F]{6}$/i.test(l.kolor) ? l.kolor : '#FF0000') + rytm + '">' +
+      '<div class="zd-sy-n"><span class="zd-sy-l" aria-hidden="true"></span><span class="zd-sy-t"><b data-test="sy-nazwa">Lampka · ' + esc(l.nazwa) + '</b>' +
+      '<small data-test="sy-gdzie">' + esc(l.gdzie) + '</small></span></div>' +
+      '<p class="zd-sy-s" data-test="sy-stan">' + esc(k.tekst) + '</p>' +
+      (nb ? '<p class="zd-sy-nb" data-test="sy-niebieski">' + esc(nb.tekst) + '</p>' : '') +
+      (zi ? '<p class="zd-sy-nb" data-test="sy-zielony">' + esc(zi.tekst) + '</p>' : '') +
+      '<p class="zd-sy-k zd-sy-k-' + k.kokpit.rodzaj + '" role="status" data-test="sy-kokpit" data-rodzaj="' + k.kokpit.rodzaj + '">' + esc(k.kokpit.tekst) + '</p>' +
+      '<div class="zd-sy-p">' + przycisk('on', 'ON', k.on) + przycisk('off', 'OFF', k.off) + '</div>' +
+      (p.blad ? '<p class="zd-sy-u" role="alert" data-test="sy-blad">' + esc(p.blad) + '</p>' : '') + '</div>';
+  }
+  // kod parowania Kokpitu (Architekt): cyfry krojem godzin, do kiedy ważny i polecenie do wpisania na Kokpicie
+  function htmlSygnalKod(p) {
+    var k = p.k;
+    return '<div class="zd-sy" data-test="sy-kod-karta"><div class="zd-sy-n"><span class="zd-sy-t"><b>Parowanie Kokpitu</b><small>' +
+      (k.wazny ? 'kod ważny do ' + esc(k.wazny) + ', jednorazowy' : 'kod jednorazowy') + '</small></span></div>' +
+      '<p class="zd-sy-kod" data-test="sy-kod">' + esc(k.kod) + '</p>' +
+      '<p class="zd-sy-s">Na Kokpicie wpisz:</p><p class="zd-sy-pol" data-test="sy-polecenie">' + esc(k.polecenie) + '</p></div>';
   }
 
   /* ───────────── przydomki (wersja 0.7) ───────────── */
@@ -10139,6 +10543,13 @@ window.ZdzWiesci = W;
     if (R.piatkaPolecenie(tekst) && S.pi.baza !== false) {            // „play five” — Piątkę gra się we dwoje, w rozmowie z drugą osobą
       zdzDodaj({ od: 'z', tekst: 'Piątkę gra się we dwoje: napisz „play five” w rozmowie z osobą, z którą chcesz zagrać.' }); render('dol'); return;
     }
+    var sy = S.sy.baza !== false ? R.sygnalPolecenie(tekst) : null;     // „sygnał dyspozytor” — lampka u dyspozytora (wersja 0.27)
+    if (sy) {
+      render('dol');
+      await sprawdzSygnal();                                           // zawsze świeży stan lampek (i czy baza zna sygnał)
+      if (S.etap !== 'app' || S.zdz.indexOf(pyt) < 0) return;          // osoba wyszła z rozmowy, zanim baza odpowiedziała
+      if (S.sy.baza === true) { await sygnalOdZdzislawa(sy, pyt); return; }
+    }
     if (baza025() && R.alarmPolecenie(tekst)) { await alarmOdZdzislawa(tekst); return; }      // „alarm @Imię” — alarm dla jednej osoby (wersja 0.24)
     if (R.utargPolecenie(tekst)) {                                     // „utarg” — sprzedane i przyjęte według godzin (rola „Utarg”)
       if (!S.utarg) await sprawdzUtarg();
@@ -10202,7 +10613,7 @@ window.ZdzWiesci = W;
       var odp = await baza.rpc('zdzislaw_utarg', {});
       if (S.zdz.indexOf(p) < 0 || S.etap !== 'app') return;          // osoba wyszła z rozmowy — odpowiedzi już nie pokazuję
       if (odp && odp.wolno !== false && odp.migawka) {
-        S.zdz = S.zdz.filter(function (x) { return !(x.znika && x.minuta !== 'przyjeto'); });     // poprzednia karta „Utarg” i jej słowo ustępują nowej
+        S.zdz = S.zdz.filter(function (x) { return !(x.znika && x.minuta === 'utarg'); });     // poprzednia karta „Utarg” i jej słowo ustępują nowej
         p.typ = 'utarg'; p.u = odp.migawka;
         p.znika = Date.now() + R.UTARG_ZYJE; p.minuta = 'utarg';
         if (pyt) { pyt.znika = p.znika; pyt.minuta = 'utarg'; }
@@ -11869,6 +12280,7 @@ window.ZdzWiesci = W;
     if (S.przyjeto) zmiana += ' Napisz „przyjęto”, a na minutę pokażę zamówienia przyjęte na 7 kolejnych dni.';
     if (S.wrz) zmiana += ' Napisz „wrzutnia”, a zgłosisz koperty wrzucone do sejfu.';
     if (baza025()) zmiana += ' Napisz „alarm @Imię” w dowolnej rozmowie, a ta osoba zobaczy alarm na całym ekranie.';
+    if (S.sy.baza === true && S.sy.lampy.length) zmiana += ' ' + esc(R.sygnalPowitanie(S.sy.lampy));
     var h = dymekZdz('Cześć' + (j ? ', ' + esc(j.imie) : '') + '! ' + (S.karty
       ? 'Wpisz numer telefonu klienta, a pokażę jego kartę.' + kodem + ' Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.'
       : 'Jestem ZDZISŁAW, pomocnik w tej aplikacji.' + (kodem ? kodem + ' Widzisz to tylko Ty.' : ' Na razie sprawdzam, czy powiadomienia dochodzą na Twoje urządzenia.')) + zmiana, 'powitanie-zdz');
@@ -11901,7 +12313,10 @@ window.ZdzWiesci = W;
       else if (p.typ === 'przyjeto') h += dymekZdz(htmlPrzyjeto(p.u, p.stare), 'zdz-przyjeto', 'zd-dymek-u', zn);
       else if (p.typ === 'wrzutnia') h += dymekZdz(htmlWrzutnia(p), 'zdz-wrzutnia', 'zd-dymek-wrz');
       else if (p.typ === 'alarm') h += dymekZdz(htmlAlarmStan(p.alarm), 'zdz-alarm', 'zd-dymek-al');      // odpowiedzią jest sama pastylka — jak pod wiadomością w rozmowie
+      else if (p.typ === 'sygnal') h += dymekZdz(htmlSygnal(p), 'zdz-sygnal', 'zd-dymek-sy', zn);
+      else if (p.typ === 'sy-kod') h += dymekZdz(htmlSygnalKod(p), 'zdz-sygnal-kod', 'zd-dymek-sy', zn);
       else if (p.typ === 'szuka-zmiana') h += dymekZdz('Sprawdzam zamówienie ' + esc(p.kod) + '…', 'zdz-szuka');
+      else if (p.typ === 'szuka-kod') h += dymekZdz('Proszę bazę o kod dla Kokpitu…', 'zdz-szuka');
       else if (p.typ === 'formularz') h += dymekZdz(htmlFormularzZmiany(p), 'zdz-formularz', 'zd-dymek-w');
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
       else if (p.typ === 'og-formularz') h += dymekZdz(htmlOgFormularz(p), 'zdz-ogloszenie', 'zd-dymek-w');
@@ -12753,6 +13168,7 @@ window.ZdzWiesci = W;
     else if (a === 'wrz-znaczek') wrzZnaczekKlik(id, v);
     else if (a === 'wrz-nastepna') wrzNastepnaKlik(id);
     else if (a === 'wrz-wyslij') wrzWyslij(id);
+    else if (a === 'sy-on' || a === 'sy-off') syUstaw(id, a === 'sy-on');
     else if (a === 'wrz-usun') wrzUsunKlik(id, v);
     else if (a === 'wn-zatwierdz') wnDecyzja(id, 'zatwierdz');
     else if (a === 'wn-wycofaj') wnDecyzja(id, 'wycofaj');
