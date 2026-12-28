@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-23 19:50 · 1869bd1">
+<meta name="zdzislaw-wersja" content="2026-12-28 10:19 · 09291d0">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -878,6 +878,12 @@ html.zd.zd-jasny .zd-waz-ogon.zd-waz-laduje{animation-name:zd-waz-laduje-j}
 .zd .zd-waz-koniec[hidden]{display:none}
 .zd .zd-pas-pisz.zd-gra>:not(.zd-waz-koniec){display:none}
 .zd .zd-pas-pisz.zd-gra{padding-left:14px;padding-right:14px}
+/* żarówka kontrolna (wersja 0.28): grupa zablokowana — w dolnym pasku zamiast pola pisania obrazek smutnego ZDZISŁAWA i napis */
+.zd .zd-pas-pisz.zd-ko-blok>:not(.zd-ko){display:none}
+.zd .zd-ko{display:flex;flex-direction:column;align-items:center;gap:8px;padding:2px 0;text-align:center}
+.zd .zd-ko[hidden]{display:none}
+.zd .zd-ko-img{display:block;width:auto;height:clamp(104px,17vh,150px);aspect-ratio:493/620;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+.zd .zd-ko-t{margin:0;font-size:15px;line-height:21px;font-weight:600;color:var(--tekst)}
 /* niski ekran dotykowy (wysokość okna poniżej 680 px): na czas gry pasek rozmowy ustępuje miejsca planszy */
 @media (max-height:679px) and (pointer:coarse){.zd .zd-srodek.zd-w-grze .zd-pas-g{display:none}}
 @media (prefers-reduced-motion:reduce){
@@ -2069,6 +2075,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     var m = String((e && e.message) || e || '');
     if (/BRAK_DOSTEPU/.test(m)) return 'Nie masz jeszcze dostępu do aplikacji ZDZISŁAW — zapytaj kierownika.';
     if (/NAJPIERW_OK/.test(m)) return 'W tej grupie czeka na Ciebie ogłoszenie. Stuknij w nim „OK” — potem napiszesz.';
+    if (/KONTROLKA/.test(m)) return KONTROLKA_ODMOWA;                 // żarówka kontrolna (wersja 0.28): grupa zablokowana
     // Piątka (wersja 0.21)
     if (/PIATKA_TRWA/.test(m)) return 'W tej rozmowie partia Piątki już trwa albo czeka zaproszenie.';
     if (/PIATKA_KOLEJ/.test(m)) return 'Teraz ruch drugiej osoby.';
@@ -3960,6 +3967,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   function ogKomunikat(e) {
     var m = String((e && e.message) || e || '');
     if (/NAJPIERW_OK/.test(m)) return 'W tej grupie czeka na Ciebie inne ogłoszenie. Stuknij w nim „OK” — potem opublikujesz swoje.';
+    if (/KONTROLKA/.test(m)) return 'Ta grupa jest zablokowana — żarówka kontrolna nie działa. Ogłoszenie opublikujesz, gdy żarówka znów zadziała.';
     if (/ZA_DUZO_OGLOSZEN/.test(m)) return 'W tej grupie jest już pięć ogłoszeń. Nowe opublikujesz, gdy któreś minie albo autor je wycofa.';
     if (/NIE_MA:ogloszenie/.test(m)) return 'Tego ogłoszenia już nie ma.';
     if (/NIE_MA:rozmowa/.test(m)) return 'Tej grupy nie ma już na Twojej liście.';
@@ -4538,6 +4546,26 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     }
     return { stan: stan, tekst: tekst, kokpit: kokpit, on: wl, off: !wl, miga: miga, niebieski: niebieski, zielony: zielony, kolo: sygnalKolo(l, potw, pyt, trasa) };
   }
+  /* ── żarówka kontrolna (wersja 0.28, migracja 036): grupa ze strażą „Żarówka nie odpowiada”, w której żarówka kontrolna nie
+     działa — baza podaje, od kiedy grupa jest zablokowana (pole grupy „kontrolka_od”, w „co nowego” — lista „kontrolki”) ── */
+  var KONTROLKA_NAPIS = ['żarówka kontrolna nie działa', '= grupa zablokowana'];      // napis pod obrazkiem — słowa Sławka z 24.12.2026
+  var KONTROLKA_ODMOWA = 'Grupa zablokowana — żarówka kontrolna nie działa. Napiszesz, gdy żarówka znów zadziała.';
+  /** czy grupa stoi zablokowana (r — rozmowa z listy) */
+  function kontrolkaBlokuje(r) { return !!r && r.rodzaj === 'grupa' && typeof r.kontrolka_od === 'string' && r.kontrolka_od !== ''; }
+  /** lista z „co nowego” → { numer grupy: od kiedy }; nie tablica (baza bez 036) → null */
+  function kontrolkiMapa(lista) {
+    if (!Array.isArray(lista)) return null;
+    var m = {};
+    lista.forEach(function (k) { if (k && typeof k.rozmowa === 'number' && typeof k.od === 'string') m[k.rozmowa] = k.od; });
+    return m;
+  }
+  /** opis przełącznika w ustawieniach grupy (wlaczona — przełącznik, od — od kiedy blokada albo null) */
+  function kontrolkaOpis(wlaczona, od) {
+    if (!wlaczona) return { tekst: 'Grupa działa bez względu na żarówkę kontrolną.', stan: '' };
+    return { tekst: 'Gdy żarówka kontrolna w\u00a0pokoju dyspozytora nie odpowiada przez 2\u00a0minuty, grupa się blokuje: nikt w\u00a0niej nie napisze, '
+                    + 'dopóki żarówka nie zadziała albo Architekt nie wyłączy tego przełącznika.',
+             stan: od ? 'Teraz grupa jest zablokowana — od ' + czasKrotki(od) + '.' : '' };
+  }
   /** kod parowania Kokpitu na kartę: { kod: '4831 2207', polecenie: 'sudo kokpit-sygnal paruj 48312207', wazny: '12:13' } */
   function sygnalKod(k) {
     var kod = String((k && k.kod) || '');
@@ -4600,7 +4628,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     SYGNAL_ZYJE: SYGNAL_ZYJE, SYGNAL_CO: SYGNAL_CO, SYGNAL_CISZA: SYGNAL_CISZA, sygnalPolecenie: sygnalPolecenie, sygnalLampa: sygnalLampa,
     sygnalPowitanie: sygnalPowitanie, godzinaSek: godzinaSek, sygnalPotwierdzona: sygnalPotwierdzona, sygnalKlopot: sygnalKlopot, sygnalKarta: sygnalKarta,
     sygnalKod: sygnalKod, sygnalMiga: sygnalMiga, sygnalPytanie: sygnalPytanie, sygnalNaZmiane: sygnalNaZmiane, sygnalFaza: sygnalFaza,
-    sygnalTrasa: sygnalTrasa, sygnalGodzinyTras: sygnalGodzinyTras, sygnalKolo: sygnalKolo };
+    sygnalTrasa: sygnalTrasa, sygnalGodzinyTras: sygnalGodzinyTras, sygnalKolo: sygnalKolo,
+    KONTROLKA_NAPIS: KONTROLKA_NAPIS, KONTROLKA_ODMOWA: KONTROLKA_ODMOWA, kontrolkaBlokuje: kontrolkaBlokuje, kontrolkiMapa: kontrolkiMapa,
+    kontrolkaOpis: kontrolkaOpis };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -8682,6 +8712,13 @@ window.ZdzWiesci = W;
         }
       });
     }
+    // żarówka kontrolna (wersja 0.28): baza podaje zawsze całą listę moich zablokowanych grup — także to, że blokada zniknęła
+    var ko = R.kontrolkiMapa(odp.kontrolki);
+    if (ko) (S.start.rozmowy || []).forEach(function (r) {
+      if (r.rodzaj !== 'grupa') return;
+      var jest = ko[r.id] || null;
+      if ((r.kontrolka_od || null) !== jest) { r.kontrolka_od = jest; zmiana = true; }
+    });
     if (dzw && !S.al.lista.length) zagraj(dzw);          // własny dźwięk: jeden na jedno „co nowego”; przy alarmie gra sam alarm (ekran alarmu), nie wiadomości
     S.zn = Math.max(S.zn, odp.znacznik || 0);
     S.czas = odp.teraz || S.czas;
@@ -8727,6 +8764,7 @@ window.ZdzWiesci = W;
     var pole = $('#zd-pole'), tekst = pole ? pole.value.trim() : '', zal = S.wybrana === 'z' ? [] : S.zal;
     zamknijWzmianki();
     if (zaZaslona()) return;                                          // ogłoszenie czeka na „OK”: w tej grupie się nie pisze
+    if (kontrolkaZablokowana(S.wybrana)) return;                     // żarówka kontrolna nie działa: grupa zablokowana (wersja 0.28)
     if (zal.some(function (x) { return x.stan === 'robie'; })) return;   // zdjęcie jeszcze się przygotowuje
     zal = zal.filter(function (x) { return x.stan === 'gotowe'; });
     if (!tekst && !zal.length) return;
@@ -11045,6 +11083,22 @@ window.ZdzWiesci = W;
   function baza015() { return !!S.baza015; }
   function terazBazy() { return Date.now() + (S.og.zegar || 0); }
   function zaZaslona() { var r = typeof S.wybrana === 'number' ? rozmowa(S.wybrana) : null; return !!(r && r.blokada); }
+  /* ───────────── żarówka kontrolna (wersja 0.28, 24.12.2026, migracja 036) ─────────────
+     Grupa ze strażą „Żarówka nie odpowiada” (przełącznik Architekta w „Ustawieniach grupy”), w której żarówka kontrolna
+     w pokoju dyspozytora nie działa, stoi zablokowana: zamiast pola pisania obrazek smutnego ZDZISŁAWA z przepaloną żarówką
+     na ekranie głównym i napis „żarówka kontrolna nie działa = grupa zablokowana”. Wiadomości nad nim widać dalej; „OK”
+     i reakcje działają. Stan podaje baza: pole grupy „kontrolka_od” przy starcie i lista „kontrolki” w „co nowego” (zawsze
+     cała — strona widzi też koniec blokady). Wysłania i tak odmawia baza („KONTROLKA”). Baza bez 036: grupy nie mają pola
+     „kontrolka” — nie ma ani przełącznika, ani blokady. */
+  function baza036() { return ((S.start && S.start.rozmowy) || []).some(function (r) { return 'kontrolka' in r; }); }
+  function kontrolkaZablokowana(id) { return typeof id === 'number' && R.kontrolkaBlokuje(rozmowa(id)); }
+  function kontrolkaUklad() {
+    var dol = document.querySelector('.zd-pas-pisz'), panel = $('#zd-kontrolka'), blok = kontrolkaZablokowana(S.wybrana);
+    if (!dol || !panel || dol.classList.contains('zd-ko-blok') === blok) return;
+    dol.classList.toggle('zd-ko-blok', blok);
+    panel.hidden = !blok;
+    if (blok) { zamknijWzmianki(); zamknijGify(false); var pole = $('#zd-pole'); if (pole && document.activeElement === pole) pole.blur(); }
+  }
   function mojeGrupy() {
     var j = ja();
     return S.start && j ? R.ulozListe(S.start.rozmowy, S.start.osoby, j.id, '').grupy : [];
@@ -11546,8 +11600,8 @@ window.ZdzWiesci = W;
   /* ───────────── grupy: ustawienia (Architekt) ───────────── */
   function otworzGrupe(r) {
     S.karta = null; S.odczyt = null;
-    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, gdzie: r.gdzie === true, blad: '', praca: false, pewny: false }
-      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, gdzie: false, blad: '', praca: false, pewny: false };
+    S.grupa = r ? { id: r.id, nazwa: r.nazwa, nazwa0: r.nazwa, kto: r.kto, zespoly: (r.zespoly || []).slice(), osoby: (r.dopisane || []).slice(), znak: r.znak, kolor: r.kolor || null, emoji: R.grupaEmoji(r.emoji) || null, gdzie: r.gdzie === true, kontrolka: r.kontrolka === true, blad: '', praca: false, pewny: false }
+      : { id: null, nazwa: '', nazwa0: '', kto: 'zespoly', zespoly: [], osoby: [], znak: 'osoby', kolor: null, emoji: null, gdzie: false, kontrolka: false, blad: '', praca: false, pewny: false };
     S.widok = 'panel';
     render();
     var p = $('#zd-g-nazwa');
@@ -11568,6 +11622,10 @@ window.ZdzWiesci = W;
       if (baza017() && (r.gdzie === true) !== !!g.gdzie) {                    // pytanie „gdzie” w tej grupie (wersja 0.16)
         g.id = r.id;
         await baza.rpc('zdzislaw_grupa_gdzie', { p_id: r.id, p_wlacz: !!g.gdzie });
+      }
+      if (baza036() && (r.kontrolka === true) !== !!g.kontrolka) {           // żarówka kontrolna w tej grupie (wersja 0.28)
+        g.id = r.id;
+        await baza.rpc('zdzislaw_grupa_kontrolka', { p_id: r.id, p_wlacz: !!g.kontrolka });
       }
       S.grupa = null;
       await wczytajStart();
@@ -12750,6 +12808,15 @@ window.ZdzWiesci = W;
         '<p class="zd-tekst" data-test="g-gdzie-opis">' + (g.gdzie ? 'Wiadomość „gdzie” z\u00a0kodem zamówienia pokazuje każdemu w\u00a0tej grupie adres dowozu oraz kierowcę i\u00a0jego numer.'
           : 'Kod zamówienia pokazuje w\u00a0tej grupie zwykłą kartę — bez adresu i\u00a0kierowcy.') + '</p>';
     }
+    if (baza036()) {            // żarówka kontrolna (wersja 0.28): grupa blokuje się, gdy żarówka kontrolna nie działa
+      var rk = g.id ? rozmowa(g.id) : null, ko = R.kontrolkaOpis(g.kontrolka, g.kontrolka && rk && rk.kontrolka === true ? rk.kontrolka_od : null);
+      h += '<span class="zd-pole-et" id="zd-g-ko-et">Żarówka nie odpowiada</span><div class="zd-seg zd-seg-2" role="group" aria-labelledby="zd-g-ko-et" data-test="g-kontrolka">' +
+        [['nie', 'Wyłączone'], ['tak', 'Włączone']].map(function (x) {
+          return '<button type="button" data-a="g-kontrolka" data-v="' + x[0] + '" aria-pressed="' + ((g.kontrolka ? 'tak' : 'nie') === x[0]) + '" data-test="g-kontrolka-' + x[0] + '">' + x[1] + '</button>';
+        }).join('') + '</div>' +
+        '<p class="zd-tekst" data-test="g-kontrolka-opis">' + esc(ko.tekst) + '</p>' +
+        (ko.stan ? '<p class="zd-stan zd-zle" data-test="g-kontrolka-stan">' + esc(ko.stan) + '</p>' : '');
+    }
     if (g.blad) h += '<p class="zd-stan zd-zle" role="alert" data-test="grupa-blad">' + esc(g.blad) + '</p>';
     if (g.id) h += '<button type="button" class="zd-btn zd-btn-m zd-btn-zle" data-a="g-wylacz" data-test="grupa-wylacz"' + (g.praca ? ' disabled' : '') + '>' + (g.pewny ? 'Na pewno? Stuknij jeszcze raz' : 'Wyłącz grupę') + '</button>';
     return h + '</form>';
@@ -12819,6 +12886,9 @@ window.ZdzWiesci = W;
       '<div class="zd-wzm-l" id="zd-wzm" role="listbox" aria-label="Oznacz osobę" data-test="wzm-lista" hidden></div>' +
       '<div class="zd-odp" id="zd-odp" hidden></div>' +
       '<div class="zd-pi-pas" id="zd-pi-pas" data-test="pi-pas" hidden></div>' +
+      '<div class="zd-ko" id="zd-kontrolka" role="status" data-test="kontrolka" hidden><img class="zd-ko-img" src="obrazy/zarowka.webp" width="493" height="620"' +
+      ' alt="Smutny ZDZISŁAW. Na ekranie głównym przepalona żarówka." draggable="false" data-test="kontrolka-obrazek"><p class="zd-ko-t" data-test="kontrolka-napis">' +
+      R.KONTROLKA_NAPIS.map(esc).join('<br>') + '</p></div>' +
       '<div class="zd-zal" id="zd-zal" role="group" aria-label="Zdjęcia i GIF-y do wysłania" hidden></div><form class="zd-pisz" id="zd-pisz">' +
       '<button type="button" class="zd-zdj zd-gifb" id="zd-gifb" data-a="gif-otworz" aria-label="Dodaj GIF" aria-haspopup="dialog" aria-expanded="false" data-test="gif" hidden>' + IK.gif + '</button>' +
       '<button type="button" class="zd-zdj" data-a="zdjecie" aria-label="Dodaj zdjęcie" data-test="zdjecie">' + IK.zdjecie + '</button>' +
@@ -12912,6 +12982,7 @@ window.ZdzWiesci = W;
     ustaw($('#zd-ja'), htmlJa());
     ustaw($('#zd-pas'), htmlPas());
     graUklad();
+    kontrolkaUklad();
     var zwoj = $('#zd-wiad'), bylo = zwoj.scrollTop, odDolu = zwoj.scrollHeight - bylo - zwoj.clientHeight;
     var akt = document.activeElement, fokusRb = akt && akt.classList && akt.classList.contains('zd-rb') ? akt.getAttribute('data-id') : null;
     // Pole kwoty albo powodu (formularz i karta wniosku). Rysowanie, które nie jest odpowiedzią na ruch osoby (nowa
@@ -13209,9 +13280,10 @@ window.ZdzWiesci = W;
     else if (g && a === 'g-kolor') { g.kolor = v === 'mieta' ? null : v; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-emoji') { g.emoji = R.grupaEmoji(v) || null; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-gdzie') { g.gdzie = v === 'tak'; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
+    else if (g && a === 'g-kontrolka') { g.kontrolka = v === 'tak'; g.pewny = false; g.nazwa0 = g.nazwa; render(); }
     else if (g && a === 'g-osoba') wyborWGrupie(b, g.osoby, id);
     // przycisk zniknął przy rysowaniu (ta sama część ekranu narysowana od nowa): fokus wraca na jego następcę
-    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-gdzie' || a === 'g-wylacz' || a === 'motyw' || a === 'przyd-usun' || a === 'wn-sposob' || a === 'wn-odrzut-anuluj' || a === 'og-wycofaj' || a === 'og-wycofaj-nie')) {
+    if (!root.contains(b) && (a === 'zam' || a === 'historia' || a === 'g-kto' || a === 'g-kolor' || a === 'g-emoji' || a === 'g-gdzie' || a === 'g-kontrolka' || a === 'g-wylacz' || a === 'motyw' || a === 'przyd-usun' || a === 'wn-sposob' || a === 'wn-odrzut-anuluj' || a === 'og-wycofaj' || a === 'og-wycofaj-nie')) {
       var n = root.querySelector(a === 'wn-odrzut-anuluj' ? selektor('wn-odrzuc', null, id) : a === 'og-wycofaj' ? selektor('og-wycofaj-nie') : a === 'og-wycofaj-nie' ? selektor('og-wycofaj') : selektor(a, a === 'motyw' ? null : v, id));
       if (n) n.focus({ preventScroll: true });
     }

@@ -47,6 +47,11 @@ Aplikacja załogi Pracowni Sushi w dysza.app — komunikator firmy, wersja na ko
   świeci na zmianę. Karta pokazuje, kto i kiedy przełączył lampkę, czy Kokpit to potwierdził i co jeszcze świeci.
   Katalog kokpit/ — instalator dodatku Kokpitu: jawny (adres bazy i klucz strony jak w index.html), hasła losuje Kokpit
   przy instalacji.
+- **Żarówka nie odpowiada** — przełącznik Architekta w ustawieniach grupy (na start wyłączony). Gdy włączony, a żarówka
+  kontrolna w pokoju dyspozytora nie odpowiada przez 2 minuty (Kokpit zgłasza brak żarówki, modułu Zigbee albo odpowiedzi),
+  grupa się blokuje: zamiast pola pisania stoi obrazek smutnego ZDZISŁAWA z przepaloną żarówką i napis „żarówka kontrolna
+  nie działa = grupa zablokowana”; wiadomości czyta się dalej, „OK” i reakcje działają. Odblokowuje żarówka, która znów
+  odpowiada, albo przełącznik OFF. Architekt dostaje powiadomienie o blokadzie.
 - **Przycisk „Wstecz”** — w telefonie z Androidem i w przeglądarce zamyka to, co na wierzchu (powiększone zdjęcie, pasek reakcji,
   wybór GIF-a), potem wraca ze szczegółów do rozmowy i z rozmowy do listy; dopiero z listy wychodzi z aplikacji.
 - **Aplikacja na Androida** — plik do instalacji i trzy kroki: zdzislaw.dysza.app/android/ (ramka na tę stronę; logowanie i powiadomienia
@@ -76,4 +81,4 @@ Powiadomienia wysyła funkcja `zdzislaw-push`: do przeglądarek drogą Web Push 
 do aplikacji na iPhone'a i iPada drogą Apple — w obu tylko „kto pisze i gdzie”, bez treści wiadomości.
 O pojedyncze zamówienie, którego baza jeszcze nie zna, pyta DYSZĘ funkcja `zdzislaw-zamowienie`.
 
-Wersja 2026-12-23 19:50 · 1869bd1
+Wersja 2026-12-28 10:19 · 09291d0
