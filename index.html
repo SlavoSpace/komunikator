@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-28 10:19 · 09291d0">
+<meta name="zdzislaw-wersja" content="2026-12-28 16:38 · 1465d89">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -177,6 +177,19 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-foto:focus-visible{outline-offset:-3px}
 .zd .zd-foto img{display:block;width:100%;height:100%;object-fit:cover}
 .zd .zd-foto-p{align-self:stretch;padding:6px 10px 6px;white-space:pre-wrap}
+/* wersja 0.29: zdjęcie zamienione na kwiatek — kafel o wymiarach zdjęcia z jednym kwiatkiem; zdjęcie sprawdzane — puste miejsce */
+.zd .zd-foto-k{cursor:default;user-select:none;-webkit-user-select:none}
+.zd .zd-foto-k span{display:block;line-height:1}
+.zd .zd-foto-s{cursor:default}
+/* karta „Zdjęcia — automat” (Architekt): lista zamienionych zdjęć */
+.zd .zd-czyt-l{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.zd .zd-czyt-w{display:flex;align-items:center;gap:10px}
+.zd .zd-czyt-m{flex:none;width:64px;height:64px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--tekst) 10%,transparent)}
+.zd .zd-czyt-m img{display:block;width:100%;height:100%;object-fit:cover}
+.zd .zd-czyt-o{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--tekst2)}
+.zd .zd-czyt-o b{font-weight:600;color:var(--tekst);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-czyt-o span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zd .zd-czyt-w .zd-btn{flex:none;width:auto;min-width:112px}
 /* krótka informacja o zamówieniu z DYSZY: pod dymkiem, po stronie autora */
 .zd .zd-zam-w{padding-left:44px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .zd .zd-moja .zd-zam-w{padding:0 44px 0 0;align-items:flex-end}
@@ -2220,6 +2233,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (!o) return '';
     var t = String(o.tresc || '').replace(/\s+/g, ' ').trim();
     if (o.ogloszenie) t = t ? 'Ogłoszenie: ' + t : 'Ogłoszenie';
+    else if (o.zdjecie && o.foto === 'kwiatek') t = t ? KWIATEK + ' ' + t : KWIATEK;      // zdjęcie zamienione na kwiatek (wersja 0.29)
     else if (o.zdjecie) t = t ? 'Zdjęcie: ' + t : 'Zdjęcie';
     if (o.gif) t = t ? 'GIF: ' + t : 'GIF';
     if (o.autor === jaId) return 'Ty: ' + t;
@@ -3247,7 +3261,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   function cytat(o, osoby, jaId) {
     o = o || {};
     var os = osoby && osoby[o.autor], t = String(o.tresc || '').replace(/\s+/g, ' ').trim();
-    if (o.zdjecie) t = t ? 'Zdjęcie: ' + t : 'Zdjęcie';
+    if (o.zdjecie && o.kwiatek) t = t ? KWIATEK + ' ' + t : KWIATEK;      // zdjęcie zamienione na kwiatek (wersja 0.29)
+    else if (o.zdjecie) t = t ? 'Zdjęcie: ' + t : 'Zdjęcie';
     if (o.gif) t = t ? 'GIF: ' + t : 'GIF';
     return { kto: o.autor === jaId ? 'Ty' : (os && os.imie) || 'Ktoś', tekst: t.length > 120 ? t.slice(0, 119) + '…' : t };
   }
@@ -4546,6 +4561,90 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     }
     return { stan: stan, tekst: tekst, kokpit: kokpit, on: wl, off: !wl, miga: miga, niebieski: niebieski, zielony: zielony, kolo: sygnalKolo(l, potw, pyt, trasa) };
   }
+  /* ── zdjęcie z brzydkim słowem → kwiatek (wersja 0.29, migracja 038) ──
+     Automat na serwerze firmy czyta napisy na zdjęciach, a baza przepuszcza je przez ten sam filtr co wiadomości. Stan zdjęcia
+     stoi w opisie wiadomości (zdjecie.stan): „czeka” — sprawdzane (u odbiorców puste miejsce, plik zamknięty przez bazę; nadawca
+     widzi swoje zdjęcie), „zalegle” — widoczne, sprawdzi się później, „kwiatek” — zamienione (ścieżek plików nie ma), brak pola —
+     jak dotąd. Strona dopytuje bazę o stany osobną funkcją (zdzislaw_zdjecia_stany). */
+  var KWIATEK = '\uD83C\uDF3C';
+  var FOTO_ZALEGLE_CO = 30000;      // co ile strona dopytuje o zdjęcia widoczne, ale jeszcze niesprawdzone
+  var FOTO_MAKS = 200;              // najwięcej numerów w jednym pytaniu (limit funkcji bazy)
+  /** stan zdjęcia z opisu wiadomości: 'czeka' | 'zalegle' | 'kwiatek' | '' (sprawdzone albo bez automatu) */
+  function fotoStan(z) {
+    var st = z && z.stan;
+    return st === 'czeka' || st === 'zalegle' || st === 'kwiatek' ? st : '';
+  }
+  /** czy zdjęcie jest dla mnie zamknięte: czeka na sprawdzenie i nie ja je wysłałem */
+  function fotoZamkniete(m, jaId) {
+    return !!m && fotoStan(m.zdjecie) === 'czeka' && m.autor !== jaId;
+  }
+  /** wielkość kwiatka w kaflu zdjęcia: 96 px, w małym kaflu mniej (zostaje margines 12 px z każdej strony), nie mniej niż 24 px */
+  function fotoKwiatekPx(w, h) {
+    return Math.max(24, Math.min(96, Math.min(Number(w) || 0, Number(h) || 0) - 24));
+  }
+  /** O które wiadomości zapytać bazę: zdjęcia, które czekają (zawsze), zaległe (gdy minęło 30 s od poprzedniego pytania)
+      i ostatnie wiadomości rozmów ze zdjęciem o nieznanym stanie (podgląd na liście). wiad: { rozmowa: { lista } },
+      rozmowy: lista z bazy (pole „ostatnia”). Zwraca { ids (najwyżej 200, od najnowszych), zalegle: czy pytanie obejmuje zaległe } */
+  function fotoDoSprawdzenia(wiad, rozmowy, teraz, zalegleKiedy) {
+    var czeka = {}, zalegle = {}, zZaleglymi = (Number(teraz) || 0) - (Number(zalegleKiedy) || 0) >= FOTO_ZALEGLE_CO;
+    var wez = function (id, st) { if (typeof id !== 'number') return; if (st === 'czeka') czeka[id] = true; else if (st === 'zalegle') zalegle[id] = true; };
+    Object.keys(wiad || {}).forEach(function (k) {
+      ((wiad[k] && wiad[k].lista) || []).forEach(function (m) { if (m && m.zdjecie) wez(m.id, fotoStan(m.zdjecie)); });
+    });
+    (rozmowy || []).forEach(function (r) {
+      var o = r && r.ostatnia;
+      if (!o || !o.zdjecie || typeof o.id !== 'number') return;
+      if (o.foto === undefined) czeka[o.id] = true;                  // z listy rozmów baza podaje tylko „jest zdjęcie” — stan trzeba dopytać
+      else wez(o.id, o.foto);
+    });
+    var ids = Object.keys(czeka).map(Number), jest = ids.length > 0 || zZaleglymi && Object.keys(zalegle).length > 0;
+    if (zZaleglymi) Object.keys(zalegle).forEach(function (k) { if (!czeka[k]) ids.push(Number(k)); });
+    ids.sort(function (a, b) { return b - a; });
+    return { ids: jest ? ids.slice(0, FOTO_MAKS) : [], zalegle: zZaleglymi && Object.keys(zalegle).length > 0 };
+  }
+  /** Odpowiedź bazy ([{ id, zdjecie }]) na wiadomości w pamięci strony i na listę rozmów. O co pytałem, a baza nie oddała
+      (wiadomość nie moja albo bez zdjęcia) — uznaję za sprawdzone. Zwraca { zmiana, kwiatki: [wiadomości, które stały się kwiatkiem] } */
+  function fotoZastosuj(wiad, rozmowy, pytane, odp) {
+    var mapa = {}, zmiana = false, kwiatki = [];
+    (Array.isArray(odp) ? odp : []).forEach(function (x) { if (x && typeof x.id === 'number') mapa[x.id] = x.zdjecie || null; });
+    var pytaneMapa = {};
+    (pytane || []).forEach(function (id) { pytaneMapa[id] = true; });
+    Object.keys(wiad || {}).forEach(function (k) {
+      ((wiad[k] && wiad[k].lista) || []).forEach(function (m) {
+        if (!m || !m.zdjecie || !(m.id in mapa) || !mapa[m.id]) return;
+        var bylo = fotoStan(m.zdjecie), jest = fotoStan(mapa[m.id]);
+        if (bylo === jest) return;
+        if (jest === 'kwiatek') kwiatki.push({ id: m.id, zdjecie: m.zdjecie });
+        m.zdjecie = mapa[m.id];
+        zmiana = true;
+      });
+    });
+    (rozmowy || []).forEach(function (r) {
+      var o = r && r.ostatnia;
+      if (!o || !o.zdjecie || !pytaneMapa[o.id]) return;
+      var st = o.id in mapa ? fotoStan(mapa[o.id]) : '';
+      if (o.foto !== st) { o.foto = st; zmiana = true; }
+    });
+    return { zmiana: zmiana, kwiatki: kwiatki };
+  }
+  /** opis stanu automatu dla karty Architekta: { stan: 'wylaczony' | 'pracuje' | 'milczy', napis } */
+  function fotoAutomatOpis(s, teraz) {
+    if (!s) return { stan: 'brak', napis: '' };
+    if (!s.wlaczony) return { stan: 'wylaczony', napis: 'Wyłączony — zdjęcia przechodzą jak dotąd, bez sprawdzania.' };
+    if (s.zyje) return { stan: 'pracuje', napis: 'Włączony · serwer odpowiada' + (s.wersja ? ' · automat ' + s.wersja : '') };
+    var kiedy = s.ostatnio ? Date.parse(s.ostatnio) : NaN, min = isFinite(kiedy) ? Math.max(1, Math.round(((Number(teraz) || Date.now()) - kiedy) / 60000)) : null;
+    return { stan: 'milczy', napis: 'Włączony · serwer nie odpowiada' + (min == null ? ' (jeszcze się nie zgłosił)' : min < 120 ? ' od ' + min + ' min' : ' od ' + Math.round(min / 60) + ' godz.') +
+      ' — zdjęcia przechodzą od razu i sprawdzą się po jego powrocie.' };
+  }
+  /** liczby automatu w jednym wierszu: „Sprawdzone 12 · zamienione 1 · w kolejce 0 · średnio 2,3 s” */
+  function fotoAutomatLiczby(s) {
+    if (!s) return '';
+    var cz = ['Sprawdzone ' + (s.sprawdzone || 0), 'zamienione ' + (s.zamienione || 0), 'w kolejce ' + (s.w_kolejce || 0)];
+    if (s.srednio_ms != null) cz.push('średnio ' + (Math.round(s.srednio_ms / 100) / 10).toFixed(1).replace('.', ',') + ' s');
+    if (s.bledy) cz.push('nieprzeczytane ' + s.bledy);
+    return cz.join(' · ');
+  }
+
   /* ── żarówka kontrolna (wersja 0.28, migracja 036): grupa ze strażą „Żarówka nie odpowiada”, w której żarówka kontrolna nie
      działa — baza podaje, od kiedy grupa jest zablokowana (pole grupy „kontrolka_od”, w „co nowego” — lista „kontrolki”) ── */
   var KONTROLKA_NAPIS = ['żarówka kontrolna nie działa', '= grupa zablokowana'];      // napis pod obrazkiem — słowa Sławka z 24.12.2026
@@ -4630,7 +4729,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     sygnalKod: sygnalKod, sygnalMiga: sygnalMiga, sygnalPytanie: sygnalPytanie, sygnalNaZmiane: sygnalNaZmiane, sygnalFaza: sygnalFaza,
     sygnalTrasa: sygnalTrasa, sygnalGodzinyTras: sygnalGodzinyTras, sygnalKolo: sygnalKolo,
     KONTROLKA_NAPIS: KONTROLKA_NAPIS, KONTROLKA_ODMOWA: KONTROLKA_ODMOWA, kontrolkaBlokuje: kontrolkaBlokuje, kontrolkiMapa: kontrolkiMapa,
-    kontrolkaOpis: kontrolkaOpis };
+    kontrolkaOpis: kontrolkaOpis,
+    KWIATEK: KWIATEK, FOTO_ZALEGLE_CO: FOTO_ZALEGLE_CO, fotoStan: fotoStan, fotoZamkniete: fotoZamkniete, fotoKwiatekPx: fotoKwiatekPx,
+    fotoDoSprawdzenia: fotoDoSprawdzenia, fotoZastosuj: fotoZastosuj, fotoAutomatOpis: fotoAutomatOpis, fotoAutomatLiczby: fotoAutomatLiczby };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7950,6 +8051,7 @@ window.ZdzWiesci = W;
     sy: syPusty(),                                       // sygnał (wersja 0.27): lampki z bazy, chwila bazy, czy Architekt
     zal: [], zalInne: {}, zalUwaga: '', foto: null, zam: {}, zamOk: true, zamSzukaj: true, gdzie: {}, gdzieOk: true, reak: null,
     gify: null, gifUst: null, gifKarta: null,           // GIF-y: otwarty wybierak, ustawienia z bazy, stan karty ustawień Architekta
+    czyt: null,                                          // automat zdjęć (wersja 0.29): stan z bazy, lista zamienionych zdjęć i stan karty Architekta
     odp: null,                                           // wiadomość, na którą właśnie odpowiadam: { id, autor, tresc, zdjecie, gif }
     przyd: null,                                         // karta przydomka w użyciu: { kto: 'ja' | id osoby, formularz, tekst, praca, blad, pewny }
     ust: false,                                          // okno ustawień otwarte (znak promieniowania w nagłówku, wersja 0.13)
@@ -8244,6 +8346,7 @@ window.ZdzWiesci = W;
     zamknijFoto(); zamknijReakcje(); zwolnijZdjecia();
     S.zal = []; S.zalInne = {}; S.zalUwaga = ''; S.zam = {}; S.zamOk = true; S.zamSzukaj = true; clearTimeout(zamCzas); S.gdzie = {}; S.gdzieOk = true;
     S.gify = null; S.gifUst = null; S.gifKarta = null; S.odp = null; S.przyd = null; S.ust = false; Gify.wyczysc();
+    S.czyt = null; FOTO = fotoPusty();                                         // automat zdjęć: stan karty i pytania o stany zdjęć znikają razem z ekranem aplikacji
     uciszZdzislawa();
     S.wn = pustyWn(); zalegaRozmowa = '';
     S.pi = pustyPi(); if (window.ZdzPiatka) window.ZdzPiatka.ustaw(null);      // Piątka: partie i plansza znikają razem z ekranem aplikacji
@@ -8455,6 +8558,7 @@ window.ZdzWiesci = W;
       if (typeof S.wybrana === 'number' && !rozmowa(S.wybrana)) { S.wybrana = 'z'; S.grupa = null; S.odczyt = null; }
       if (S.odczyt && S.odczyt.stan !== 'laduje') odczytWczytaj(S.odczyt);      // skład grupy mógł się zmienić: otwarta lista „Kto przeczytał” czyta się od nowa
       wczytajGify();
+      wczytajCzytnik();
       return true;
     } catch (e) { if (koniecSesji(e)) return false; S.blad = R.komunikat(e); return false; }
   }
@@ -8615,7 +8719,7 @@ window.ZdzWiesci = W;
       if (m.wniosek) wnZapamietaj(m.wniosek);
       if (m.piatka) piZapamietaj(m.piatka);
       if (m.rozmowa === S.wybrana && m.autor !== mojeId) wOtwartej = true;
-      if (!r.ostatnia || r.ostatnia.id < m.id) r.ostatnia = { id: m.id, autor: m.autor, tresc: String(m.tresc).slice(0, 160), utworzono: m.utworzono, zdjecie: !!m.zdjecie, ogloszenie: !!m.ogloszenie };
+      if (!r.ostatnia || r.ostatnia.id < m.id) r.ostatnia = { id: m.id, autor: m.autor, tresc: String(m.tresc).slice(0, 160), utworzono: m.utworzono, zdjecie: !!m.zdjecie, foto: R.fotoStan(m.zdjecie), ogloszenie: !!m.ogloszenie };
       var w = S.wiad[m.rozmowa];
       if (w && w.wczytane) w.lista = scal(w.lista, [m]);
       // licznik: cudza wiadomość nowsza niż policzone na liście i niż moje „przeczytane”; otwarta rozmowa nie miga licznikiem
@@ -8733,6 +8837,7 @@ window.ZdzWiesci = W;
     if (zmiana && typeof S.wybrana === 'number') oznaczPrzeczytane(S.wybrana);
     dociagnijZamowienia();
     dociagnijGdzie();
+    dociagnijStanyZdjec();
     planujNowe((odp.wiadomosci || []).length >= 200 ? 50 : document.hidden ? CO_NOWE_W_TLE : CO_NOWE);
   }
 
@@ -8849,7 +8954,7 @@ window.ZdzWiesci = W;
       if (w) w.lista = scal(w.lista, [z]);
       var r = rozmowa(m.rozmowa);
       if (r) {
-        if (!r.ostatnia || r.ostatnia.id < z.id) r.ostatnia = { id: z.id, autor: z.autor, tresc: String(z.tresc).slice(0, 160), utworzono: z.utworzono, zdjecie: !!z.zdjecie, gif: !!z.gif };
+        if (!r.ostatnia || r.ostatnia.id < z.id) r.ostatnia = { id: z.id, autor: z.autor, tresc: String(z.tresc).slice(0, 160), utworzono: z.utworzono, zdjecie: !!z.zdjecie, foto: R.fotoStan(z.zdjecie), gif: !!z.gif };
         r.moje = Math.max(r.moje || 0, z.id);
       }
     } catch (e) {
@@ -8972,6 +9077,7 @@ window.ZdzWiesci = W;
   function otworzFoto(id) {
     var m = wiadomoscPoId(id), el = $('#zd-podglad'), img = $('#zd-podglad-img');
     if (!m || !m.zdjecie || !el) return;
+    if (R.fotoStan(m.zdjecie) === 'kwiatek' || R.fotoZamkniete(m, (ja() || {}).id)) return;      // zamienione albo jeszcze sprawdzane
     var z = m.zdjecie, stan = { id: m.id };
     fotoWroc = m.id;
     S.foto = stan;
@@ -9030,6 +9136,130 @@ window.ZdzWiesci = W;
     var wroc = bylo && fotoWroc != null ? $('#zd-wiad-w ' + selektor(bylo.gif ? 'gif' : 'foto', null, fotoWroc)) : null;
     fotoWroc = null;
     if (wroc) wroc.focus({ preventScroll: true });
+  }
+
+  /* ───────────── zdjęcie z brzydkim słowem → kwiatek (wersja 0.29, 27.12.2026, migracja 038) ─────────────
+     Automat na serwerze firmy czyta napisy na zdjęciach; słowa ocenia baza tym samym filtrem co wiadomości. Strona tylko pokazuje
+     stan z opisu wiadomości (R.fotoStan) i dopytuje bazę, gdy coś się może zmienić: po każdym „co nowego” o zdjęcia, które
+     czekają, co 30 s o zaległe, a po nowej liście rozmów o ostatnie wiadomości ze zdjęciem (podgląd „🌼” na liście).
+     Baza bez migracji 038 nie ma funkcji stanów — strona pyta raz i przestaje; zdjęcia są wtedy jak dotąd. */
+  function fotoPusty() { return { baza: null, wDrodze: false, zalegleKiedy: 0 }; }
+  var FOTO = fotoPusty();
+  async function dociagnijStanyZdjec() {
+    if (FOTO.baza === false || FOTO.wDrodze || S.etap !== 'app' || !S.start) return;
+    var teraz = Date.now(), co = R.fotoDoSprawdzenia(S.wiad, S.start.rozmowy, teraz, FOTO.zalegleKiedy), stan = FOTO;
+    if (!co.ids.length) return;
+    stan.wDrodze = true;
+    if (co.zalegle) stan.zalegleKiedy = teraz;
+    var odp = null;
+    try { odp = await baza.rpc('zdzislaw_zdjecia_stany', { p_wiadomosci: co.ids }); stan.baza = true; }
+    catch (e) {
+      stan.wDrodze = false;
+      if (brakFunkcji(e)) stan.baza = false; else koniecSesji(e);
+      if (stan.baza === false && S.start) { (S.start.rozmowy || []).forEach(function (r) { if (r.ostatnia && r.ostatnia.foto === undefined) r.ostatnia.foto = ''; }); }
+      return;
+    }
+    stan.wDrodze = false;
+    if (FOTO !== stan || S.etap !== 'app' || !S.start) return;        // w międzyczasie wylogowano
+    var w = R.fotoZastosuj(S.wiad, S.start.rozmowy, co.ids, odp);
+    w.kwiatki.forEach(function (k) { fotoZapomnij(k.id, k.zdjecie); });
+    if (w.zmiana) render('stoj');
+  }
+  // zdjęcie stało się kwiatkiem: z pamięci strony znikają jego miniatura i pełny obraz, a otwarty podgląd się zamyka
+  function fotoZapomnij(id, z) {
+    [z && z.miniatura, z && z.sciezka].forEach(function (sc) {
+      if (!sc || !ZDJ[sc]) return;
+      if (ZDJ[sc].url) { try { URL.revokeObjectURL(ZDJ[sc].url); } catch (e) { /* nic */ } }
+      delete ZDJ[sc];
+    });
+    if (S.foto && S.foto.id === id) zamknijFoto();
+    if (S.odp && S.odp.id === id) S.odp.kwiatek = true;
+  }
+  // karta „Zdjęcia — automat” w oknie ustawień (tylko Architekt): stan automatu, wyłącznik, stare zdjęcia do sprawdzenia
+  // i lista zdjęć zamienionych na kwiatek z ostatnich dni — każde można przywrócić, dopóki plik nie został skasowany
+  async function wczytajCzytnik() {
+    var j = ja();
+    if (!j || !j.architekt || FOTO.baza === false) return;
+    var c = S.czyt || (S.czyt = { stan: null, lista: null, praca: '', uwaga: '', zle: false });
+    try { c.stan = await baza.rpc('zdzislaw_czytnik_stan', {}); }
+    catch (e) { if (brakFunkcji(e)) { S.czyt = null; FOTO.baza = false; return; } if (e && e.sesja) return; }      // baza bez migracji 038: bez karty i bez pytań o stany
+    if (S.etap === 'app' && S.ust) render();
+  }
+  function htmlCzytnik() {
+    var j = ja(), c = S.czyt, st = c && c.stan;
+    if (!j || !j.architekt || !st) return '';
+    var o = R.fotoAutomatOpis(st, Date.now()), praca = !!c.praca;
+    var h = '<section class="zd-karta" data-test="czytnik" data-stan="' + o.stan + '"><h2>Zdjęcia — automat</h2>' +
+      '<p class="zd-tekst" data-test="czytnik-stan">' + esc(o.napis) + '</p>' +
+      '<p class="zd-tekst" data-test="czytnik-liczby">' + esc(R.fotoAutomatLiczby(st)) + '</p>' +
+      '<label class="zd-gif-wl"><input type="checkbox" id="zd-czyt-wl" data-test="czytnik-wl"' + (st.wlaczony ? ' checked' : '') + (praca ? ' disabled' : '') + '><span>Automat włączony</span></label>' +
+      (c.uwaga ? '<p class="zd-tekst' + (c.zle ? ' zd-gify-zle' : '') + '" role="status" data-test="czytnik-uwaga">' + esc(c.uwaga) + '</p>' : '') +
+      '<div class="zd-rzad">' +
+      (st.wlaczony && st.bez_stanu > 0 ? '<button type="button" class="zd-btn" data-a="czyt-stare" data-test="czytnik-stare"' + (praca ? ' disabled' : '') + '>' +
+        (c.praca === 'stare' ? 'Dodaję…' : 'Sprawdź starsze zdjęcia (' + st.bez_stanu + ')') + '</button>' : '') +
+      (st.do_przywrocenia > 0 || c.lista ? '<button type="button" class="zd-btn" data-a="czyt-lista" data-test="czytnik-lista-btn"' + (praca ? ' disabled' : '') + '>' +
+        (c.lista ? 'Ukryj zamienione' : 'Pokaż zamienione (' + st.do_przywrocenia + ')') + '</button>' : '') +
+      '</div>';
+    if (c.lista) {
+      h += c.lista.length ? '<ul class="zd-czyt-l" data-test="czytnik-lista">' + c.lista.map(function (x) {
+        var os = S.osoby[x.autor], url = urlZdjecia(x.miniatura);
+        return '<li class="zd-czyt-w" data-test="czytnik-wiersz" data-id="' + esc(x.id) + '">' +
+          '<span class="zd-czyt-m"' + (url ? '' : ' data-czyt-zdj="' + esc(x.miniatura) + '"') + '>' + (url ? '<img src="' + esc(url) + '" alt="" width="64" height="64" draggable="false">' : '') + '</span>' +
+          '<span class="zd-czyt-o"><b>' + esc(x.rodzaj === 'grupa' ? (x.nazwa || 'Grupa') : 'Rozmowa we dwoje') + '</b><span>' + esc((os && os.imie) || 'Ktoś') + ' · ' + esc(czytKiedy(x.utworzono)) + '</span>' +
+          '<span>plik do ' + esc(czytKiedy(x.do)) + '</span></span>' +
+          '<button type="button" class="zd-btn zd-btn-m" data-a="czyt-przywroc" data-id="' + esc(x.id) + '" data-test="czytnik-przywroc"' + (praca ? ' disabled' : '') + '>' + (c.praca === 'p' + x.id ? 'Przywracam…' : 'Przywróć') + '</button></li>';
+      }).join('') + '</ul>' : '<p class="zd-tekst" data-test="czytnik-pusto">Nie ma zdjęć do przywrócenia.</p>';
+    }
+    return h + '<p class="zd-tekst">Automat czyta napisy na zdjęciach i zamienia zdjęcie z brzydkim słowem na kwiatek. Plik zamienionego zdjęcia leży w zamknięciu ' + (st.dni || 7) +
+      ' dni — widzi go tylko Architekt i może zdjęcie przywrócić; potem plik kasuje się sam.</p></section>';
+  }
+  function czytKiedy(t) {
+    var d = new Date(t);
+    if (isNaN(d)) return '';
+    var dwa = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getDate() + '.' + dwa(d.getMonth() + 1) + ', ' + dwa(d.getHours()) + ':' + dwa(d.getMinutes());
+  }
+  // miniatury na liście zamienionych zdjęć: plik czyta tylko Architekt (polityka kubła), strona trzyma go w pamięci jak inne miniatury
+  function dociagnijCzytnik() {
+    var lista = document.querySelectorAll('#zd-ust [data-czyt-zdj]');
+    for (var i = 0; i < lista.length; i++) {
+      var sc = lista[i].getAttribute('data-czyt-zdj');
+      if (!ZDJ[sc]) { ZDJ[sc] = { stan: 'laduje', proby: 0 }; zdjKolejka.push(sc); }
+    }
+    pompujZdjecia();
+  }
+  async function czytnikAkcja(co, id) {
+    var c = S.czyt;
+    if (!c || c.praca) return;
+    if (co === 'lista' && c.lista) { c.lista = null; render(); return; }
+    c.praca = co === 'przywroc' ? 'p' + id : co; c.uwaga = ''; c.zle = false;
+    render();
+    try {
+      if (co === 'wl') {
+        var wl = id === true;                                         // przy przełączniku „id” niesie jego nowe położenie
+        c.stan = await baza.rpc('zdzislaw_czytnik_ustaw', { p_wlaczony: wl });
+        c.uwaga = wl ? 'Automat włączony.' : 'Automat wyłączony.';
+      } else if (co === 'stare') {
+        var ile = await baza.rpc('zdzislaw_czytnik_stare', {});
+        c.uwaga = ile > 0 ? 'Do kolejki trafiło zdjęć: ' + ile + '.' : 'Nie ma starszych zdjęć do sprawdzenia.';
+        c.stan = await baza.rpc('zdzislaw_czytnik_stan', {});
+      } else if (co === 'lista') {
+        c.lista = await baza.rpc('zdzislaw_zdjecia_kwiatki', {});
+      } else if (co === 'przywroc') {
+        await baza.rpc('zdzislaw_zdjecie_przywroc', { p_wiadomosc: Number(id) });
+        c.uwaga = 'Zdjęcie przywrócone.';
+        c.lista = await baza.rpc('zdzislaw_zdjecia_kwiatki', {});
+        c.stan = await baza.rpc('zdzislaw_czytnik_stan', {});
+        var po = await baza.rpc('zdzislaw_zdjecia_stany', { p_wiadomosci: [Number(id)] });      // zdjęcie wraca na miejsce w rozmowach wczytanych na tym urządzeniu
+        if (S.start) R.fotoZastosuj(S.wiad, S.start.rozmowy, [Number(id)], po);
+      }
+    } catch (e) {
+      if (koniecSesji(e)) return;
+      c.uwaga = R.komunikat(e); c.zle = true;
+    }
+    if (S.czyt !== c) return;
+    c.praca = '';
+    render();
   }
 
   /* ───────────── GIF-y: w rozmowie, wybierak nad polem pisania, ustawienia Architekta ───────────── */
@@ -9808,7 +10038,7 @@ window.ZdzWiesci = W;
     var m = wiadomoscPoId(id);
     if (!mozeOdp(m)) return;
     zamknijReakcje(); zamknijGify();
-    S.odp = { id: m.id, autor: m.autor, tresc: String(m.tresc || '').slice(0, 160), zdjecie: !!m.zdjecie, gif: !!m.gif };
+    S.odp = { id: m.id, autor: m.autor, tresc: String(m.tresc || '').slice(0, 160), zdjecie: !!m.zdjecie, kwiatek: R.fotoStan(m.zdjecie) === 'kwiatek', gif: !!m.gif };
     render();
     fokusPola();
   }
@@ -12055,8 +12285,17 @@ window.ZdzWiesci = W;
     return esc(m.tresc);
   }
   // zdjęcie w dymku: miejsce ma od razu właściwe wymiary (rozmowa nie skacze, gdy miniatura dojdzie)
+  // Wersja 0.29: zdjęcie zamienione przez automat — w jego miejscu kafel z jednym kwiatkiem (ten sam znak co w tekście);
+  // zdjęcie, które czeka na sprawdzenie, u odbiorców jest pustym miejscem (plik zamyka baza), a nadawca widzi je jak dotąd
   function htmlZdjecie(m) {
     var z = m.zdjecie, d = R.wDymku(z.mszer || z.szer || 280, z.mwys || z.wys || 210, 280, 320);
+    if (R.fotoStan(z) === 'kwiatek') {
+      return '<div class="zd-foto zd-foto-k" role="img" aria-label="Zdjęcie zamienione na kwiatek" data-test="foto-kwiatek" style="width:' + d.w + 'px;aspect-ratio:' + d.w + '/' + d.h + '">' +
+        '<span aria-hidden="true" style="font-size:' + R.fotoKwiatekPx(d.w, d.h) + 'px">' + R.KWIATEK + '</span></div>';
+    }
+    if (R.fotoZamkniete(m, (ja() || {}).id)) {
+      return '<div class="zd-foto zd-foto-l zd-foto-s" role="img" aria-label="Zdjęcie — sprawdzam" data-test="foto-sprawdzam" style="width:' + d.w + 'px;aspect-ratio:' + d.w + '/' + d.h + '"></div>';
+    }
     var url = z.url || urlZdjecia(z.miniatura), c = !url && z.miniatura ? ZDJ[z.miniatura] : null;
     return '<button type="button" class="zd-foto' + (url ? '' : ' zd-foto-l') + '" data-a="foto" data-id="' + esc(m.id) + '" style="width:' + d.w + 'px;aspect-ratio:' + d.w + '/' + d.h + '"' +
       ' aria-label="Zdjęcie' + (url ? ' — powiększ' : c && c.stan === 'blad' ? ' — nie wczytało się' : ' — wczytuję') + '" data-test="foto"' + (!url && z.miniatura ? ' data-zdj="' + esc(z.miniatura) + '"' : '') + '>' +
@@ -12506,7 +12745,7 @@ window.ZdzWiesci = W;
      „Jest nowa wersja” i komunikat o błędzie zostają widoczne. Zamyka je krzyżyk, znak w nagłówku, Esc, „Wstecz” i kliknięcie obok. */
   function htmlUstawienia() {
     if (!S.d) return '<p class="zd-pusto">Wczytuję…</p>';
-    return htmlPush() + htmlProby() + htmlUrzadzenia() + htmlDzwieki() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() +
+    return htmlPush() + htmlProby() + htmlUrzadzenia() + htmlDzwieki() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() + htmlCzytnik() +
       '<p class="zd-stopka zd-stopka-u" data-test="wersja-ust">wersja ' + esc(WERSJA) + '</p>';
   }
   // karta „Dźwięki” (wersja 0.26): wyłącznik własnych dźwięków aplikacji na tym urządzeniu; bez karty tam, gdzie strona nie gra
@@ -12529,6 +12768,7 @@ window.ZdzWiesci = W;
     if (S.gify) zamknijGify();
     S.ust = true;
     render();
+    wczytajCzytnik();                                                 // Architekt: stan automatu zdjęć świeży przy każdym otwarciu okna
     var x = $('#zd-ust-x');
     if (x) x.focus({ preventScroll: true });
   }
@@ -13092,6 +13332,7 @@ window.ZdzWiesci = W;
     obecnosc();
     rysujReakcje();
     dociagnijZdjecia();
+    dociagnijCzytnik();
     dociagnijPliki();
     dociagnijGify();
     dociagnijZamowienia();
@@ -13224,6 +13465,9 @@ window.ZdzWiesci = W;
     else if (a === 'gif-wybierz') wybierzGif(id);
     else if (a === 'gif-wiecej') { if (S.gify) szukajGify(S.gify.q, true); }
     else if (a === 'gif-ust-sprawdz') sprawdzGifKlucz();
+    else if (a === 'czyt-stare') czytnikAkcja('stare');
+    else if (a === 'czyt-lista') czytnikAkcja('lista');
+    else if (a === 'czyt-przywroc') czytnikAkcja('przywroc', id);
     else if (a === 'odp' || a === 'reak-odp') odpowiedzNa(Number(id));
     else if (a === 'odp-anuluj') anulujOdp(true);
     else if (a === 'wzm-wybierz') wybierzWzmianke(Number(b.getAttribute('data-i')));
@@ -13314,6 +13558,7 @@ window.ZdzWiesci = W;
       ogPlikDla = null; t.value = '';
       return;
     }
+    if (t && t.id === 'zd-czyt-wl') { czytnikAkcja('wl', !!t.checked); return; }      // automat zdjęć (Architekt): przełącznik działa od razu
     if (!t || t.id !== 'zd-plik') return;
     dodajPliki(t.files);
     t.value = '';
