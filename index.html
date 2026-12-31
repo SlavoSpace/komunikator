@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-31 16:15 · a06da14">
+<meta name="zdzislaw-wersja" content="2026-12-31 19:34 · 8e1bcbf">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1424,6 +1424,37 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
   .zd .zd-fn-ps::-webkit-scrollbar{display:block;height:6px}
   .zd .zd-fn-ps::-webkit-scrollbar-thumb{background:var(--ramka);border-radius:3px}
 }
+
+/* ───────────── blok kursora jak w terminalu (wersja 0.30.2, 31.12.2026) ─────────────
+   Prośba Sławka: w polu rozmowy blok kursora jak w terminalu Unix (bash), migający jak na Unix. Blok stoi w polu pisania
+   rozmowy ze ZDZISŁAWEM: w pustym polu na początku, po wpisanym tekście tuż za nim (miejsce liczy strona — kursorUstaw).
+   Komórka znaku: 0,6 em na 1,2 em pisma pola, barwa akcentu (ciemny i jasny motyw bez osobnych reguł). Rytm jak w xterm
+   z włączonym miganiem: 600 ms świeci, 300 ms zgaszony, bez przejść; przy ograniczonym ruchu blok świeci stale.
+   Gdy blok stoi, kursor przeglądarki jest przezroczysty (data-kur); w pustym polu funkcji wzór stoi za blokiem (data-kur="wzor"). */
+.zd .zd-pisz-l{position:relative}
+.zd .zd-kur{position:absolute;left:0;top:0;width:.6em;height:1.2em;background:var(--akcent);pointer-events:none;animation:zd-kur .9s steps(1,end) infinite}
+.zd .zd-kur[hidden]{display:none}
+.zd .zd-kur-m{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none}      /* niewidoczny napis do mierzenia szerokości tekstu pismem pola */
+.zd .zd-kur-m span{white-space:pre}
+@keyframes zd-kur{0%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
+.zd .zd-pisz[data-kur] textarea{caret-color:transparent}
+.zd .zd-pisz[data-kur="wzor"] textarea{text-indent:calc(.6em + 6px)}
+.zd .zd-pisz[data-kur="wzor"] textarea::placeholder{text-indent:calc(.6em + 6px)}      /* iPhone, iPad: wzór pola ma tam własne wcięcie z arkusza systemu — odziedziczone by go nie zmieniło */
+@media (prefers-reduced-motion:reduce){
+  .zd .zd-kur{animation:none}
+}
+
+/* ───────────── „SYSTEM” na liście rozmów (wersja 0.30.2, 31.12.2026) ─────────────
+   Przy głowie ZDZISŁAWA stoi „SYSTEM” — wejście do systemu przez konsolę. Napis ma krój nazwy rozmowy (.zd-w-n); sama nazwa
+   „ZDZISŁAW” zostaje w wierszu dla czytnika ekranu (.zd-ukryte). */
+.zd .zd-w-s{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;line-height:20px;font-weight:600}
+/* Pusty nagłówek kącika ZDZISŁAWA (wersja 0.30.2): tytuł bez napisu trzyma wysokość wiersza, żeby linia pod nagłówkiem stała
+   równo z linią pod nagłówkiem rozmowy (na komputerze nie ma tam przycisku zamknięcia, który by tę wysokość dawał). */
+.zd #zd-ppas h2{min-height:44px}
+/* Napisy schowane dla czytnika ekranu (.zd-ukryte) w tej wersji — nazwa „ZDZISŁAW” w wierszu listy, w obu nagłówkach i nad
+   odpowiedziami — mają punkt odniesienia tuż przy sobie. Bez niego schowany napis w długiej rozmowie stałby poza oknem
+   (nie przewija się razem z rozmową) i cała strona dawałaby się przewijać. */
+.zd .zd-odn,.zd .zd-gr-z{position:relative}
 
 </style>
 </head>
@@ -4863,6 +4894,34 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return l.length === 1 ? { slowo: 'sygnał ' + l[0].id } : { wybor: l };
   }
 
+  /* ── blok kursora jak w terminalu (wersja 0.30.2, 31.12.2026) ──
+     Prośba Sławka z 31.12.2026 (17:27): „Chciałbym aby w polu rozmowy był taki blok kursora jak w terminalu unix (bash)
+     i migał jak na Unix. Zaczynałem od Unix i to będzie fajny easter egg dla mnie i dla załogi.” Blok stoi w polu pisania
+     rozmowy ze ZDZISŁAWEM (tam wpisuje się polecenia): w pustym polu na początku, po wpisanym tekście — tuż za nim, także
+     gdy pole nie ma fokusu. Kursor przeglądarki zostaje tam, gdzie blok nie pokazałby prawdy: tekst w kilku wierszach
+     (albo dłuższy niż wiersz), kursor w środku tekstu, zaznaczenie. Rytm migania jak w xterm z włączonym miganiem
+     (cursorOnTime 600 ms, cursorOffTime 300 ms — te same liczby stoją w modul.css); przy ograniczonym ruchu blok świeci stale.
+     szer, wys — blok w em pisma pola (komórka znaku terminala); odstep — px między blokiem a wzorem pola funkcji;
+     wciecieIos — px, o które iPhone i iPad odsuwają tekst pola wielowierszowego od brzegu (z każdej strony). */
+  var KURSOR = { swieci: 600, zgaszony: 300, szer: 0.6, wys: 1.2, odstep: 6, wciecieIos: 3 };
+  /** O ile system odsuwa tekst pola pisania od jego brzegu ponad dopełnienie ze stylu. iPhone i iPad (każda przeglądarka
+      i aplikacja ze sklepu — wszystkie stoją tam na WebKit) dodają polu wielowierszowemu 3 px z lewej i 3 px z prawej,
+      żeby tekst stał równo z polami jednowierszowymi; styl strony tego nie zdejmie. Pozostałe przeglądarki — nic.
+      rodzaj: 'iphone' | 'ipad' | 'android' | 'komputer' (z urzadzenie()). Wynik: px z jednej strony. */
+  function kursorWciecie(rodzaj) { return rodzaj === 'iphone' || rodzaj === 'ipad' ? KURSOR.wciecieIos : 0; }
+  /** Gdzie stoi blok. s: { czynne, tekst, fokus, start, koniec, szer, blok, miejsce } — czynne: rozmowa ze ZDZISŁAWEM z polem
+      do pisania; start, koniec: zaznaczenie w polu; szer: szerokość tekstu w px; blok: szerokość bloku; miejsce: szerokość
+      wiersza pola. Wynik: null — zwykły kursor przeglądarki; { x } — blok x px od początku tekstu. */
+  function kursorBlok(s) {
+    if (!s || !s.czynne) return null;
+    var t = s.tekst == null ? '' : String(s.tekst);
+    if (!t) return { x: 0 };
+    if (/[\r\n]/.test(t)) return null;
+    if (s.fokus && !(s.start === t.length && s.koniec === t.length)) return null;
+    if (!(s.szer >= 0) || !(s.miejsce > 0) || s.szer + s.blok > s.miejsce) return null;
+    return { x: s.szer };
+  }
+
   glob.ZdzRdzen = { kluczNaBajty: kluczNaBajty, urzadzenie: urzadzenie, wersjaIos: wersjaIos, stanPush: stanPush,
     godzina: godzina, ileTrwalo: ileTrwalo, opisPowiadomienia: opisPowiadomienia, komunikat: komunikat,
     ZESPOLY: ZESPOLY, KOLEJNOSC_ZESPOLOW: KOLEJNOSC_ZESPOLOW, inicjaly: inicjaly, bezOgonkow: bezOgonkow, dniTemu: dniTemu,
@@ -4924,7 +4983,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     KWIATEK: KWIATEK, FOTO_ZALEGLE_CO: FOTO_ZALEGLE_CO, fotoStan: fotoStan, fotoZamkniete: fotoZamkniete, fotoKwiatekPx: fotoKwiatekPx,
     fotoDoSprawdzenia: fotoDoSprawdzenia, fotoZastosuj: fotoZastosuj, fotoAutomatOpis: fotoAutomatOpis, fotoAutomatLiczby: fotoAutomatLiczby,
     FN: FN, FN_GRY: FN_GRY, fnPoId: fnPoId, fnLista: fnLista, fnRzedy: fnRzedy, fnOpis: fnOpis, fnPolecenie: fnPolecenie,
-    fnAlarmUwaga: fnAlarmUwaga, fnAlarmFraza: fnAlarmFraza, fnSygnal: fnSygnal };
+    fnAlarmUwaga: fnAlarmUwaga, fnAlarmFraza: fnAlarmFraza, fnSygnal: fnSygnal,
+    KURSOR: KURSOR, kursorBlok: kursorBlok, kursorWciecie: kursorWciecie };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -8226,6 +8286,10 @@ window.ZdzWiesci = W;
    przechodzą do paska nad polem pisania. Opis: sekcja „pulpit ikon u ZDZISŁAWA” niżej i w rdzen.js. Bez zmian w bazie.
    Wersja 0.30.1 (31.12.2026): w oknie rozmowy ze ZDZISŁAWEM zostają same ikony — bez linijki pod imieniem, bez „Cześć, Imię!”
    nad ikonami, bez zdania pod ikonami; pole pisania jest tam puste (wzór ma tylko pole funkcji). Bez zmian w bazie.
+   Wersja 0.30.2 (31.12.2026): w polu pisania rozmowy ze ZDZISŁAWEM stoi migający blok kursora, jak w terminalu Unix
+   (kursorUstaw; reguła w rdzen.js: kursorBlok). Wejście do systemu przez konsolę: na liście rozmów przy głowie ZDZISŁAWA
+   stoi „SYSTEM”, a w samej rozmowie nie ma napisów „ZDZISŁAW” (nagłówek rozmowy, nagłówek kącika, linijka nad odpowiedziami)
+   — zostają dla czytnika ekranu. Bez zmian w bazie.
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -12432,12 +12496,16 @@ window.ZdzWiesci = W;
   }
 
   /* ───────────── ekran: lista (lewy kafel) ───────────── */
-  function wierszListy(co, wybrany, znak, nazwa, pod, czas, nowe, test, wzm, opisLicznika) {
+  // napis: co stoi na ekranie zamiast nazwy rozmowy (wersja 0.30.2: „SYSTEM” przy głowie ZDZISŁAWA); nazwa zostaje w wierszu
+  // dla czytnika ekranu — rozmowa nazywa się dalej tak samo
+  function wierszListy(co, wybrany, znak, nazwa, pod, czas, nowe, test, wzm, opisLicznika, napis) {
     return '<button type="button" class="zd-w" data-a="wybierz" data-co="' + esc(co) + '"' + (wybrany ? ' aria-current="true"' : '') + ' data-test="' + test + '">' + znak +
-      '<span class="zd-w-t"><span class="zd-w-1"><span class="zd-w-n">' + esc(nazwa) + '</span>' + (czas ? '<span class="zd-czas">' + esc(czas) + '</span>' : '') + '</span>' +
+      '<span class="zd-w-t"><span class="zd-w-1' + (napis ? ' zd-odn' : '') + '">' + (napis ? '<span class="zd-w-n zd-ukryte">' + esc(nazwa) + '</span><span class="zd-w-s" data-test="w-napis">' + esc(napis) + '</span>'
+        : '<span class="zd-w-n">' + esc(nazwa) + '</span>') + (czas ? '<span class="zd-czas">' + esc(czas) + '</span>' : '') + '</span>' +
       '<span class="zd-w-2"><span class="zd-w-p">' + esc(pod) + '</span>' + (wzm && nowe ? '<span class="zd-wzm-znak" role="img" aria-label="Ktoś Cię oznaczył" title="Ktoś Cię oznaczył" data-test="wzm-znak">@</span>' : '') +
       (nowe ? '<span class="zd-licznik" aria-label="' + (opisLicznika || 'Nieprzeczytane') + ': ' + nowe + '" data-test="licznik">' + R.licznik(nowe) + '</span>' : '') + '</span></span></button>';
   }
+  var NAPIS_SYSTEMU = 'SYSTEM';
   function podZdzislawa() {
     if (S.wn.wnioskuje && S.zamOk) return S.karty ? 'Klient, zamówienie, płatność' : 'Zamówienie i zmiana płatności';
     if (S.karty) return S.zamOk ? 'Karta klienta i zamówienie po kodzie' : 'Karta klienta po numerze telefonu';
@@ -12445,7 +12513,9 @@ window.ZdzWiesci = W;
     return 'Twój pomocnik w aplikacji';
   }
   function htmlLista() {
-    var j = ja(), h = wierszListy('z', S.wybrana === 'z', znakZdz(false), 'ZDZISŁAW', podZdzislawa(), '', S.wn.nowe, 'w-zdzislaw', 0, 'Decyzje o Twoich wnioskach');
+    // wersja 0.30.2 (Sławek, 31.12.2026, 19:13): przy głowie ZDZISŁAWA stoi „SYSTEM” — „aby wyglądało to jak wejście do wnętrza
+    // systemu operacyjnego zdzisława przez konsolę”
+    var j = ja(), h = wierszListy('z', S.wybrana === 'z', znakZdz(false), 'ZDZISŁAW', podZdzislawa(), '', S.wn.nowe, 'w-zdzislaw', 0, 'Decyzje o Twoich wnioskach', NAPIS_SYSTEMU);
     if (!S.start || !j) return h;
     var u = R.ulozListe(S.start.rozmowy, S.start.osoby, j.id, S.szukaj);
     if (u.grupy.length || j.architekt) h += '<div class="zd-et" role="presentation">Grupy</div>';
@@ -12480,7 +12550,9 @@ window.ZdzWiesci = W;
     if (w === 'z') {
       // wersja 0.30.1 (Sławek, 31.12.2026): w oknie rozmowy ze ZDZISŁAWEM zostają same ikony — bez linijki pod imieniem, a pole
       // pisania jest puste (bezWzoru); `pole` zostaje opisem pola dla czytnika ekranu, na ekranie go nie widać
-      return { znak: znakZdz(false), tytul: 'ZDZISŁAW', pod: '', bezWzoru: true,
+      // wersja 0.30.2 (Sławek, 31.12.2026, 19:06): w rozmowie ze ZDZISŁAWEM miejsca po napisach „ZDZISŁAW” są puste — dublowały
+      // napis-logo u góry (bezTytulu: tytuł zostaje nagłówkiem dla czytnika ekranu, na ekranie go nie ma)
+      return { znak: znakZdz(false), tytul: 'ZDZISŁAW', bezTytulu: true, pod: '', bezWzoru: true,
         pole: S.wn.wnioskuje && S.zamOk ? (S.karty ? 'Numer, kod albo „Zmiana” i kod' : 'Kod albo „Zmiana” i kod')
           : S.karty ? (S.zamOk ? 'Numer telefonu albo kod zamówienia' : 'Wpisz numer telefonu klienta') : S.zamOk ? 'Wpisz kod zamówienia' : 'Napisz do ZDZISŁAWA' };
     }
@@ -12494,7 +12566,8 @@ window.ZdzWiesci = W;
   function htmlPas() {
     var o = opisWybranej();
     return okr('lista', 'Lista rozmów', IK.wroc, 'zd-tylko-wasko', ' data-test="do-listy"') + o.znak +
-      '<div class="zd-pas-t"><h1 data-test="tytul-rozmowy">' + esc(o.tytul) + '</h1>' + (o.pod ? '<p data-test="pod-tytulem">' + esc(o.pod) + '</p>' : '') + '</div>' +
+      '<div class="zd-pas-t"><h1 data-test="tytul-rozmowy"' + (o.bezTytulu ? ' class="zd-odn"><span class="zd-ukryte">' + esc(o.tytul) + '</span>' : '>' + esc(o.tytul)) + '</h1>' +
+      (o.pod ? '<p data-test="pod-tytulem">' + esc(o.pod) + '</p>' : '') + '</div>' +
       okr('panel', 'Pokaż szczegóły', IK.panel, 'zd-nie-szeroko', ' data-test="do-panelu"');
   }
   function tekstDymka(m) {
@@ -12685,7 +12758,10 @@ window.ZdzWiesci = W;
     return h + '</div>';
   }
   function dymekZdz(wnetrze, test, klasa, atr) {
-    return '<div class="zd-gr"' + (atr || '') + ' data-test="' + (test || 'od-zdzislawa') + '"><div class="zd-linia"><span class="zd-kto">ZDZISŁAW</span></div><div class="zd-rz">' + znakZdz(true) +
+    // 0.30.2: linijki „ZDZISŁAW” nad odpowiedzią nie widać (obok dymka stoi jego głowa); czytnik ekranu dalej słyszy, kto mówi.
+    // Schowany napis musi mieć punkt odniesienia w samej grupie (zd-gr-z): inaczej w długiej rozmowie stałby poza oknem
+    // i cała strona dawałaby się przewijać.
+    return '<div class="zd-gr zd-gr-z"' + (atr || '') + ' data-test="' + (test || 'od-zdzislawa') + '"><div class="zd-ukryte"><span class="zd-kto">ZDZISŁAW</span></div><div class="zd-rz">' + znakZdz(true) +
       '<div class="zd-dymek' + (klasa ? ' ' + klasa : '') + '">' + wnetrze + '</div></div></div>';
   }
   // znaczek Top 100 (moduł Klient, migracja klient_005): miejsce szukanego numeru wśród 100 klientów z największą liczbą
@@ -13502,7 +13578,7 @@ window.ZdzWiesci = W;
         prawa: '<span class="zd-czas" data-test="odczyt-naglowek">' + so.przeczytalo + ' z ' + so.osob + '</span>' + okr('odczyt-zamknij', 'Zamknij listę', IK.zamknij, '', ' data-test="odczyt-zamknij"') };
     }
     if (w === 'z') {
-      return { tytul: 'ZDZISŁAW', prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),
+      return { tytul: 'ZDZISŁAW', bezTytulu: true, prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),      // 0.30.2: nad robotem pusto (jak w nagłówku rozmowy)
         tresc: (S.d ? htmlPowitanie() : '<p class="zd-pusto">Wczytuję…</p>') };
     }
     if (typeof w === 'number' && (r = rozmowa(w)) && r.rodzaj === 'grupa') {
@@ -13557,7 +13633,8 @@ window.ZdzWiesci = W;
       '<button type="button" class="zd-zdj" data-a="zdjecie" aria-label="Dodaj zdjęcie" data-test="zdjecie">' + IK.zdjecie + '</button>' +
       '<input type="file" id="zd-plik" accept="image/*" multiple hidden tabindex="-1" data-test="plik">' +
       '<label class="zd-pisz-l"><span class="zd-ukryte" id="zd-pole-et">Napisz wiadomość</span>' +
-      '<textarea id="zd-pole" rows="1" maxlength="4000" placeholder="Napisz wiadomość" autocomplete="off" aria-autocomplete="list" aria-controls="zd-wzm" data-test="pole"></textarea></label>' +
+      '<textarea id="zd-pole" rows="1" maxlength="4000" placeholder="Napisz wiadomość" autocomplete="off" aria-autocomplete="list" aria-controls="zd-wzm" data-test="pole"></textarea>' +
+      '<span class="zd-kur" id="zd-kur" aria-hidden="true" data-test="kursor" hidden></span><span class="zd-kur-m" aria-hidden="true"><span id="zd-kur-m"></span></span></label>' +
       '<button type="submit" class="zd-wyslij" aria-label="Wyślij" data-test="wyslij">' + IK.wyslij + '</button></form>' +
       '<button type="button" class="zd-btn zd-waz-koniec" id="zd-waz-koniec" data-a="waz-koniec" data-test="waz-koniec" hidden>KONIEC</button>' +
       '<input type="file" id="zd-og-plik" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" hidden tabindex="-1" data-test="og-plik-pole"></div></section>' +
@@ -13608,6 +13685,46 @@ window.ZdzWiesci = W;
     var u = zle ? 'Tego pliku nie umiem otworzyć jako zdjęcia.' : S.zalUwaga;
     return h + (u ? '<span class="zd-zal-u" role="status" data-test="zal-uwaga">' + esc(u) + '</span>' : '');
   }
+  // ── blok kursora jak w terminalu (wersja 0.30.2): pole pisania rozmowy ze ZDZISŁAWEM ──
+  // Szerokość tekstu pismem pola: mierzy ją sama strona na niewidocznym napisie obok pola (#zd-kur-m) — tym samym pismem,
+  // tą samą drogą, którą przeglądarka składa tekst w polu (bez płótna: tam pismo systemowe bywa dobierane inaczej).
+  function kursorSzer(tekst, cs) {
+    var m = $('#zd-kur-m');
+    if (!m) return -1;
+    var st = m.style;
+    if (st.fontSize !== cs.fontSize) st.fontSize = cs.fontSize;
+    if (st.fontFamily !== cs.fontFamily) st.fontFamily = cs.fontFamily;
+    if (st.fontWeight !== cs.fontWeight) st.fontWeight = cs.fontWeight;
+    if (st.fontStyle !== cs.fontStyle) st.fontStyle = cs.fontStyle;
+    if (st.letterSpacing !== cs.letterSpacing) st.letterSpacing = cs.letterSpacing;
+    if (m.textContent !== tekst) m.textContent = tekst;
+    var w = m.getBoundingClientRect().width;
+    return w >= 0 ? w : -1;
+  }
+  // O ile system odsuwa tekst pola od jego brzegu ponad dopełnienie ze stylu: iPhone i iPad — 3 px z każdej strony,
+  // pozostałe — nic (reguła w rdzeniu: R.kursorWciecie). Bez tego blok na iPhonie zachodziłby na ostatnią literę.
+  function kursorWciecie() { return R.kursorWciecie(toUrzadzenie().rodzaj); }
+  // Stawia blok tam, gdzie każe rdzeń (R.kursorBlok), i chowa kursor przeglądarki, gdy blok go zastępuje (modul.css:
+  // data-kur na formularzu; „wzor” — puste pole funkcji: wzór stoi za blokiem). odNowa: miganie zaczyna się od świecenia
+  // (po każdym znaku i po wejściu w pole — jak w terminalu, gdzie kursor nie gaśnie w czasie pisania).
+  function kursorUstaw(odNowa) {
+    var k = $('#zd-kur'), pole = $('#zd-pole'), f = $('#zd-pisz');
+    if (!k || !pole || !f) return;
+    var czynne = S.etap === 'app' && S.wybrana === 'z' && !S.gra && !pole.disabled && !!pole.offsetParent, b = null, cs, em, pl, wc, t = pole.value;
+    if (czynne) {
+      cs = getComputedStyle(pole); em = parseFloat(cs.fontSize) || 15; pl = parseFloat(cs.paddingLeft) || 0; wc = kursorWciecie();
+      b = R.kursorBlok({ czynne: true, tekst: t, fokus: document.activeElement === pole, start: pole.selectionStart, koniec: pole.selectionEnd,
+        szer: t ? kursorSzer(t, cs) : 0, blok: em * R.KURSOR.szer, miejsce: pole.clientWidth - pl - (parseFloat(cs.paddingRight) || 0) - 2 * wc });
+    }
+    var stan = !b ? '' : !t && pole.getAttribute('placeholder') ? 'wzor' : '1';
+    if ((f.getAttribute('data-kur') || '') !== stan) { if (stan) f.setAttribute('data-kur', stan); else f.removeAttribute('data-kur'); }
+    if (!b) { if (!k.hidden) k.hidden = true; return; }
+    k.style.fontSize = em + 'px';
+    k.style.left = (pole.offsetLeft + pl + wc + b.x) + 'px';
+    k.style.top = (pole.offsetTop + (parseFloat(cs.paddingTop) || 0) + ((parseFloat(cs.lineHeight) || 22) - em * R.KURSOR.wys) / 2) + 'px';
+    if (k.hidden) k.hidden = false;
+    if (odNowa) { k.style.animation = 'none'; void k.offsetWidth; k.style.animation = ''; }
+  }
   function dopasujPole() {
     var p = $('#zd-pole');
     if (!p) return;
@@ -13615,6 +13732,7 @@ window.ZdzWiesci = W;
     p.style.height = 'auto';
     p.style.height = Math.min(p.scrollHeight, 140) + 'px';
     if (naKoncu && !pulpitWRozmowie()) zwoj.scrollTop = zwoj.scrollHeight;      // rosnące pole zabiera miejsce rozmowie: kto był na końcu, zostaje na końcu (pulpit ikon stoi od góry)
+    kursorUstaw();                                                    // blok kursora (wersja 0.30.2) idzie za tekstem
   }
   /** przewijanie wiadomości: 'dol' — na koniec; 'zostan' — ta sama wiadomość zostaje na ekranie (doszły starsze, nad nią);
       'stoj' — ekran stoi w miejscu (po „OK” przy ogłoszeniu: odsłonięte wiadomości czyta się od kartki w dół);
@@ -13771,12 +13889,13 @@ window.ZdzWiesci = W;
     }
     var p = htmlPanel(), tresc = $('#zd-ptresc'), gora = tresc.scrollTop;
     $('#zd-prawy').setAttribute('data-test', 'panel-' + p.test);
-    ustaw($('#zd-ppas'), '<h2 data-test="tytul-panelu">' + esc(p.tytul) + '</h2><span class="zd-ppas-p">' + p.prawa + '</span>');
+    ustaw($('#zd-ppas'), '<h2 data-test="tytul-panelu"' + (p.bezTytulu ? ' class="zd-odn"><span class="zd-ukryte">' + esc(p.tytul) + '</span>' : '>' + esc(p.tytul)) + '</h2><span class="zd-ppas-p">' + p.prawa + '</span>');
     if (ustawZPolem(tresc, p.tresc)) tresc.scrollTop = tresc.__test === p.test ? gora : 0;       // pole przydomka narysowane od nowa: fokus i kursor zostają
     tresc.__test = p.test;
     ustaw($('#zd-pdol'), p.dol);
     rysujUstawienia();
     rysujGre();
+    kursorUstaw();                                                    // blok kursora (wersja 0.30.2): po każdym rysowaniu — rozmowa, pole funkcji i gra już ustalone
     poKaciku();
     var n = nieprzeczytane();
     document.title = (n ? '(' + R.licznik(n) + ') ' : '') + 'ZDZISŁAW';
@@ -14044,7 +14163,7 @@ window.ZdzWiesci = W;
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (!t) return;
-    if (t.id === 'zd-pole') { dopasujPole(); sprawdzWzmianke(); if (S.al.uwaga) { S.al.uwaga = null; render(); } if (S.fn && S.fn.uwaga) { S.fn.uwaga = ''; render(); } }
+    if (t.id === 'zd-pole') { dopasujPole(); kursorUstaw(true); sprawdzWzmianke(); if (S.al.uwaga) { S.al.uwaga = null; render(); } if (S.fn && S.fn.uwaga) { S.fn.uwaga = ''; render(); } }
     else if (t.id === 'zd-szukaj') { S.szukaj = t.value; render(); }
     else if (t.id === 'zd-g-nazwa' && S.grupa) S.grupa.nazwa = t.value;
     else if (t.id === 'zd-gify-q' && S.gify) {                        // wybierak GIF-ów: zapytanie pół sekundy po ostatniej literze
@@ -14118,6 +14237,12 @@ window.ZdzWiesci = W;
       if (n === 'click' || /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) sprawdzWzmianke();
     });
   });
+  // blok kursora (wersja 0.30.2) idzie za fokusem pola, za kursorem przeglądarki (środek tekstu, zaznaczenie — blok ustępuje) i za szerokością okna
+  document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'zd-pole') kursorUstaw(true); });
+  document.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'zd-pole') setTimeout(kursorUstaw, 0); });
+  document.addEventListener('selectionchange', function () { if (document.activeElement && document.activeElement.id === 'zd-pole') kursorUstaw(); });
+  ['keyup', 'pointerup', 'select'].forEach(function (n) { document.addEventListener(n, function (e) { if (e.target && e.target.id === 'zd-pole') kursorUstaw(); }, true); });
+  window.addEventListener('resize', function () { if (S.etap === 'app') kursorUstaw(); });
   document.addEventListener('focusout', function (e) {       // pole pisania straciło fokus (nie przez stuknięcie w podpowiedź): lista znika
     if (e.target && e.target.id === 'zd-pole') setTimeout(function () { if (document.activeElement !== $('#zd-pole') && !(S.wzm && S.wzm.fn)) zamknijWzmianki(); }, 200);
   });
