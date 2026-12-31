@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-31 05:32 · e1f0193">
+<meta name="zdzislaw-wersja" content="2026-12-31 16:15 · a06da14">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1337,7 +1337,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 
 /* ───────────── pulpit ikon u ZDZISŁAWA (wersja 0.30, 31.12.2026) ─────────────
    Styl B „Podzespoły” (wybór Sławka z pokazu): rysunek mechanizmu kreską w barwie akcentu, jedna część bursztynowa; oprawa
-   jak okrągłe przyciski nagłówka, z podwójnym pierścieniem. Pulpit stoi w miejscu dawnego powitania: ikony 56 px w równych
+   jak okrągłe przyciski nagłówka, z podwójnym pierścieniem. Pulpit stoi w miejscu dawnego powitania — od wersji 0.30.1 same
+   ikony, bez „Cześć, Imię!” nad nimi i bez zdania pod nimi (prośba Sławka po obejrzeniu 0.30 na telefonie): ikony 56 px w równych
    rzędach, najwyżej 5 w rzędzie; odstęp między ikonami 9–14 px (tyle, ile daje szerokość okna), a gdy i 9 px to za dużo —
    wszystkie ikony maleją razem. Pasek stoi nad polem pisania, gdy w rozmowie jest wynik: ikony 52 px co 70 px, przesuwane
    palcem w bok, w szerokim oknie na środku. Odstępy i wielkość podpisów są dobrane do najciaśniejszej pary sąsiadów
@@ -1345,11 +1346,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
    Znaczek funkcji — w polu pisania, przed tekstem. Barwy ze zmiennych motywu: ciemny i jasny bez osobnych reguł. */
 .zd .zd-wiad-w:has(> .zd-pu:only-child){margin:auto 0}
 .zd .zd-pu{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 2px}
-.zd .zd-pu-cz{font-size:15px;line-height:22px;color:var(--tekst);text-align:center}
 .zd .zd-pu-s{--zd-fn-o:clamp(9px,calc((100% - var(--zd-fn-n)*56px)/max(1,var(--zd-fn-n) - 1)),14px);width:100%;display:flex;flex-direction:column;gap:14px}
 .zd .zd-pu-r{display:flex;justify-content:center;gap:var(--zd-fn-o)}
 .zd .zd-pu-r .zd-fn{flex:0 0 min(56px,calc((100% - (var(--zd-fn-n) - 1)*var(--zd-fn-o))/var(--zd-fn-n)))}
-.zd .zd-pu-uw{max-width:300px;font-size:12px;line-height:16px;color:var(--tekst2);text-align:center;text-wrap:balance}
 .zd .zd-fn{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--tekst2)}
 .zd .zd-fn-k{width:100%;aspect-ratio:1/1;flex:0 0 auto;border-radius:50%;background:var(--tlo);border:1px solid var(--ramka);box-shadow:inset 0 0 0 3px var(--pow),inset 0 0 0 4px var(--ramka);display:flex;align-items:center;justify-content:center}
 .zd .zd-fn-n{font-size:11px;line-height:14px;white-space:nowrap}
@@ -1389,10 +1388,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-fn-ka{color:var(--akcent)}
 .zd .zd-fn-ka .zd-fn-ik{width:20px;height:20px}
 .zd .zd-fn-ka .zd-fn-ik .l,.zd .zd-fn-ka .zd-fn-ik .a{stroke-width:1.9}
-/* Otwarta lista nad polem pisania (osoby do alarmu, gry, lampki) nie zasłania ikon pulpitu: gdy sięgałaby pulpitu, zdanie pod
-   ikonami na ten czas znika, pulpit staje tuż nad listą (jak w pokazie), a rozmowa zostawia liście miejsce — --zd-fn-lista liczy
-   strona (fnMiejsceListy); w wysokim oknie, gdzie lista pulpitu nie sięga, nic się nie rusza */
-.zd .zd-wiad[data-fn-lista] .zd-pu-uw{display:none}
+/* Otwarta lista nad polem pisania (osoby do alarmu, gry, lampki) nie zasłania ikon pulpitu: gdy sięgałaby pulpitu, pulpit staje
+   tuż nad listą (jak w pokazie), a rozmowa zostawia liście miejsce — --zd-fn-lista liczy strona (fnMiejsceListy); w wysokim
+   oknie, gdzie lista pulpitu nie sięga, nic się nie rusza */
 .zd .zd-wiad[data-fn-lista] .zd-wiad-w{margin:auto 0 0;padding-bottom:calc(17px + var(--zd-fn-lista,0px))}
 @media (hover:hover){
   .zd .zd-fn:hover .zd-fn-k{border-color:var(--akcentRamka)}
@@ -4771,6 +4769,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
      wynik — pasek ikon nad polem pisania; gdy wynik zniknie — pulpit wraca), ikona „Gry” z wyborem gry; alarm czeka na
      strzałkę; każdy widzi tylko swoje funkcje; słowa wpisywane w pole działają jak dotąd; pod ikonami zostaje zdanie
      „Widzisz to tylko Ty…”.
+     Wersja 0.30.1 (Sławek, 31.12.2026, 15:56, po obejrzeniu 0.30 na telefonie): w oknie rozmowy zostają same ikony — bez
+     linijki pod imieniem ZDZISŁAWA, bez „Cześć, Imię!” nad ikonami, bez zdania pod ikonami, a pole pisania jest puste.
      Stuknięcie ikony robi to samo, co wpisanie słowa: funkcje bez parametru dostają swoje słowo (FN[].slowo), funkcje
      z parametrem zamieniają pole pisania w pole funkcji (znaczek funkcji przed polem, wzór w polu), a strzałka składa
      polecenie (fnPolecenie). Warunki widoczności ikon są te same, którymi do wersji 0.29 rządziły się zdania powitania;
@@ -4820,8 +4820,6 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     for (var i = 0; i < l.length; i += w) rzedy.push(l.slice(i, i + w));
     return { wRzedzie: w, rzedy: rzedy };
   }
-  /** zdanie pod ikonami pulpitu */
-  function fnUwaga(stan) { return stan && stan.karty ? 'Widzisz to tylko Ty i znika, gdy wyjdziesz z tej rozmowy.' : 'Widzisz to tylko Ty.'; }
   /** opis funkcji — zdanie, które do wersji 0.29 stało w powitaniu (dla czytników ekranu i dymka pod myszą) */
   function fnOpis(id, stan) {
     var s = stan || {};
@@ -4925,7 +4923,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     kontrolkaOpis: kontrolkaOpis,
     KWIATEK: KWIATEK, FOTO_ZALEGLE_CO: FOTO_ZALEGLE_CO, fotoStan: fotoStan, fotoZamkniete: fotoZamkniete, fotoKwiatekPx: fotoKwiatekPx,
     fotoDoSprawdzenia: fotoDoSprawdzenia, fotoZastosuj: fotoZastosuj, fotoAutomatOpis: fotoAutomatOpis, fotoAutomatLiczby: fotoAutomatLiczby,
-    FN: FN, FN_GRY: FN_GRY, fnPoId: fnPoId, fnLista: fnLista, fnRzedy: fnRzedy, fnUwaga: fnUwaga, fnOpis: fnOpis, fnPolecenie: fnPolecenie,
+    FN: FN, FN_GRY: FN_GRY, fnPoId: fnPoId, fnLista: fnLista, fnRzedy: fnRzedy, fnOpis: fnOpis, fnPolecenie: fnPolecenie,
     fnAlarmUwaga: fnAlarmUwaga, fnAlarmFraza: fnAlarmFraza, fnSygnal: fnSygnal };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -8226,6 +8224,8 @@ window.ZdzWiesci = W;
    Wersja 0.30 (31.12.2026): pulpit ikon u ZDZISŁAWA — w miejscu opisu funkcji stoją ikony (rysunki mechanizmów ZDZISŁAWA);
    stuknięcie uruchamia funkcję, a funkcja z parametrem zamienia pole pisania w swoje pole. Gdy na ekranie stoi wynik, ikony
    przechodzą do paska nad polem pisania. Opis: sekcja „pulpit ikon u ZDZISŁAWA” niżej i w rdzen.js. Bez zmian w bazie.
+   Wersja 0.30.1 (31.12.2026): w oknie rozmowy ze ZDZISŁAWEM zostają same ikony — bez linijki pod imieniem, bez „Cześć, Imię!”
+   nad ikonami, bez zdania pod ikonami; pole pisania jest tam puste (wzór ma tylko pole funkcji). Bez zmian w bazie.
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -12478,8 +12478,9 @@ window.ZdzWiesci = W;
   function opisWybranej() {
     var w = S.wybrana, r, o;
     if (w === 'z') {
-      return { znak: znakZdz(false), tytul: 'ZDZISŁAW',
-        pod: S.karty ? (S.zamOk ? 'Numer telefonu albo kod zamówienia · widzisz to tylko Ty' : 'Karta klienta po numerze telefonu · widzisz ją tylko Ty') : S.zamOk ? 'Kod zamówienia z DYSZY · widzisz to tylko Ty' : 'Twój pomocnik w aplikacji',
+      // wersja 0.30.1 (Sławek, 31.12.2026): w oknie rozmowy ze ZDZISŁAWEM zostają same ikony — bez linijki pod imieniem, a pole
+      // pisania jest puste (bezWzoru); `pole` zostaje opisem pola dla czytnika ekranu, na ekranie go nie widać
+      return { znak: znakZdz(false), tytul: 'ZDZISŁAW', pod: '', bezWzoru: true,
         pole: S.wn.wnioskuje && S.zamOk ? (S.karty ? 'Numer, kod albo „Zmiana” i kod' : 'Kod albo „Zmiana” i kod')
           : S.karty ? (S.zamOk ? 'Numer telefonu albo kod zamówienia' : 'Wpisz numer telefonu klienta') : S.zamOk ? 'Wpisz kod zamówienia' : 'Napisz do ZDZISŁAWA' };
     }
@@ -12493,7 +12494,7 @@ window.ZdzWiesci = W;
   function htmlPas() {
     var o = opisWybranej();
     return okr('lista', 'Lista rozmów', IK.wroc, 'zd-tylko-wasko', ' data-test="do-listy"') + o.znak +
-      '<div class="zd-pas-t"><h1 data-test="tytul-rozmowy">' + esc(o.tytul) + '</h1><p>' + esc(o.pod) + '</p></div>' +
+      '<div class="zd-pas-t"><h1 data-test="tytul-rozmowy">' + esc(o.tytul) + '</h1>' + (o.pod ? '<p data-test="pod-tytulem">' + esc(o.pod) + '</p>' : '') + '</div>' +
       okr('panel', 'Pokaż szczegóły', IK.panel, 'zd-nie-szeroko', ' data-test="do-panelu"');
   }
   function tekstDymka(m) {
@@ -12852,14 +12853,12 @@ window.ZdzWiesci = W;
       '<span class="zd-fn-k">' + htmlFnIkona(FN_IK[f.id], gdzie === 'pu' ? 30 : 28) + '</span><span class="zd-fn-n" id="' + idn + '">' + esc(f.nazwa) + '</span>' +
       '<span class="zd-ukryte" id="' + ido + '">' + esc(opis) + '</span></button>';
   }
-  // pulpit: powitanie po imieniu, ikony w równych rzędach (R.fnRzedy) i zdanie „Widzisz to tylko Ty…”
+  // pulpit: ikony w równych rzędach (R.fnRzedy); od wersji 0.30.1 same ikony — bez „Cześć, Imię!” nad nimi i bez zdania pod nimi
   function htmlPulpit() {
-    var j = ja(), st = fnStan(), u = R.fnRzedy(R.fnLista(st));
+    var st = fnStan(), u = R.fnRzedy(R.fnLista(st));
     return '<div class="zd-pu" role="group" aria-label="Funkcje ZDZISŁAWA" data-test="powitanie-zdz" data-uklad="pulpit">' +
-      '<p class="zd-pu-cz" data-test="pulpit-czesc">Cześć' + (j ? ', ' + esc(j.imie) : '') + '!</p>' +
       '<div class="zd-pu-s" style="--zd-fn-n:' + u.wRzedzie + '" data-test="pulpit-ikony">' +
-      u.rzedy.map(function (r) { return '<div class="zd-pu-r">' + r.map(function (f) { return htmlFnPrzycisk(f, st, 'pu'); }).join('') + '</div>'; }).join('') + '</div>' +
-      '<p class="zd-pu-uw" data-test="pulpit-uwaga">' + esc(R.fnUwaga(st)) + '</p></div>';
+      u.rzedy.map(function (r) { return '<div class="zd-pu-r">' + r.map(function (f) { return htmlFnPrzycisk(f, st, 'pu'); }).join('') + '</div>'; }).join('') + '</div></div>';
   }
   // pasek ikon nad polem pisania: gdy w rozmowie stoi wynik (pulpitu wtedy nie ma); w grze — nic
   function htmlFnPasek() {
@@ -12896,11 +12895,12 @@ window.ZdzWiesci = W;
     if (p.hasAttribute('data-wstecz') !== wstecz) { if (wstecz) p.setAttribute('data-wstecz', '1'); else p.removeAttribute('data-wstecz'); }
   }
   // Otwarta lista nad polem pisania (osoby do alarmu, gry, lampki) nie zasłania ikon pulpitu. Gdy lista sięgałaby pulpitu
-  // (telefon, niższe okno), zdanie pod ikonami na ten czas znika (modul.css, data-fn-lista), pulpit staje 14 px nad listą —
-  // jak w pokazie — a rozmowa zostawia liście miejsce (--zd-fn-lista). Gdy lista pulpitu nie sięga (wysokie okno, krótka
-  // lista), nic się nie rusza. To, co stoi pod pulpitem (dymek o wyłączonych powiadomieniach), lista zasłania. Gdy pulpit
-  // z listą nie mieści się w oknie (niski telefon, otwarta klawiatura), lista maleje — najwyżej do 2,5 wiersza (FN_LISTA_MIN)
-  // — a gdy i to nie wystarcza, ekran przesuwa się o tyle, ile trzeba: przy liście zostają najbliższe ikony.
+  // (telefon, niższe okno), pulpit staje 14 px nad listą — jak w pokazie — a rozmowa zostawia liście miejsce
+  // (modul.css: data-fn-lista, --zd-fn-lista). Gdy lista pulpitu nie sięga (wysokie okno, krótka lista: między podpisami
+  // ikon a listą zostaje co najmniej 14 px), nic się nie rusza.
+  // To, co stoi pod pulpitem (dymek o wyłączonych powiadomieniach), lista zasłania. Gdy pulpit z listą nie mieści się
+  // w oknie (niski telefon, otwarta klawiatura), lista maleje — najwyżej do 2,5 wiersza (FN_LISTA_MIN) — a gdy i to nie
+  // wystarcza, ekran przesuwa się o tyle, ile trzeba: przy liście zostają najbliższe ikony.
   // Woła to render() i rysujWzmianki() (lista osób rysuje się też poza render).
   var FN_LISTA_MIN = 122;
   function fnMiejsceListy() {
@@ -12910,11 +12910,14 @@ window.ZdzWiesci = W;
     var pu = l && !l.hidden && pulpitWRozmowie() ? w.querySelector('.zd-pu') : null, ik = pu ? pu.querySelector('.zd-pu-s') : null;
     var byla = zwoj.hasAttribute('data-fn-lista');
     ['zd-fn-l', 'zd-wzm'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.maxHeight) e.style.maxHeight = ''; });
-    // układ zwykły — od niego zaczyna się każdy pomiar: bez zapasu, zdanie pod ikonami na miejscu, pulpit od góry
+    // układ zwykły — od niego zaczyna się każdy pomiar: bez zapasu, pulpit od góry
     if (byla) { zwoj.removeAttribute('data-fn-lista'); zwoj.style.removeProperty('--zd-fn-lista'); }
     if ((byla || ik) && pulpitWRozmowie()) zwoj.scrollTop = 0;
     if (!ik) return;
-    if (l.getBoundingClientRect().top >= pu.getBoundingClientRect().bottom + 6) return;      // lista nie sięga pulpitu: nic się nie rusza
+    // lista nie sięga pulpitu — między podpisami ikon a listą jest co najmniej 14 px: nic się nie rusza. (Do wersji 0.30 pulpit kończył się
+    // zdaniem pod ikonami i progiem był dół pulpitu; od 0.30.1 pulpit kończy się ikonami, więc próg jest tym samym odstępem, który pulpit
+    // dostaje nad listą — lista nie staje bliżej podpisów niż 14 px.)
+    if (l.getBoundingClientRect().top >= ik.getBoundingClientRect().bottom + 14) return;
     zwoj.setAttribute('data-fn-lista', '1');
     zwoj.style.setProperty('--zd-fn-lista', '0px');
     var h = l.offsetHeight, pod = w.getBoundingClientRect().bottom - ik.getBoundingClientRect().bottom;      // pod ikonami: odstęp i to, co lista może zasłonić
@@ -13743,7 +13746,7 @@ window.ZdzWiesci = W;
     rysujGify();
     // przy wybranym zdjęciu pole podpowiada, że kod zamówienia wpisany w podpisie doda informację o zamówieniu
     var o = opisWybranej(), pole = $('#zd-pole'), zam = zaZaslona(), fz = zam ? null : fnWPolu();
-    var napis = zam ? 'Najpierw stuknij „OK”' : fz ? fz.pole : hz ? 'Podpis albo kod zamówienia' : o.pole, etyk = fz ? fz.opisPola : napis;
+    var napis = zam ? 'Najpierw stuknij „OK”' : fz ? fz.pole : hz ? 'Podpis albo kod zamówienia' : o.bezWzoru ? '' : o.pole, etyk = fz ? fz.opisPola : napis || o.pole;
     var nowyWzor = pole.getAttribute('placeholder') !== napis;
     if (nowyWzor) pole.setAttribute('placeholder', napis);
     if ($('#zd-pole-et').textContent !== etyk) $('#zd-pole-et').textContent = etyk;
