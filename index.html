@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-31 19:34 · 8e1bcbf">
+<meta name="zdzislaw-wersja" content="2026-12-31 22:00 · 4884e1c">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1344,7 +1344,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
    palcem w bok, w szerokim oknie na środku. Odstępy i wielkość podpisów są dobrane do najciaśniejszej pary sąsiadów
    („Zamówienie” obok „Ogłoszenie” — u osób bez „Zmiany”): między podpisami zostaje co najmniej 8 px (na ekranie 320 px: 4 px).
    Znaczek funkcji — w polu pisania, przed tekstem. Barwy ze zmiennych motywu: ciemny i jasny bez osobnych reguł. */
-.zd .zd-wiad-w:has(> .zd-pu:only-child){margin:auto 0}
+/* Od wersji 0.30.3 pulpit stoi u góry okna rozmowy (Sławek, 31.12.2026) — do 0.30.2, gdy był w rozmowie sam, stał na środku */
+.zd .zd-wiad-w:has(> .zd-pu:first-child){margin-top:0}
 .zd .zd-pu{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 2px}
 .zd .zd-pu-s{--zd-fn-o:clamp(9px,calc((100% - var(--zd-fn-n)*56px)/max(1,var(--zd-fn-n) - 1)),14px);width:100%;display:flex;flex-direction:column;gap:14px}
 .zd .zd-pu-r{display:flex;justify-content:center;gap:var(--zd-fn-o)}
@@ -1388,10 +1389,12 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-fn-ka{color:var(--akcent)}
 .zd .zd-fn-ka .zd-fn-ik{width:20px;height:20px}
 .zd .zd-fn-ka .zd-fn-ik .l,.zd .zd-fn-ka .zd-fn-ik .a{stroke-width:1.9}
-/* Otwarta lista nad polem pisania (osoby do alarmu, gry, lampki) nie zasłania ikon pulpitu: gdy sięgałaby pulpitu, pulpit staje
-   tuż nad listą (jak w pokazie), a rozmowa zostawia liście miejsce — --zd-fn-lista liczy strona (fnMiejsceListy); w wysokim
-   oknie, gdzie lista pulpitu nie sięga, nic się nie rusza */
-.zd .zd-wiad[data-fn-lista] .zd-wiad-w{margin:auto 0 0;padding-bottom:calc(17px + var(--zd-fn-lista,0px))}
+/* Otwarta lista u ZDZISŁAWA (osoby do alarmu, gry, lampki) — od wersji 0.30.3 nie wchodzi na dolny pas z polem pisania: kończy
+   się 8 px nad jego linią. Gdy w rozmowie stoi pulpit, lista zaczyna się tuż pod jego ikonami — gdzie dokładnie, podaje strona
+   (fnMiejsceListy: top albo max-height); w bardzo niskim oknie rozmowa dostaje na dole zapas (--zd-fn-lista), żeby ekran mógł
+   się przesunąć o tyle, ile trzeba. W rozmowach grup lista osób przy „@” stoi jak dotąd — przy samym polu. */
+.zd .zd-app[data-wybrana="z"] .zd-wzm-l{bottom:calc(100% + 9px)}      /* 8 px nad linią dolnego pasa (linia ma 1 px) */
+.zd .zd-wiad[data-fn-lista] .zd-wiad-w{padding-bottom:calc(17px + var(--zd-fn-lista,0px))}
 @media (hover:hover){
   .zd .zd-fn:hover .zd-fn-k{border-color:var(--akcentRamka)}
   .zd .zd-fn:hover .zd-fn-n,.zd .zd-fn-x:hover{color:var(--tekst)}
@@ -1438,8 +1441,8 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-kur-m span{white-space:pre}
 @keyframes zd-kur{0%{opacity:1}66.667%{opacity:0}100%{opacity:0}}
 .zd .zd-pisz[data-kur] textarea{caret-color:transparent}
-.zd .zd-pisz[data-kur="wzor"] textarea{text-indent:calc(.6em + 6px)}
-.zd .zd-pisz[data-kur="wzor"] textarea::placeholder{text-indent:calc(.6em + 6px)}      /* iPhone, iPad: wzór pola ma tam własne wcięcie z arkusza systemu — odziedziczone by go nie zmieniło */
+.zd .zd-pisz[data-kur="wzor"] textarea{text-indent:calc(.6em + 6px + var(--zd-kur-wc,0px))}      /* --zd-kur-wc: odsunięcie tekstu przez system (iPhone, iPad: 3 px) — podaje strona */
+.zd .zd-pisz[data-kur="wzor"] textarea::placeholder{text-indent:calc(.6em + 6px + var(--zd-kur-wc,0px))}      /* iPhone, iPad: wzór pola ma tam własne wcięcie z arkusza systemu — odziedziczone by go nie zmieniło */
 @media (prefers-reduced-motion:reduce){
   .zd .zd-kur{animation:none}
 }
@@ -8290,6 +8293,8 @@ window.ZdzWiesci = W;
    (kursorUstaw; reguła w rdzen.js: kursorBlok). Wejście do systemu przez konsolę: na liście rozmów przy głowie ZDZISŁAWA
    stoi „SYSTEM”, a w samej rozmowie nie ma napisów „ZDZISŁAW” (nagłówek rozmowy, nagłówek kącika, linijka nad odpowiedziami)
    — zostają dla czytnika ekranu. Bez zmian w bazie.
+   Wersja 0.30.3 (31.12.2026): ikony funkcji stoją u góry okna rozmowy ze ZDZISŁAWEM (nie na środku), a otwarta lista (gry, osoby
+   do alarmu, lampki) rozwija się tuż pod nimi i kończy nad dolnym pasem — nie wchodzi już na pas z polem pisania. Bez zmian w bazie.
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -12970,38 +12975,47 @@ window.ZdzWiesci = W;
     if (p.hasAttribute('data-dalej') !== dalej) { if (dalej) p.setAttribute('data-dalej', '1'); else p.removeAttribute('data-dalej'); }
     if (p.hasAttribute('data-wstecz') !== wstecz) { if (wstecz) p.setAttribute('data-wstecz', '1'); else p.removeAttribute('data-wstecz'); }
   }
-  // Otwarta lista nad polem pisania (osoby do alarmu, gry, lampki) nie zasłania ikon pulpitu. Gdy lista sięgałaby pulpitu
-  // (telefon, niższe okno), pulpit staje 14 px nad listą — jak w pokazie — a rozmowa zostawia liście miejsce
-  // (modul.css: data-fn-lista, --zd-fn-lista). Gdy lista pulpitu nie sięga (wysokie okno, krótka lista: między podpisami
-  // ikon a listą zostaje co najmniej 14 px), nic się nie rusza.
-  // To, co stoi pod pulpitem (dymek o wyłączonych powiadomieniach), lista zasłania. Gdy pulpit z listą nie mieści się
-  // w oknie (niski telefon, otwarta klawiatura), lista maleje — najwyżej do 2,5 wiersza (FN_LISTA_MIN) — a gdy i to nie
-  // wystarcza, ekran przesuwa się o tyle, ile trzeba: przy liście zostają najbliższe ikony.
+  // Miejsce otwartej listy (osoby do alarmu, gry, lampki), gdy w rozmowie stoi pulpit. Od wersji 0.30.3 (Sławek, 31.12.2026:
+  // „Grupa ikon u góry okna rozmowy… tak aby rozwijane opcje mieściły się w polu rozmowy, bo teraz wjeżdżają na dolne pole”)
+  // pulpit stoi u góry okna (modul.css), a lista rozwija się tuż pod podpisami ikon — FN_LISTA_POD px niżej — i kończy się
+  // najmniej FN_LISTA_NAD px nad dolnym pasem. Lista zostaje w szkielecie tam, gdzie była (w dolnym pasie): strona podaje jej
+  // tylko, jak daleko od pasa ma się zaczynać. To, co stoi pod pulpitem (dymek o wyłączonych powiadomieniach), lista zasłania.
+  // Gdy między ikonami a dolnym pasem jest za mało miejsca (niskie okno), lista maleje — najwyżej do 2,5 wiersza
+  // (FN_LISTA_MIN) — i staje nad samym pasem, a gdy i to nie wystarcza, rozmowa dostaje na dole zapas (data-fn-lista,
+  // --zd-fn-lista) i ekran przesuwa się o tyle, ile trzeba: przy liście zostają najbliższe ikony.
   // Woła to render() i rysujWzmianki() (lista osób rysuje się też poza render).
-  var FN_LISTA_MIN = 122;
+  var FN_LISTA_MIN = 122, FN_LISTA_POD = 14, FN_LISTA_NAD = 8;
   function fnMiejsceListy() {
     var zwoj = $('#zd-wiad'), w = $('#zd-wiad-w');
     if (!zwoj || !w) return;
     var l = S.wybrana !== 'z' ? null : S.fn && S.fn.wybor ? $('#zd-fn-l') : S.wzm && S.wzm.fn ? $('#zd-wzm') : null;
     var pu = l && !l.hidden && pulpitWRozmowie() ? w.querySelector('.zd-pu') : null, ik = pu ? pu.querySelector('.zd-pu-s') : null;
     var byla = zwoj.hasAttribute('data-fn-lista');
-    ['zd-fn-l', 'zd-wzm'].forEach(function (id) { var e = document.getElementById(id); if (e && e.style.maxHeight) e.style.maxHeight = ''; });
-    // układ zwykły — od niego zaczyna się każdy pomiar: bez zapasu, pulpit od góry
+    ['zd-fn-l', 'zd-wzm'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      if (e.style.maxHeight) e.style.maxHeight = '';
+      if (e.style.top) e.style.top = '';
+      if (e.style.bottom) e.style.bottom = '';
+    });
+    // układ zwykły — od niego zaczyna się każdy pomiar: bez zapasu, ekran od góry
     if (byla) { zwoj.removeAttribute('data-fn-lista'); zwoj.style.removeProperty('--zd-fn-lista'); }
     if ((byla || ik) && pulpitWRozmowie()) zwoj.scrollTop = 0;
     if (!ik) return;
-    // lista nie sięga pulpitu — między podpisami ikon a listą jest co najmniej 14 px: nic się nie rusza. (Do wersji 0.30 pulpit kończył się
-    // zdaniem pod ikonami i progiem był dół pulpitu; od 0.30.1 pulpit kończy się ikonami, więc próg jest tym samym odstępem, który pulpit
-    // dostaje nad listą — lista nie staje bliżej podpisów niż 14 px.)
-    if (l.getBoundingClientRect().top >= ik.getBoundingClientRect().bottom + 14) return;
+    var pas = l.offsetParent || l.parentNode, linia = pas.getBoundingClientRect().top;      // linia nad dolnym pasem: lista kończy się najmniej FN_LISTA_NAD px nad nią
+    var od = ik.getBoundingClientRect().bottom + FN_LISTA_POD, h = l.offsetHeight, miejsce = linia - FN_LISTA_NAD - od;
+    // mieści się cała: zaczyna się tuż pod ikonami (liczona od góry — zmiana długości listy przy pisaniu nie rusza jej początku)
+    if (h <= miejsce) { l.style.top = Math.round((od - linia - (pas.clientTop || 0)) * 10) / 10 + 'px'; l.style.bottom = 'auto'; return; }
+    // za mało miejsca: lista maleje i staje nad samym pasem (modul.css: 8 px nad linią); w bardzo niskim oknie (telefon poziomo)
+    // nie jest wyższa niż samo okno rozmowy
+    h = Math.max(Math.min(h, FN_LISTA_MIN, Math.max(44, zwoj.clientHeight - 2 * FN_LISTA_NAD)), Math.floor(miejsce));
+    l.style.maxHeight = h + 'px';
+    var brak = Math.ceil(h - miejsce);                                // nadal za ciasno (lista ma już 2,5 wiersza): ekran przesuwa się o tyle, ile trzeba
+    if (brak <= 0) return;
     zwoj.setAttribute('data-fn-lista', '1');
     zwoj.style.setProperty('--zd-fn-lista', '0px');
-    var h = l.offsetHeight, pod = w.getBoundingClientRect().bottom - ik.getBoundingClientRect().bottom;      // pod ikonami: odstęp i to, co lista może zasłonić
-    var brak = w.offsetHeight - zwoj.clientHeight + (h + 7 - pod);      // o tyle lista weszłaby na ikony albo pulpit wyszedłby górą za okno
-    if (brak > 0 && h > FN_LISTA_MIN) { h = Math.max(FN_LISTA_MIN, Math.floor(h - brak)); l.style.maxHeight = h + 'px'; }
-    zwoj.style.setProperty('--zd-fn-lista', Math.max(0, Math.round(h + 7 - pod)) + 'px');
-    var wchodzi = ik.getBoundingClientRect().bottom + 14 - l.getBoundingClientRect().top;      // nadal za ciasno (lista ma już 2,5 wiersza): ekran przesuwa się o tyle, ile trzeba
-    if (wchodzi > 0.5) zwoj.scrollTop = Math.ceil(wchodzi);
+    zwoj.style.setProperty('--zd-fn-lista', Math.max(0, zwoj.clientHeight + brak - w.offsetHeight) + 'px');
+    zwoj.scrollTop = brak;
   }
   // rezygnacja: „×” na znaczku, Esc, „Wstecz”, stuknięcie obok listy wyboru. Imię wpisane do alarmu znika z pola (bez słowa „alarm” nic nie znaczy)
   function fnAnuluj(fokus) {
@@ -13718,6 +13732,9 @@ window.ZdzWiesci = W;
     }
     var stan = !b ? '' : !t && pole.getAttribute('placeholder') ? 'wzor' : '1';
     if ((f.getAttribute('data-kur') || '') !== stan) { if (stan) f.setAttribute('data-kur', stan); else f.removeAttribute('data-kur'); }
+    // 0.30.3: wzór („Imię”, „Kod”) stoi 6 px za blokiem także tam, gdzie system odsuwa tekst pola (iPhone, iPad): blok stoi tam
+    // o to odsunięcie dalej, a wzoru system nie odsuwa — na zrzucie Sławka z iPhone'a (31.12.2026, „Alarm”) wzór stał 3 px bliżej bloku
+    if (b && f.style.getPropertyValue('--zd-kur-wc') !== wc + 'px') f.style.setProperty('--zd-kur-wc', wc + 'px');
     if (!b) { if (!k.hidden) k.hidden = true; return; }
     k.style.fontSize = em + 'px';
     k.style.left = (pole.offsetLeft + pl + wc + b.x) + 'px';
@@ -14266,7 +14283,9 @@ window.ZdzWiesci = W;
     if (S.etap === 'app') render();
   });
   document.addEventListener('scroll', function (e) { if (e.target && e.target.id === 'zd-fn-pas') fnPasekBrzegi(); }, true);      // przesunięcie paska ikon (scroll nie wędruje w górę drzewa — łapany po drodze)
-  window.addEventListener('resize', function () { if (S.etap === 'app') fnPasekBrzegi(); });
+  // …a otwarta lista pod ikonami pulpitu (wersja 0.30.3) dostaje miejsce na nowo: jest liczona od dolnego pasa, który przy zmianie
+  // wysokości okna (obrót telefonu, okno komputera) odjeżdża od ikon albo się do nich zbliża
+  window.addEventListener('resize', function () { if (S.etap === 'app') { fnPasekBrzegi(); fnMiejsceListy(); } });
   document.addEventListener('keydown', function (e) {       // odpowiedź: Esc w polu pisania ją zdejmuje
     if (e.key === 'Escape' && S.odp && !S.gify && !S.foto && !S.reak && e.target && e.target.id === 'zd-pole') { e.preventDefault(); anulujOdp(true); }
   });
