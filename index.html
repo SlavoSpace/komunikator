@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2027-01-01 15:17 · 8ce4fbe">
+<meta name="zdzislaw-wersja" content="2027-01-01 19:37 · c02c4e0">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -286,7 +286,31 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-ppas-p{flex:0 0 auto;display:flex;align-items:center;gap:12px}
 .zd .zd-ppas-p .zd-czas{font-size:13px;line-height:20px}
 .zd #zd-pdol>.zd-btn,.zd #zd-udol>.zd-btn{flex:1 1 auto}
-.zd .zd-stopka{flex:1 1 auto;height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-size:11.5px;line-height:16px;letter-spacing:.04em;color:var(--tekst2)}
+.zd .zd-stopka{flex:1 1 auto;height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-size:11.5px;line-height:16px;letter-spacing:.04em;color:var(--tekst2);container-type:inline-size}
+/* wiersz wersji od 0.30.6 niesie numer („wersja 0.30.6 2027-01-01 18:20 1a2b3c4” — 38 znaków, z zapasem 40): w wąskim kaflu pismo
+   maleje, żeby napis został w jednym wierszu (znak pisma Plex Mono zajmuje 0,6 em + odstęp 0,04 em; liczone z zapasem: 0,65 em).
+   Przeglądarka bez zapytań o kontener zostaje przy 11,5 px. Odstęp między znakami jest podany przy samym napisie: odziedziczony
+   z .zd-stopka byłby liczony od 11,5 px także przy mniejszym piśmie. */
+.zd .zd-stopka>.zd-wer{white-space:nowrap;font-size:min(11.5px,calc(100cqw/26));letter-spacing:.04em}
+/* kącik (0.30.6, słowa Sławka z 19:09): powitanie w nagłówku pismem licznika i wiersza wersji (Plex Mono, odstęp 0,04 em);
+   imię w powitaniu i numer w wierszu wersji w żółci znaku promieniowania z nagłówka — bursztyn motywu: w ciemnym ta sama barwa
+   co znak (#E2A54E), w jasnym ciemniejsza, żeby napis był czytelny na białym tle.
+   Powitanie jest osobnym blokiem w tytule: wiersz wyznacza wtedy jego własne pismo i ma równo 44 px. Jako napis w wierszu tytułu
+   (Inter 17 px) inne pismo podnosiło wiersz o piksel — nagłówek kącika miał 80 px zamiast 79 i rozjeżdżał wspólną linię kafli. */
+.zd #zd-ppas h2 .zd-pow{display:block;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:15px;line-height:44px;font-weight:400;letter-spacing:.04em}
+.zd .zd-zolty{color:var(--bursztyn)}
+/* stopka kącika (0.30.6): licznik czasu od startu („38 dni, 17 godzin, 54 minuty, 28 sekund”) nad wierszem wersji, oba tym samym pismem.
+   Licznik stoi na stałej osi: lewa część (dni, godziny) kończy się, a prawa (minuty, sekundy) zaczyna w tym samym miejscu; obie mają
+   zarezerwowane miejsce na najdłuższy możliwy napis (--zl znaków z lewej, 22 z prawej), więc zmiana długości słowa („sekund” /
+   „sekundy”) przesuwa tylko koniec napisu, a nie cały wiersz.
+   Pismo: największe, przy którym najdłuższy napis (--zm znaków) mieści się w polu, najwyżej 11,5 px — licznik jest zawsze w jednym
+   wierszu (pole od 307 px, czyli telefon od 361 px szerokości: 11,5 px; najwęższy kafel na komputerze: ok. 9 px). */
+.zd .zd-stopka.zd-stopka-k{flex-direction:column;height:auto;min-height:52px;--zl:19;--zm:41}
+.zd .zd-stopka.zd-stopka-k>p{flex:0 0 auto;font-size:10px;font-size:min(11.5px,calc(100cqw/(var(--zm)*.65)));letter-spacing:.04em}
+.zd .zd-stopka-k>.zd-wer{white-space:nowrap}
+.zd .zd-start{display:grid;grid-template-columns:calc(var(--zl)*(1ch + .04em)) calc(22*(1ch + .04em));justify-content:center;white-space:pre;font-variant-numeric:tabular-nums}
+.zd .zd-st-l{text-align:right}
+.zd .zd-st-p{text-align:left}
 .zd .zd-w-ja .zd-czas{font-size:13px}
 /* ZDZISŁAW: powitanie i powiadomienia na urządzeniu */
 .zd .zd-hero{padding:17px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
@@ -295,7 +319,6 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-obrot{visibility:hidden}
 .zd .zd-robot-b[data-kreci] .zd-obrot{visibility:visible}
 .zd .zd-robot-b[data-kreci] .zd-robot{visibility:hidden}
-.zd .zd-czesc{margin-top:6px;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.01em}
 .zd .zd-karta{padding:17px;border-top:1px solid var(--ramka);display:flex;flex-direction:column;gap:12px;min-width:0}
 .zd .zd-karta h2{display:flex;align-items:center;gap:8px;font-size:15px;line-height:20px;font-weight:600}
 .zd .zd-karta h2 .zd-ikona{color:var(--akcent)}
@@ -689,7 +712,8 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
   .zd .zd-ust-o{box-shadow:none}
 }
 /* ZDZISŁAW mówi: komunikat pod postacią (dymek w barwach jego dymków z rozmowy, dzióbek w stronę postaci). Postać stoi w miejscu
-   i jest cała — pod powitaniem jest stałe miejsce na dymek, a za wysoki tekst dostaje mniejsze pismo (app.js: ulozKacik, dopasujWiesc).
+   i jest cała — pod nią jest stałe miejsce na dymek (od 0.30.6 bez powitania: stoi w nagłówku kafla), a za wysoki tekst dostaje
+   mniejsze pismo (app.js: ulozKacik, dopasujWiesc).
    Pojawia się w 0,25 s,
    gaśnie przez ostatnie 0,4 s swojego czasu (5 s; --zd-wy ustawia strona) — jak dymek w Tablicy; przy „ogranicz ruch” bez ruchu. */
 .zd .zd-mowi{width:100%;max-width:340px}
@@ -701,14 +725,11 @@ html.zd.zd-jasny [data-kolor="grafit"]{--gk:#4A5750}
 .zd .zd-wiesc-t{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--akcent)}
 .zd .zd-wiesc-g{font-size:1em;line-height:1.4;font-weight:600;overflow-wrap:anywhere;text-wrap:pretty}
 .zd .zd-wiesc-m{font-size:.8667em;line-height:1.385;color:var(--tekst2);overflow-wrap:anywhere;text-wrap:pretty}
-/* kafel niski (telefon obrócony poziomo): postać z lewej na całą wysokość, z prawej powitanie albo komunikat.
-   Powitanie i komunikat stoją w tym samym polu o stałej szerokości — postać nie przesuwa się, gdy jedno zastępuje drugie. */
+/* kafel niski (telefon obrócony poziomo): postać z lewej na całą wysokość, z prawej miejsce na komunikat.
+   Miejsce ma stałą szerokość także wtedy, gdy jest puste — postać nie przesuwa się, gdy komunikat przychodzi i gaśnie. */
 .zd .zd-hero[data-uklad="bok"]{display:grid;grid-template-columns:auto minmax(0,380px);justify-content:center;align-items:center;gap:0 16px;padding:8px 17px;text-align:left}
 .zd .zd-hero[data-uklad="bok"] .zd-robot-b{grid-column:1;grid-row:1}
-.zd .zd-hero[data-uklad="bok"] .zd-czesc,.zd .zd-hero[data-uklad="bok"] .zd-mowi{grid-column:2;grid-row:1;min-width:0}
-.zd .zd-hero[data-uklad="bok"] .zd-czesc{margin:0;overflow-wrap:anywhere}
-.zd .zd-hero[data-uklad="bok"][data-mowi] .zd-czesc{visibility:hidden}
-.zd .zd-hero[data-uklad="bok"] .zd-mowi{width:100%;max-width:none}
+.zd .zd-hero[data-uklad="bok"] .zd-mowi{grid-column:2;grid-row:1;min-width:0;width:100%;max-width:none}
 .zd .zd-hero[data-uklad="bok"] .zd-wiesc{margin-top:0}
 .zd .zd-hero[data-uklad="bok"] .zd-wiesc::before{left:-7px;top:50%;margin:-6px 0 0;transform:rotate(-45deg)}
 @keyframes zd-wiesc-we{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
@@ -3912,6 +3933,44 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (proba && proba.w === o && typeof proba.k === 'number' && teraz >= proba.k && teraz - proba.k < WERSJA_CISZA) return '';
     return o;
   }
+  /* ───────────── numer wersji i licznik czasu od startu (wersja 0.30.6) ─────────────
+     Prośba Sławka z 1.01.2027: w dolnym polu kącika nad wierszem wersji stoi licznik „38 dni, 17 godzin, 54 minuty, 28 sekund”
+     — czas od startu; sam napis „od startu” z jego przykładu zdjęty na jego słowo z 18:51 („Usuń napis „od startu””) —
+     a wiersz wersji podaje także numer: „wersja 0.30.6 2027-01-01 18:20 1a2b3c4” (bez kropki przed skrótem, jak w jego przykładzie).
+     NUMER — numer wersji strony; zmienia się go przy każdej wersji (pilnuje test: równa się najnowszemu rozdziałowi README).
+     START — pierwsza publikacja strony pod adresem zdzislaw.dysza.app: wersja 0 („rura”), 23.11.2026, 23:44:32 czasu polskiego
+     (zapis GitHub Pages: wdrożenie 8013080646, „success” 2026-11-23T22:44:32Z; zapis strony 181de40 powstał o 23:39:43). */
+  var NUMER = '0.30.6';
+  var START = Date.UTC(2026, 10, 23, 22, 44, 32);
+  function odmiana(n, jeden, kilka, wiele) {
+    var d = n % 10, s = n % 100;
+    return n === 1 ? jeden : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? kilka : wiele;
+  }
+  /** Wiersz wersji: „wersja <numer> <data> <godzina> <skrót>” — stempel budowy bez kropki między godziną a skrótem.
+   *  wersjaCzesci daje go w trzech częściach (przed numerem, numer, po numerze) — strona wyróżnia numer barwą. */
+  function wersjaCzesci(stempel) {
+    var st = String(stempel == null ? '' : stempel).replace(' · ', ' ').trim();
+    return { przed: 'wersja ', numer: NUMER, po: st ? ' ' + st : '' };
+  }
+  function wersjaNapis(stempel) {
+    var c = wersjaCzesci(stempel);
+    return c.przed + c.numer + c.po;
+  }
+  /** Licznik czasu od startu: czas, który minął od START (albo od podanej chwili) do „teraz” — obie chwile w milisekundach.
+   *  Napis jest w dwóch częściach, które razem dają jedno zdanie: lewa „38 dni, 17 godzin,” i prawa „ 54 minuty, 28 sekund”.
+   *  Strona stawia je na stałej osi (lewa kończy się, a prawa zaczyna w tym samym miejscu), więc zmiana długości słowa
+   *  przesuwa tylko koniec napisu. Do tego liczby znaków najdłuższych części: zl — lewej przy tej liczbie dni
+   *  („… 22 godziny,”), zp — prawej („ 22 minuty, 22 sekundy”). Chwila sprzed startu albo nieczytelna daje zero. */
+  var START_P = 22;
+  function odStartu(teraz, start) {
+    var ms = Number(teraz) - (start == null ? START : Number(start)), sek = isFinite(ms) && ms > 0 ? Math.floor(ms / 1000) : 0;
+    var d = Math.floor(sek / 86400), g = Math.floor(sek % 86400 / 3600), m = Math.floor(sek % 3600 / 60), c = sek % 60;
+    var dni = d + ' ' + odmiana(d, 'dzień', 'dni', 'dni');
+    return { dni: d, godziny: g, minuty: m, sekundy: c,
+      lewa: dni + ', ' + g + ' ' + odmiana(g, 'godzina', 'godziny', 'godzin') + ',',
+      prawa: ' ' + m + ' ' + odmiana(m, 'minuta', 'minuty', 'minut') + ', ' + c + ' ' + odmiana(c, 'sekunda', 'sekundy', 'sekund'),
+      zl: dni.length + 13, zp: START_P };
+  }
   /** Adres, pod którym strona wczytuje się od nowa po stuknięciu paska. Dopisek „w=” (litery i cyfry stempla nowej wersji)
    *  daje adres, którego nikt jeszcze nie pobierał — ani przeglądarka, ani serwery po drodze nie podadzą kopii starej strony.
    *  Rozmowa otwarta w chwili odświeżenia wraca tak samo, jak po stuknięciu powiadomienia: „r=numer” albo „z=1” (ZDZISŁAW). */
@@ -4949,6 +5008,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     wnFormularz: wnFormularz, wnWybierz: wnWybierz, wnPara: wnPara, wnPoWpisaniu: wnPoWpisaniu, wnPlatnosc: wnPlatnosc, wnPowod: wnPowod,
     wnKontekst: wnKontekst, opisWniosku: opisWniosku, wnNowszy: wnNowszy, zdzislawZAdresu: zdzislawZAdresu,
     stempelWersji: stempelWersji, nowaWersja: nowaWersja, adresOdswiezenia: adresOdswiezenia, odswiezenieZAdresu: odswiezenieZAdresu,
+    NUMER: NUMER, START: START, odmiana: odmiana, wersjaCzesci: wersjaCzesci, wersjaNapis: wersjaNapis, odStartu: odStartu,
     powloka: powloka, adresApns: adresApns, stanPowloki: stanPowloki, zdarzeniePowloki: zdarzeniePowloki, dublerIkony: dublerIkony,
     imieDoPochwaly: imieDoPochwaly, pierwszeSlowo: pierwszeSlowo, zamienImie: zamienImie, pamiecPochwal: pamiecPochwal,
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
@@ -8748,6 +8808,7 @@ window.ZdzWiesci = W;
   }
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.etap === 'app') {
+      startTyk();                                        // licznik czasu od startu w kąciku (0.30.6): od razu aktualny po powrocie okna na ekran
       utargMinelo();                                     // karta „Utarg”, której minuta minęła w tle, znika od razu po powrocie
       syPlanuj(150);                                     // karta lampki: stan od razu po powrocie (w tle strona o niego nie pyta)
       pilnujPlakietki();                                 // w tle liczbę na ikonie mógł postawić program w tle — strona stawia swoją od nowa
@@ -13179,14 +13240,20 @@ window.ZdzWiesci = W;
     return !!(p && p.doszlo && Date.now() - new Date(p.doszlo).getTime() < 90000);
   }
   // Kącik (od wersji 0.13 bez ustawień): ZDZISŁAW obraca się powoli — pod płótnem obrotu leży obraz „przodem”, widoczny,
-  // dopóki obrót nie ruszy (obrot.js) — wita po przydomku albo imieniu, a stuknięty mówi (miejsce na komunikat pod powitaniem).
-  // Ta treść nie zależy od niczego poza napisem osoby: płótno zostaje to samo między rysowaniami ekranu, więc obrót nie skacze.
-  function htmlPowitanie() {
+  // dopóki obrót nie ruszy (obrot.js) — a stuknięty mówi (miejsce na komunikat pod postacią).
+  // Od wersji 0.30.6 (Sławek, 1.01.2027) powitanie „Cześć, Imię!” stoi w nagłówku kafla, obok przycisku zamknięcia (htmlPanel),
+  // a pod postacią nie ma napisu — to miejsce zajmuje dopiero komunikat po stuknięciu.
+  // Ta treść nie zależy od niczego: płótno zostaje to samo między rysowaniami ekranu, więc obrót nie skacze.
+  // Słowa Sławka z 19:09: powitanie pismem licznika i wiersza wersji, imię w żółci znaku promieniowania z nagłówka (htmlPowitanieTytul).
+  function powitanieNapis() { var j = ja(); return 'Cześć' + (j ? ', ' + j.imie : '') + '!'; }
+  function htmlPowitanieTytul() {
     var j = ja();
+    return '<span class="zd-pow" data-test="powitanie">Cześć' + (j ? ', <span class="zd-zolty" data-test="powitanie-imie">' + esc(j.imie) + '</span>' : '') + '!</span>';
+  }
+  function htmlPowitanie() {
     return '<section class="zd-hero"><button type="button" class="zd-robot-b" data-a="zdz-powiedz" aria-label="ZDZISŁAW — stuknij, coś powie" title="ZDZISŁAW coś powie" data-test="zdzislaw">' +
       '<img class="zd-robot" src="obrazy/zdzislaw.webp" width="352" height="480" alt="" draggable="false" data-test="robot" data-poza="przodem">' +
       '<canvas class="zd-obrot" id="zd-obrot" width="352" height="480" aria-hidden="true" data-test="obrot"></canvas></button>' +
-      '<h2 class="zd-czesc" data-test="powitanie">Cześć' + (j ? ', ' + esc(j.imie) : '') + '!</h2>' +
       '<div class="zd-mowi" id="zd-wiesc" role="status" aria-live="polite" data-test="zdz-mowi"></div></section>';
   }
   function krokiIkony() {
@@ -13262,7 +13329,42 @@ window.ZdzWiesci = W;
     else h += '<p class="zd-tekst">' + (u.rodzaj === 'android' ? 'W menu przeglądarki (⋮) wybierz „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.' : 'W Chrome albo Edge: ikona instalacji w pasku adresu albo menu → „Zainstaluj ZDZISŁAW”.') + '</p>';
     return h + '</section>';
   }
-  function wersjaStopka() { return '<p class="zd-stopka" data-test="wersja">wersja ' + esc(WERSJA) + '</p>'; }
+  // Wiersz wersji — od 0.30.6 z numerem: „wersja 0.30.6 2027-01-01 18:20 1a2b3c4” (R.wersjaCzesci); numer w żółci znaku
+  // promieniowania (słowa Sławka z 19:09). Napis stoi w osobnym elemencie: w wąskim kaflu jego pismo maleje, żeby został
+  // w jednym wierszu (modul.css, .zd-wer).
+  function htmlWersja() {
+    var c = R.wersjaCzesci(WERSJA);
+    return esc(c.przed) + '<span class="zd-zolty" data-test="wersja-nr">' + esc(c.numer) + '</span>' + esc(c.po);
+  }
+  function wersjaStopka() { return '<p class="zd-stopka" data-test="wersja"><span class="zd-wer">' + htmlWersja() + '</span></p>'; }
+  // Stopka kącika (wersja 0.30.6, Sławek 1.01.2027): nad wierszem wersji licznik „38 dni, 17 godzin, 54 minuty, 28 sekund”
+  // — czas od pierwszej publikacji strony (R.START); napisu „od startu” nie ma (słowo Sławka z 18:51), znaczenie licznika
+  // czytnik ekranu dostaje z opisu elementu. Treść licznika wpisuje startRysuj() co sekundę; tutaj jest sam szkielet,
+  // więc napis stopki się nie zmienia i ustaw() nie rysuje jej od nowa.
+  function kacikStopka() {
+    return '<div class="zd-stopka zd-stopka-k" data-test="stopka-kacik"><p class="zd-start" id="zd-start" role="timer" aria-label="Czas od startu" data-test="licznik">' +
+      '<span class="zd-st-l" data-test="start-l"></span><span class="zd-st-p" data-test="start-p"></span></p>' +
+      '<p class="zd-wer" data-test="wersja">' + htmlWersja() + '</p></div>';
+  }
+  // Licznik tyka tylko wtedy, gdy go widać: kącik narysowany i nie schowany (telefon: inny widok; okno w tle). Każde rysowanie
+  // ekranu (poKaciku) i powrót okna na ekran wznawiają tykanie; następne odświeżenie wypada tuż po zmianie sekundy.
+  var startZegar = null;
+  function startRysuj() {
+    var el = $('#zd-start');
+    if (!el || !el.offsetParent || document.hidden) return false;
+    var o = R.odStartu(Date.now()), l = el.firstChild, p = el.lastChild, st = el.parentNode;
+    if (l.textContent !== o.lewa) l.textContent = o.lewa;
+    if (p.textContent !== o.prawa) p.textContent = o.prawa;
+    if (st.__zl !== o.zl) {                                             // miejsce na najdłuższy napis przy tej liczbie dni (modul.css liczy z tego szerokości i pismo)
+      st.style.setProperty('--zl', String(o.zl)); st.style.setProperty('--zm', String(o.zl + o.zp));
+      st.__zl = o.zl;
+    }
+    return true;
+  }
+  function startTyk() {
+    clearTimeout(startZegar);
+    startZegar = startRysuj() ? setTimeout(startTyk, 1000 - (Date.now() - R.START) % 1000 + 8) : null;
+  }
 
   /* ───────────── ekran: okno ustawień (znak promieniowania w nagłówku, wersja 0.13) ─────────────
      Wszystko, co do wersji 0.12 stało w kąciku ZDZISŁAWA pod powitaniem: powiadomienia na tym urządzeniu, ostatnie próby,
@@ -13272,7 +13374,7 @@ window.ZdzWiesci = W;
   function htmlUstawienia() {
     if (!S.d) return '<p class="zd-pusto">Wczytuję…</p>';
     return htmlPush() + htmlProby() + htmlUrzadzenia() + htmlDzwieki() + htmlPrzydomek() + htmlIkona() + htmlGifUstawienia() + htmlCzytnik() +
-      '<p class="zd-stopka zd-stopka-u" data-test="wersja-ust">wersja ' + esc(WERSJA) + '</p>';
+      '<p class="zd-stopka zd-stopka-u" data-test="wersja-ust"><span class="zd-wer">' + htmlWersja() + '</span></p>';
   }
   // karta „Dźwięki” (wersja 0.26): wyłącznik własnych dźwięków aplikacji na tym urządzeniu; bez karty tam, gdzie strona nie gra
   // (urządzenie bez Web Audio, aplikacja na iPhone'a starsza niż 0.3)
@@ -13369,14 +13471,15 @@ window.ZdzWiesci = W;
   }
   // Postać w kąciku jest zawsze cała i stoi w tym samym miejscu (uwaga Sławka z 11.12.2026: długi komunikat przewijał kafel
   // i ucinał ZDZISŁAWOWI głowę). Kafel się nie przewija, a miejsce dzieli się tak:
-  //  · układ „słupek” (zwykły): postać, powitanie, pod nim stałe miejsce na komunikat (KACIK.dymek); postać bierze resztę
+  //  · układ „słupek” (zwykły): postać, a pod nią stałe miejsce na komunikat (KACIK.dymek); postać bierze resztę
   //    wysokości kafla — od 72 do 240 px;
-  //  · układ „bok” (kafel niski — telefon obrócony poziomo): postać z lewej na całą wysokość kafla, z prawej powitanie,
-  //    a na czas komunikatu — sam komunikat. Wchodzi, gdy słupek nie zmieści zwykłego komunikatu, a kafel jest dość
+  //  · układ „bok” (kafel niski — telefon obrócony poziomo): postać z lewej na całą wysokość kafla, z prawej miejsce
+  //    na komunikat. Wchodzi, gdy słupek nie zmieści zwykłego komunikatu, a kafel jest dość
   //    szeroki (KACIK.bokSzer), albo gdy kafel jest tak niski, że słupek nie zmieści nawet krótkiego (KACIK.bokZawsze).
+  //  Do wersji 0.30.5 między postacią a komunikatem stało powitanie (34 px i drugi odstęp) — od 0.30.6 jest w nagłówku kafla.
   // Komunikat wyższy niż jego miejsce dostaje mniejsze pismo (15 → 12 px), potem ciaśniejsze marginesy, a gdyby i to nie
   // wystarczyło — przewija się w środku dymka (dopasujWiesc). Postać nie rusza się w żadnym z tych przypadków.
-  var KACIK = { dymek: 176, reszta: 80, min: 72, max: 240,        // reszta: marginesy kafla 17 + 17, powitanie 34, dwa odstępy po 6
+  var KACIK = { dymek: 176, reszta: 40, min: 72, max: 240,        // reszta: marginesy kafla 17 + 17 i odstęp 6 między postacią a miejscem komunikatu
     bokSzer: 420, bokMarg: 16, bokMin: 72, bokUdzial: 0.38 };       // bok: od tej szerokości kafla; marginesy 8 + 8; najmniejsza postać; najwyżej tyle szerokości dla postaci
   KACIK.bokPonizej = KACIK.reszta + KACIK.min + 150;                 // słupek potrzebuje tyle wysokości, żeby zmieścić zwykły komunikat (302)
   KACIK.bokZawsze = KACIK.reszta + KACIK.min + 100;                  // poniżej tej wysokości słupek nie zmieści nawet krótkiego (252)
@@ -13398,7 +13501,7 @@ window.ZdzWiesci = W;
     if (!zwoj || !b || !b.style || !z || !z.style) return;
     b.style.fontSize = ''; b.style.paddingTop = ''; b.style.paddingBottom = ''; z.style.maxHeight = ''; z.removeAttribute('data-zwoj'); z.onscroll = null;
     var k = zwoj.getBoundingClientRect(), hero = el.parentNode, bok = hero && hero.getAttribute('data-uklad') === 'bok';
-    // miejsce na dymek: z boku cała wysokość kafla bez marginesów; w słupku od miejsca pod powitaniem (dymek stoi 14 px niżej) do dołu kafla
+    // miejsce na dymek: z boku cała wysokość kafla bez marginesów; w słupku od miejsca pod postacią (dymek stoi 14 px niżej) do dołu kafla
     // (offsetHeight zaokrągla wysokość do całych pikseli, stąd piksel zapasu; pomiar prostokątem byłby zły w trakcie animacji wejścia)
     var miejsce = Math.floor(bok ? k.height - KACIK.bokMarg : k.bottom - 17 - (el.getBoundingClientRect().top + 14)) - 1;
     for (var px = 14.5; b.offsetHeight > miejsce && px >= 12; px -= 0.5) b.style.fontSize = px + 'px';
@@ -13425,7 +13528,7 @@ window.ZdzWiesci = W;
     if (!el || (el.getAttribute('data-nr') || '') === nr) return;
     el.setAttribute('data-nr', nr);
     var hero = el.parentNode;
-    if (hero && hero.setAttribute) { if (wiesc) hero.setAttribute('data-mowi', '1'); else hero.removeAttribute('data-mowi'); }      // z boku komunikat staje w miejscu powitania
+    if (hero && hero.setAttribute) { if (wiesc) hero.setAttribute('data-mowi', '1'); else hero.removeAttribute('data-mowi'); }      // znak dla stylów i testów: komunikat na ekranie
     if (!wiesc) { el.innerHTML = ''; return; }
     var w = wiesc;
     el.innerHTML = '<button type="button" class="zd-wiesc" data-a="zdz-cisza" title="Zamknij" style="--zd-wy:' + Math.max(0, Number(w.ms) - 400) + 'ms" data-test="zdz-wiesc" data-rodzaj="' + esc(w.rodzaj) + '">' +
@@ -13443,6 +13546,7 @@ window.ZdzWiesci = W;
     ulozKacik();
     if (Obrot) Obrot.ustaw(c && !(S.ust && wasko()) ? c : null);       // na telefonie okno ustawień zasłania kafel — obrót czeka
     if (c) rysujWiesc(); else if (wiesc) uciszZdzislawa();              // kącik zniknął (inna rozmowa, karta klienta): komunikat gaśnie
+    startTyk();                                                         // licznik czasu od startu (0.30.6): tyka, gdy stopkę kącika widać; inaczej staje
   }
 
   // karta klienta (dane z modułu Klient; liczy je wspólny karta.js)
@@ -13608,7 +13712,8 @@ window.ZdzWiesci = W;
         prawa: '<span class="zd-czas" data-test="odczyt-naglowek">' + so.przeczytalo + ' z ' + so.osob + '</span>' + okr('odczyt-zamknij', 'Zamknij listę', IK.zamknij, '', ' data-test="odczyt-zamknij"') };
     }
     if (w === 'z') {
-      return { tytul: 'ZDZISŁAW', bezTytulu: true, prawa: zamknij, test: 'zdzislaw', dol: wersjaStopka(),      // 0.30.2: nad robotem pusto (jak w nagłówku rozmowy)
+      // 0.30.2: nad robotem nie ma napisu „ZDZISŁAW” (dublował napis-logo u góry); 0.30.6: stoi tam powitanie, a w dolnym polu licznik czasu od startu
+      return { tytul: powitanieNapis(), tytulHtml: htmlPowitanieTytul(), prawa: zamknij, test: 'zdzislaw', dol: kacikStopka(),
         tresc: (S.d ? htmlPowitanie() : '<p class="zd-pusto">Wczytuję…</p>') };
     }
     if (typeof w === 'number' && (r = rozmowa(w)) && r.rodzaj === 'grupa') {
@@ -13922,7 +14027,7 @@ window.ZdzWiesci = W;
     }
     var p = htmlPanel(), tresc = $('#zd-ptresc'), gora = tresc.scrollTop;
     $('#zd-prawy').setAttribute('data-test', 'panel-' + p.test);
-    ustaw($('#zd-ppas'), '<h2 data-test="tytul-panelu"' + (p.bezTytulu ? ' class="zd-odn"><span class="zd-ukryte">' + esc(p.tytul) + '</span>' : '>' + esc(p.tytul)) + '</h2><span class="zd-ppas-p">' + p.prawa + '</span>');
+    ustaw($('#zd-ppas'), '<h2 data-test="tytul-panelu">' + (p.tytulHtml || esc(p.tytul)) + '</h2><span class="zd-ppas-p">' + p.prawa + '</span>');      // tytulHtml — gotowy zapis tytułu z wyróżnieniami (powitanie w kąciku)
     if (ustawZPolem(tresc, p.tresc)) tresc.scrollTop = tresc.__test === p.test ? gora : 0;       // pole przydomka narysowane od nowa: fokus i kursor zostają
     tresc.__test = p.test;
     ustaw($('#zd-pdol'), p.dol);
