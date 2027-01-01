@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2027-01-01 00:00 · d0d3f7b">
+<meta name="zdzislaw-wersja" content="2027-01-01 15:17 · 8ce4fbe">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -1326,7 +1326,9 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 .zd .zd-sy-p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .zd .zd-sy-b{min-height:52px;border-radius:14px;border:1px solid var(--ramka);background:transparent;color:var(--tekst);font-size:19px;line-height:24px;font-weight:700;letter-spacing:.08em;text-align:center}
 .zd .zd-sy-on[aria-pressed="true"]{background:var(--sy);border-color:var(--sy);color:#FFFFFF}
-.zd .zd-sy-off[aria-pressed="true"]{background:var(--tekst);border-color:var(--tekst);color:var(--pow)}
+/* od wersji 0.30.5 wciśnięty OFF ma zieleń przycisku „Wyślij” z koperty Wrzutni (akcent i pismo na akcencie) zamiast bieli —
+   prośba Sławka 1.01.2027; idzie za motywem jak „Wyślij”. Wciśnięty ON zostaje w barwie lampki. */
+.zd .zd-sy-off[aria-pressed="true"]{background:var(--akcent);border-color:var(--akcent);color:var(--naAkcencie)}
 .zd .zd-sy-b:disabled{opacity:.6}
 .zd .zd-sy-u{margin-top:8px;font-size:12px;line-height:18px;color:var(--zle)}
 .zd .zd-sy-kod{margin-top:10px;font-family:var(--mono);font-size:28px;line-height:36px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
