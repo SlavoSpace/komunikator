@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2026-12-31 22:00 · 4884e1c">
+<meta name="zdzislaw-wersja" content="2027-01-01 00:00 · d0d3f7b">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -2473,7 +2473,10 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     return ((g || 0) < 0 ? '−' : '') + String(c).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + (r.length < 2 ? '0' : '') + r + ' zł';
   }
   function msDnia(s) { var p = String(s || '').slice(0, 10).split('-').map(Number); return Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1); }
-  /** dzień zamówienia względem dziś (oba „RRRR-MM-DD”): „dziś”, „jutro”, „wczoraj”, w tym roku „pt. 28.11”, inaczej „28.11.2025” */
+  /** dzień zamówienia względem dziś (oba „RRRR-MM-DD”): „dziś”, „jutro”, „wczoraj”; w tym roku „pt. 28.11”, w innym roku
+      pełna data „28.11.2025”. Od wersji 0.30.4 najbliższy tydzień (do 7 dni w przód i wstecz) ma dzień tygodnia zawsze —
+      także przez przełom roku: 31 grudnia zamówienie na 2 stycznia to „sob. 2.01”, a nie „2.01.2027”. */
+  var ZAM_TYDZIEN = 7;
   function dzienZamowienia(dzien, dzis) {
     if (!/^\d{4}-\d{2}-\d{2}/.test(String(dzien || ''))) return '';
     var r = Math.round((msDnia(dzien) - msDnia(dzis)) / 864e5), d = new Date(msDnia(dzien));
@@ -2481,7 +2484,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     if (r === 1) return 'jutro';
     if (r === -1) return 'wczoraj';
     var dm = d.getUTCDate() + '.' + dwa(d.getUTCMonth() + 1);
-    return String(dzien).slice(0, 4) === String(dzis).slice(0, 4) ? DNI_KR[d.getUTCDay()] + ' ' + dm : dm + '.' + d.getUTCFullYear();
+    return Math.abs(r) <= ZAM_TYDZIEN || String(dzien).slice(0, 4) === String(dzis).slice(0, 4) ? DNI_KR[d.getUTCDay()] + ' ' + dm : dm + '.' + d.getUTCFullYear();
   }
   /** nazwa pozycji z DYSZY bez dopisków: „SUSHI WOLA  82+18=100 SZT. - Zestaw dostępny tylko w dostawie‼️🚗” → „SUSHI WOLA 82+18=100 SZT.” */
   function nazwaPozycji(n) {
@@ -8295,6 +8298,9 @@ window.ZdzWiesci = W;
    — zostają dla czytnika ekranu. Bez zmian w bazie.
    Wersja 0.30.3 (31.12.2026): ikony funkcji stoją u góry okna rozmowy ze ZDZISŁAWEM (nie na środku), a otwarta lista (gry, osoby
    do alarmu, lampki) rozwija się tuż pod nimi i kończy nad dolnym pasem — nie wchodzi już na pas z polem pisania. Bez zmian w bazie.
+   Wersja 0.30.4 (1.01.2027): gdy dostęp zostaje odebrany w trakcie pracy, na ekranie zostaje „Nie masz jeszcze dostępu…” —
+   spóźnione odpowiedzi bazy nie zastępują go już zdaniem „Sesja wygasła…” (koniecSesji); karta zamówienia pokazuje dzień
+   tygodnia w najbliższym tygodniu także przez przełom roku (rdzen.js: dzienZamowienia). Bez zmian w bazie.
    Układ: nagłówek (motyw · znak · ustawienia) i trzy kafle: lista · rozmowa · kącik ZDZISŁAWA (węższe okno: dwa kafle albo jeden). */
 (function () {
   'use strict';
@@ -8705,11 +8711,19 @@ window.ZdzWiesci = W;
     try { S.d = await baza.rpc('zdzislaw_stan', {}); S.blad = ''; return true; }
     catch (e) { if (koniecSesji(e)) return false; S.blad = R.komunikat(e); return false; }
   }
-  // sesja wygasła albo dostęp odebrany w managerze → okno logowania z komunikatem
+  // sesja wygasła albo dostęp odebrany w managerze → okno logowania z komunikatem.
+  // Pierwszy powód zostaje na ekranie (wersja 0.30.4): gdy okno logowania już stoi, odpowiedzi pytań, które były jeszcze
+  // w drodze, niczego nie zmieniają. Po odebraniu dostępu strona sama się wylogowuje, więc takie spóźnione pytania kończą
+  // się „sesją” — do 0.30.3 ich „Sesja wygasła…” potrafiło zastąpić „Nie masz jeszcze dostępu…” i otworzyć krok z PIN-em
+  // (rzadko: trzeba trafić w chwilę między dwiema odpowiedziami bazy; wyszło jako jednorazowe przerwanie testu e2e-rozmowy).
   function koniecSesji(e) {
-    if (e && e.sesja) { wyczysc(); pokazLogowanie('Sesja wygasła — zaloguj się ponownie.'); return true; }
-    if (/BRAK_DOSTEPU/.test(String(e && e.message))) { baza.wyloguj(); wyczysc(); pokazLogowanie(R.komunikat(e)); return true; }
-    return false;
+    var sesja = !!(e && e.sesja), brak = !sesja && /BRAK_DOSTEPU/.test(String(e && e.message));
+    if (!sesja && !brak) return false;
+    if (S.etap !== 'app') return true;
+    if (brak) baza.wyloguj();
+    wyczysc();
+    pokazLogowanie(sesja ? 'Sesja wygasła — zaloguj się ponownie.' : R.komunikat(e));
+    return true;
   }
   function wDrodze() {
     var gr = Date.now() - 120000;
