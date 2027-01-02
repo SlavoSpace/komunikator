@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2027-01-02 01:46 · 01d3098">
+<meta name="zdzislaw-wersja" content="2027-01-02 12:08 · ac15977">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -2721,11 +2721,13 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
 
   /** Co ZDZISŁAW mówi po przycisku KONIEC. w: { najlepszy, rekord, pobity } — najlepszy wynik od otwarcia gry, rekord osoby
       i czy padł w tej grze. zapis — co z zapisem nowego rekordu w bazie: 'ok' (stoi na wizytówce), 'trwa', 'blad' (baza nie
-      odpowiedziała), 'nie' (baza ma lepszy rekord tej osoby — rekordBazy), inne (baza nie zna rekordów albo gra bez bazy). */
-  function wazPodsumowanie(w, zapis, rekordBazy) {
+      odpowiedziała), 'nie' (baza ma lepszy rekord tej osoby — rekordBazy), inne (baza nie zna rekordów albo gra bez bazy).
+      bezWizytowki (od 0.30.8) — gra nieogłoszona u osoby, która jej wiersza na wizytówce nie widzi: zdania nie mówią o wizytówce. */
+  function wazPodsumowanie(w, zapis, rekordBazy, bezWizytowki) {
     var n = w && w.najlepszy, r = (zapis === 'nie' && rekordBazy) || (w && w.rekord), pobity = !!(w && w.pobity) && zapis !== 'nie';
     if (!n || !(n.punkty > 0)) return 'Koniec gry. Tym razem bez punktów' + (r && r.punkty > 0 ? ' — Twój rekord: ' + wazWynik(r) + '.' : '.');
     if (pobity) {
+      if (bezWizytowki === true) return 'Koniec gry. Nowy rekord: ' + wazWynik(n) + (zapis === 'blad' ? '. Nie udało się go zapisać — spróbuję przy następnej grze.' : '.');
       return 'Koniec gry. Nowy rekord: ' + wazWynik(n) + (zapis === 'ok' ? ' — stoi na Twojej wizytówce.' : zapis === 'trwa' ? ' — zapisuję go na Twojej wizytówce…'
         : zapis === 'blad' ? '. Nie udało się zapisać go na wizytówce — spróbuję przy następnej grze.' : '.');
     }
@@ -3956,7 +3958,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
      NUMER — numer wersji strony; zmienia się go przy każdej wersji (pilnuje test: równa się najnowszemu rozdziałowi README).
      START — pierwsza publikacja strony pod adresem zdzislaw.dysza.app: wersja 0 („rura”), 23.11.2026, 23:44:32 czasu polskiego
      (zapis GitHub Pages: wdrożenie 8013080646, „success” 2026-11-23T22:44:32Z; zapis strony 181de40 powstał o 23:39:43). */
-  var NUMER = '0.30.7';
+  var NUMER = '0.30.8';
   var START = Date.UTC(2026, 10, 23, 22, 44, 32);
   // Producent aplikacji (wersja 0.30.7, wybór Sławka z 2.01.2027): znak w kąciku prowadzi na stronę producenta. To adres strony,
   // nie adres e-mail — w stronie aplikacji adresów e-mail nie ma; kontakt (formularz) jest na stronie producenta.
@@ -4914,6 +4916,15 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     { id: 'wazka', nazwa: 'Ważka', opis: 'powtórz kolejność skrzydeł' },
     { id: 'drapieznik', nazwa: 'Drapieżnik', opis: 'ważką łap muchy' }
   ];
+  /** gry nieogłoszone załodze (wersja 0.30.8, decyzja Sławka z 2.01.2027): na liście pod ikoną „Gry” i na wizytówkach widzi je
+   *  tylko Architekt; zwrot gry działa u każdego, kto go zna. Drapieżnik czeka na ogłoszenie dla pracowników — 18.12.2026 o zwrocie
+   *  „play pr3dat0r”: „przy ogłoszeniu dla pracowników zmienimy to”; lista gier z wersji 0.30 pokazała go wszystkim.
+   *  Ogłoszenie gry = usunięcie jej z tej listy (i nowy zwrot). */
+  var GRY_NIEOGLOSZONE = ['drapieznik'];
+  /** czy osoba widzi grę na liście „Gry” i jej wiersz na wizytówkach; architekt — tylko dokładnie true */
+  function graWidoczna(id, architekt) { return GRY_NIEOGLOSZONE.indexOf(id) < 0 || architekt === true; }
+  /** gry na liście pod ikoną „Gry” dla tej osoby: [{ id, nazwa, opis }] */
+  function fnGry(architekt) { return FN_GRY.filter(function (g) { return graWidoczna(g.id, architekt); }); }
   var FN_UWAGI = {
     klient: 'Wpisz numer telefonu klienta, na przykład 600 100 200.',
     kod: 'Wpisz kod zamówienia z DYSZY, na przykład Ab12-Cd34.',
@@ -5069,7 +5080,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     kontrolkaOpis: kontrolkaOpis,
     KWIATEK: KWIATEK, FOTO_ZALEGLE_CO: FOTO_ZALEGLE_CO, fotoStan: fotoStan, fotoZamkniete: fotoZamkniete, fotoKwiatekPx: fotoKwiatekPx,
     fotoDoSprawdzenia: fotoDoSprawdzenia, fotoZastosuj: fotoZastosuj, fotoAutomatOpis: fotoAutomatOpis, fotoAutomatLiczby: fotoAutomatLiczby,
-    FN: FN, FN_GRY: FN_GRY, fnPoId: fnPoId, fnLista: fnLista, fnRzedy: fnRzedy, fnOpis: fnOpis, fnPolecenie: fnPolecenie,
+    FN: FN, FN_GRY: FN_GRY, GRY_NIEOGLOSZONE: GRY_NIEOGLOSZONE, graWidoczna: graWidoczna, fnGry: fnGry, fnPoId: fnPoId, fnLista: fnLista, fnRzedy: fnRzedy, fnOpis: fnOpis, fnPolecenie: fnPolecenie,
     fnAlarmUwaga: fnAlarmUwaga, fnAlarmFraza: fnAlarmFraza, fnSygnal: fnSygnal,
     KURSOR: KURSOR, kursorBlok: kursorBlok, kursorWciecie: kursorWciecie };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8486,6 +8497,7 @@ window.ZdzWiesci = W;
   var ZNAKI_GRUP = { osoby: IK.osoby, auto: IK.auto };
 
   function ja() { return (S.d && S.d.ja) || (S.start && S.start.ja) || null; }
+  function jaArchitekt() { var j = ja(); return !!(j && j.architekt === true); }      // 0.30.8: gry nieogłoszone widzi tylko Architekt (R.graWidoczna)
   function zIkony() {
     try { return navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
     catch (e) { return false; }
@@ -13058,7 +13070,7 @@ window.ZdzWiesci = W;
         '<span class="zd-wzm-n"><b>' + esc(nazwa) + '</b><span>' + esc(pod) + '</span></span></button>';
     };
     if (!w) return '';
-    if (w.id === 'gry') return R.FN_GRY.filter(function (g) { return GRY[g.id] && GRY[g.id].modul(); }).map(function (g) { return wiersz('fn-gra', g.id, FN_GRY_IK[g.id], g.nazwa, g.opis); }).join('');
+    if (w.id === 'gry') return R.fnGry(jaArchitekt()).filter(function (g) { return GRY[g.id] && GRY[g.id].modul(); }).map(function (g) { return wiersz('fn-gra', g.id, FN_GRY_IK[g.id], g.nazwa, g.opis); }).join('');
     return (Array.isArray(w.wybor) ? w.wybor : []).map(function (l) { return wiersz('fn-lampa', l.id, FN_IK.sygnal, 'Lampka · ' + l.nazwa, l.gdzie || ''); }).join('');
   }
   function fnZamknij() { if (S.fn) { S.fn = null; zamknijWzmianki(); } }
@@ -13170,7 +13182,7 @@ window.ZdzWiesci = W;
     pytanieDoZdzislawa(w.tekst);
   }
   function fnGra(g) {                                                 // gra z listy: w rozmowie staje jej nazwa, potem plansza
-    var x = R.FN_GRY.filter(function (y) { return y.id === g; })[0];
+    var x = R.fnGry(jaArchitekt()).filter(function (y) { return y.id === g; })[0];      // gry spoza listy tej osoby (nieogłoszona) lista nie uruchamia — zostaje zwrot
     if (!x || !GRY[g] || !GRY[g].modul() || S.wybrana !== 'z' || S.gra) return;
     S.fn = null;
     zdzDodaj({ od: 'ja', tekst: x.nazwa });
@@ -13224,7 +13236,7 @@ window.ZdzWiesci = W;
       else if (p.typ === 'wniosek') h += dymekZdz((p.juz ? '<p class="zd-wn-juz">Na to zamówienie czeka już wniosek.</p>' : '') + (S.wn.lista[p.wid] ? htmlWniosek(S.wn.lista[p.wid], 'zdz') : ''), 'zdz-wniosek', 'zd-dymek-w');
       else if (p.typ === 'og-formularz') h += dymekZdz(htmlOgFormularz(p), 'zdz-ogloszenie', 'zd-dymek-w');
       else if (p.typ === 'og-opublikowane') h += dymekZdz(htmlOgOpublikowane(p), 'zdz-og-opublikowane', 'zd-dymek-w');
-      else if (p.typ === 'waz') h += dymekZdz(esc(R.wazPodsumowanie(p.w, p.zapis ? p.zapis.stan : '', p.zapis && p.zapis.rekord)), 'zdz-waz');
+      else if (p.typ === 'waz') h += dymekZdz(esc(R.wazPodsumowanie(p.w, p.zapis ? p.zapis.stan : '', p.zapis && p.zapis.rekord, !R.graWidoczna(p.gra, jaArchitekt()))), 'zdz-waz');
       else if (p.typ === 'blad') h += dymekZdz(esc(p.tekst), 'zdz-blad');
       else h += dymekZdz(esc(p.tekst), 'od-zdzislawa');
     });
@@ -13761,7 +13773,7 @@ window.ZdzWiesci = W;
         (S.gryRekordy.radio[o.id] ? '<div class="zd-fakt" data-test="wiz-radio"><span>Obrona</span><b>' + esc(R.wazWynik(S.gryRekordy.radio[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.ulice[o.id] ? '<div class="zd-fakt" data-test="wiz-ulice"><span>Droga</span><b>' + esc(R.wazWynik(S.gryRekordy.ulice[o.id])) + '</b></div>' : '') +
         (S.gryRekordy.wazka[o.id] ? '<div class="zd-fakt" data-test="wiz-wazka"><span>Ważka</span><b>' + esc(R.wazWynik(S.gryRekordy.wazka[o.id])) + '</b></div>' : '') +
-        (S.gryRekordy.drapieznik[o.id] ? '<div class="zd-fakt" data-test="wiz-drapieznik"><span>Drapieżnik</span><b>' + esc(R.wazWynik(S.gryRekordy.drapieznik[o.id])) + '</b></div>' : '') +
+        (R.graWidoczna('drapieznik', jaArchitekt()) && S.gryRekordy.drapieznik[o.id] ? '<div class="zd-fakt" data-test="wiz-drapieznik"><span>Drapieżnik</span><b>' + esc(R.wazWynik(S.gryRekordy.drapieznik[o.id])) + '</b></div>' : '') +
         piWizytowka(o.id) + '</div>' +
         htmlPrzydomekOsoby(o) : '<p class="zd-pusto">Ta osoba nie ma już aplikacji.</p>' };
   }
