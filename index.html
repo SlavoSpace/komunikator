@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ZDZISŁAW">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex, nofollow">
-<meta name="zdzislaw-wersja" content="2027-01-01 19:37 · c02c4e0">
+<meta name="zdzislaw-wersja" content="2027-01-02 01:46 · 01d3098">
 <title>ZDZISŁAW</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6053b910"><link rel="icon" type="image/png" href="favicon.png?v=1abab181">
@@ -311,6 +311,22 @@ html.zd.zd-jasny body::before{content:"";position:fixed;top:0;left:0;right:0;hei
 .zd .zd-start{display:grid;grid-template-columns:calc(var(--zl)*(1ch + .04em)) calc(22*(1ch + .04em));justify-content:center;white-space:pre;font-variant-numeric:tabular-nums}
 .zd .zd-st-l{text-align:right}
 .zd .zd-st-p{text-align:left}
+/* znak producenta w kąciku (0.30.7, wybór Sławka z 2.01.2027): logo SlavoSpace pod wierszem wersji — znak (ważka z dwóch orbit)
+   po lewej, napis po prawej. Znak i „Space” w żółci numeru wersji (bursztyn motywu — w jasnym ciemniejszy), „Slavo” w barwie
+   tekstu. Znak ma 22 px wysokości (kreska orbity około 1 px), napis 14 px — jak pismo stopki. Pole dotyku jest niewidocznie
+   powiększone do 44 px.
+   Wiersz znaku ma 20 px i stoi zaraz pod wierszem wersji: licznik 16 + wersja 16 + znak 20 = 52 px, czyli dolne pole kącika
+   zostaje tej samej wysokości co dolne pola pozostałych kafli (wspólna dolna linia trzech kafli na komputerze). Rysunek znaku
+   (22 px) jest wyśrodkowany w wierszu (20 px) i wystaje z niego o piksel u góry i u dołu; w swoim polu ma tam po około 1,5 px
+   pustego miejsca, więc kreska zostaje w wierszu. */
+.zd .zd-prod{position:relative;display:inline-flex;align-items:center;gap:7px;height:20px;color:var(--bursztyn);text-decoration:none;border-radius:6px;-webkit-tap-highlight-color:transparent}
+.zd .zd-prod::after{content:"";position:absolute;top:-12px;right:-14px;bottom:-12px;left:-14px}
+.zd .zd-prod:focus-visible{outline:3px solid var(--fokus);outline-offset:3px}
+.zd .zd-prod-znak{display:block;flex:none;width:22.2px;height:22px;overflow:visible}
+.zd .zd-prod-napis{display:block;flex:none;width:70.8px;height:14px}
+.zd .zd-prod-s1{fill:var(--tekst)}
+.zd .zd-prod-s2{fill:var(--bursztyn)}
+.zd .zd-stopka.zd-stopka-k>.zd-prod{flex:0 0 auto}
 .zd .zd-w-ja .zd-czas{font-size:13px}
 /* ZDZISŁAW: powitanie i powiadomienia na urządzeniu */
 .zd .zd-hero{padding:17px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
@@ -3940,8 +3956,11 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
      NUMER — numer wersji strony; zmienia się go przy każdej wersji (pilnuje test: równa się najnowszemu rozdziałowi README).
      START — pierwsza publikacja strony pod adresem zdzislaw.dysza.app: wersja 0 („rura”), 23.11.2026, 23:44:32 czasu polskiego
      (zapis GitHub Pages: wdrożenie 8013080646, „success” 2026-11-23T22:44:32Z; zapis strony 181de40 powstał o 23:39:43). */
-  var NUMER = '0.30.6';
+  var NUMER = '0.30.7';
   var START = Date.UTC(2026, 10, 23, 22, 44, 32);
+  // Producent aplikacji (wersja 0.30.7, wybór Sławka z 2.01.2027): znak w kąciku prowadzi na stronę producenta. To adres strony,
+  // nie adres e-mail — w stronie aplikacji adresów e-mail nie ma; kontakt (formularz) jest na stronie producenta.
+  var PRODUCENT = { nazwa: 'SlavoSpace', adres: 'https://slavo.space' };
   function odmiana(n, jeden, kilka, wiele) {
     var d = n % 10, s = n % 100;
     return n === 1 ? jeden : d >= 2 && d <= 4 && !(s >= 12 && s <= 14) ? kilka : wiele;
@@ -5008,7 +5027,7 @@ html.zd.zd-jasny{--wrzPole:#FFFFFF;--wrzZnaczek:#C6D6CC}
     wnFormularz: wnFormularz, wnWybierz: wnWybierz, wnPara: wnPara, wnPoWpisaniu: wnPoWpisaniu, wnPlatnosc: wnPlatnosc, wnPowod: wnPowod,
     wnKontekst: wnKontekst, opisWniosku: opisWniosku, wnNowszy: wnNowszy, zdzislawZAdresu: zdzislawZAdresu,
     stempelWersji: stempelWersji, nowaWersja: nowaWersja, adresOdswiezenia: adresOdswiezenia, odswiezenieZAdresu: odswiezenieZAdresu,
-    NUMER: NUMER, START: START, odmiana: odmiana, wersjaCzesci: wersjaCzesci, wersjaNapis: wersjaNapis, odStartu: odStartu,
+    NUMER: NUMER, START: START, PRODUCENT: PRODUCENT, odmiana: odmiana, wersjaCzesci: wersjaCzesci, wersjaNapis: wersjaNapis, odStartu: odStartu,
     powloka: powloka, adresApns: adresApns, stanPowloki: stanPowloki, zdarzeniePowloki: zdarzeniePowloki, dublerIkony: dublerIkony,
     imieDoPochwaly: imieDoPochwaly, pierwszeSlowo: pierwszeSlowo, zamienImie: zamienImie, pamiecPochwal: pamiecPochwal,
     OG_KOLORY: OG_KOLORY, OG_CZASY: OG_CZASY, OG_MAKS_TRESC: OG_MAKS_TRESC, OG_MAKS_PLIK: OG_MAKS_PLIK, OG_TYPY: OG_TYPY, OG_ZASLONA_LISTA: OG_ZASLONA_LISTA,
@@ -13336,15 +13355,29 @@ window.ZdzWiesci = W;
     var c = R.wersjaCzesci(WERSJA);
     return esc(c.przed) + '<span class="zd-zolty" data-test="wersja-nr">' + esc(c.numer) + '</span>' + esc(c.po);
   }
+  // Znak producenta (wersja 0.30.7, wybór Sławka z 2.01.2027): w kąciku pod wierszem wersji stoi logo SlavoSpace — znak (ważka
+  // z dwóch orbit) po lewej, napis po prawej. Rysunek jest ten sam co na stronie producenta: krzywe, bez ładowania czcionek.
+  // Barwy bierze z motywu (modul.css, .zd-prod): znak i „Space” w żółci numeru wersji, „Slavo” w barwie tekstu.
+  // Stuknięcie otwiera stronę producenta (R.PRODUCENT.adres) w nowej karcie; w aplikacji na telefon adres spoza strony dostaje
+  // system — otwiera go przeglądarka telefonu. Adresu e-mail tu nie ma: kontakt (formularz) jest na stronie producenta.
+  var PRODUCENT_ZNAK = '<svg class="zd-prod-znak" viewBox="-52.97 -35.15 105.95 104.96" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="4.6"><ellipse rx="46" ry="10.22" transform="rotate(-20)"/><ellipse rx="46" ry="10.22" transform="rotate(20)"/></g><path d="M0 -10.84V60" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cy="-21.04" r="6.8" fill="currentColor"/></svg>';
+  var PRODUCENT_NAPIS = '<svg class="zd-prod-napis" viewBox="4.1 -93.6 606.9 120" aria-hidden="true" focusable="false">' +
+    '<path class="zd-prod-s1" d="M16.4 -28.2 4.1 -19.5Q6.2 -15.1 9.5 -11.1Q12.9 -7.2 17.2 -4.2Q21.6 -1.1 26.8 0.5Q32 2.2 37.9 2.2Q43.5 2.2 48.8 0.5Q54 -1.2 58.2 -4.5Q62.4 -7.8 64.8 -12.6Q67.3 -17.4 67.3 -23.6Q67.3 -29 65.5 -33.1Q63.7 -37.1 60.7 -40.2Q57.6 -43.3 53.8 -45.4Q50 -47.6 45.9 -49Q41.2 -50.7 37.6 -52.3Q34.1 -53.8 31.7 -55.5Q29.4 -57.1 28.3 -59Q27.1 -60.9 27.1 -63.2Q27.1 -65.4 28.2 -67.1Q29.3 -68.9 31.6 -69.9Q33.9 -71 37.2 -71Q41 -71 44 -69.5Q47 -68.1 49.4 -65.6Q51.7 -63.2 53.5 -60.1L66.8 -67.6Q64.7 -72 60.8 -76.1Q56.8 -80.3 51 -83Q45.2 -85.7 37.2 -85.7Q31.3 -85.7 26.3 -84.1Q21.2 -82.5 17.5 -79.4Q13.7 -76.3 11.6 -72Q9.5 -67.7 9.5 -62.5Q9.5 -56.4 11.7 -52.2Q14 -47.9 17.5 -45Q21 -42 24.9 -40.2Q28.7 -38.3 31.8 -37.2Q36.1 -35.6 39.3 -34.2Q42.6 -32.8 44.8 -31.2Q46.9 -29.6 48.1 -27.5Q49.2 -25.4 49.2 -22.5Q49.2 -19.6 47.8 -17.3Q46.3 -15.1 43.7 -13.9Q41.1 -12.7 37.5 -12.7Q34.2 -12.7 31.2 -13.8Q28.2 -14.9 25.6 -16.9Q22.9 -19 20.7 -21.8Q18.4 -24.6 16.4 -28.2ZM78.6 -93.6V0H94.1V-93.6ZM150.4 -55.2V0H165.6V-55.2ZM104.6 -27.6Q104.6 -20.7 106.8 -15.3Q108.9 -9.9 112.7 -6.3Q116.4 -2.6 121.2 -0.7Q126 1.2 131.2 1.2Q136.4 1.2 140.7 -0.8Q145 -2.8 148.2 -6.5Q151.4 -10.2 153.1 -15.5Q154.9 -20.9 154.9 -27.6Q154.9 -34.3 153.1 -39.7Q151.4 -45 148.2 -48.7Q145 -52.4 140.7 -54.4Q136.4 -56.4 131.2 -56.4Q126 -56.4 121.2 -54.5Q116.4 -52.6 112.7 -48.9Q108.9 -45.3 106.8 -39.9Q104.6 -34.5 104.6 -27.6ZM120.8 -27.6Q120.8 -31.3 122 -34.3Q123.1 -37.2 125.2 -39.3Q127.2 -41.3 130 -42.4Q132.7 -43.5 135.7 -43.5Q138.3 -43.5 140.8 -42.5Q143.4 -41.4 145.4 -39.4Q147.5 -37.3 148.8 -34.4Q150 -31.4 150 -27.6Q150 -23.8 148.8 -20.8Q147.5 -17.9 145.4 -15.8Q143.4 -13.8 140.8 -12.7Q138.3 -11.7 135.7 -11.7Q132.7 -11.7 130 -12.8Q127.2 -13.9 125.2 -15.9Q123.1 -18 122 -20.9Q120.8 -23.9 120.8 -27.6ZM171.5 -55.2 201.7 5.7 232 -55.2H215.3L201.7 -22L188.2 -55.2ZM232.7 -27.6Q232.7 -21.2 235 -15.8Q237.2 -10.5 241.4 -6.8Q245.6 -3 251.2 -0.9Q256.7 1.2 263.3 1.2Q269.9 1.2 275.4 -0.9Q281 -3 285.1 -6.8Q289.3 -10.5 291.6 -15.8Q293.9 -21.2 293.9 -27.6Q293.9 -34 291.6 -39.4Q289.3 -44.7 285.1 -48.5Q281 -52.3 275.4 -54.4Q269.9 -56.5 263.3 -56.5Q256.7 -56.5 251.2 -54.4Q245.6 -52.3 241.4 -48.5Q237.2 -44.7 235 -39.4Q232.7 -34 232.7 -27.6ZM248.6 -27.6Q248.6 -32.3 250.5 -35.9Q252.5 -39.4 255.8 -41.4Q259.2 -43.3 263.3 -43.3Q266.4 -43.3 269.1 -42.2Q271.7 -41.1 273.7 -39Q275.7 -36.9 276.8 -34Q278 -31.1 278 -27.6Q278 -22.9 276 -19.4Q274.1 -15.8 270.7 -13.9Q267.4 -11.9 263.3 -11.9Q260.2 -11.9 257.5 -13Q254.8 -14.1 252.8 -16.2Q250.9 -18.3 249.7 -21.2Q248.6 -24.1 248.6 -27.6Z"/>' +
+    '<path class="zd-prod-s2" d="M308.5 -25.8 299.7 -19.9Q301.8 -15.6 304.8 -11.8Q307.8 -8 311.8 -5Q315.7 -2 320.3 -0.3Q325 1.3 330.2 1.3Q335.4 1.3 340.1 -0.3Q344.8 -2 348.5 -5.2Q352.3 -8.3 354.4 -12.8Q356.6 -17.3 356.6 -22.9Q356.6 -28.6 354.6 -32.8Q352.6 -36.9 349.4 -39.8Q346.2 -42.8 342.5 -44.8Q338.8 -46.7 335.3 -47.9Q329.9 -49.8 326.2 -51.7Q322.4 -53.6 320.2 -55.5Q317.9 -57.5 317 -59.7Q316 -62 316 -64.6Q316 -67.2 317.3 -69.5Q318.6 -71.8 321.4 -73.3Q324.2 -74.8 328.6 -74.8Q333.4 -74.8 336.7 -73Q340.1 -71.1 342.5 -68.2Q344.9 -65.3 346.5 -62.2L355.9 -67.6Q353.8 -72 350.2 -76Q346.5 -80.1 341.3 -82.7Q336.1 -85.3 329.1 -85.3Q323.7 -85.3 319.1 -83.7Q314.6 -82 311.3 -79.1Q308 -76.1 306.1 -72.1Q304.3 -68.1 304.3 -63.3Q304.3 -57.5 306.5 -53.5Q308.7 -49.5 312.2 -46.8Q315.7 -44.1 319.5 -42.3Q323.4 -40.5 326.5 -39.4Q330.2 -38.1 333.5 -36.7Q336.9 -35.2 339.4 -33.3Q341.9 -31.4 343.4 -28.6Q344.9 -25.7 344.9 -21.7Q344.9 -18 343.1 -15.1Q341.3 -12.2 338.1 -10.6Q334.9 -9 330.5 -9Q326.8 -9 323.7 -10.2Q320.5 -11.4 317.8 -13.6Q315.2 -15.9 312.9 -19Q310.6 -22 308.5 -25.8ZM379.4 26.4V-55.2H369V26.4ZM425.5 -27.6Q425.5 -34.4 423.4 -39.7Q421.2 -45.1 417.4 -48.8Q413.6 -52.5 408.7 -54.5Q403.9 -56.5 398.3 -56.5Q393.1 -56.5 388.8 -54.5Q384.6 -52.5 381.5 -48.8Q378.4 -45 376.8 -39.7Q375.1 -34.3 375.1 -27.6Q375.1 -20.9 376.8 -15.5Q378.4 -10.2 381.5 -6.4Q384.6 -2.7 388.8 -0.7Q393.1 1.3 398.3 1.3Q403.9 1.3 408.7 -0.7Q413.6 -2.7 417.4 -6.4Q421.2 -10.1 423.4 -15.5Q425.5 -20.8 425.5 -27.6ZM414.9 -27.6Q414.9 -23 413.4 -19.4Q412 -15.9 409.5 -13.4Q406.9 -11 403.6 -9.7Q400.3 -8.4 396.6 -8.4Q393.5 -8.4 390.5 -9.7Q387.5 -11 385 -13.4Q382.5 -15.9 380.9 -19.4Q379.4 -22.9 379.4 -27.6Q379.4 -32.3 380.9 -35.8Q382.5 -39.3 385 -41.8Q387.5 -44.2 390.5 -45.5Q393.5 -46.8 396.6 -46.8Q400.3 -46.8 403.6 -45.5Q406.9 -44.2 409.5 -41.8Q412 -39.3 413.4 -35.8Q414.9 -32.2 414.9 -27.6ZM479.3 -55.2V0H489.2V-55.2ZM432.7 -27.6Q432.7 -20.8 434.8 -15.5Q437 -10.2 440.8 -6.4Q444.6 -2.7 449.4 -0.8Q454.3 1.2 459.9 1.2Q465.1 1.2 469.4 -0.8Q473.6 -2.8 476.7 -6.5Q479.8 -10.2 481.5 -15.5Q483.2 -20.9 483.2 -27.6Q483.2 -34.3 481.5 -39.7Q479.8 -45 476.7 -48.7Q473.6 -52.4 469.4 -54.4Q465.1 -56.4 459.9 -56.4Q454.3 -56.4 449.4 -54.4Q444.6 -52.5 440.8 -48.8Q437 -45 434.8 -39.7Q432.7 -34.4 432.7 -27.6ZM443.3 -27.6Q443.3 -32.2 444.8 -35.8Q446.2 -39.4 448.7 -41.8Q451.2 -44.3 454.6 -45.5Q457.9 -46.8 461.6 -46.8Q464.7 -46.8 467.7 -45.6Q470.7 -44.3 473.2 -41.8Q475.7 -39.4 477.3 -35.8Q478.8 -32.3 478.8 -27.6Q478.8 -22.9 477.3 -19.4Q475.7 -15.8 473.2 -13.4Q470.7 -10.9 467.7 -9.6Q464.7 -8.4 461.6 -8.4Q457.9 -8.4 454.6 -9.7Q451.2 -10.9 448.7 -13.4Q446.2 -15.8 444.8 -19.4Q443.3 -23 443.3 -27.6ZM510.5 -27.6Q510.5 -33.2 512.9 -37.6Q515.4 -41.9 519.5 -44.4Q523.7 -46.9 529 -46.9Q533.2 -46.9 537.1 -45.5Q540.9 -44.2 543.8 -42Q546.6 -39.7 547.9 -37V-49.5Q545 -52.8 539.7 -54.6Q534.5 -56.4 528.8 -56.4Q522.6 -56.4 517.4 -54.3Q512.2 -52.1 508.2 -48.3Q504.3 -44.4 502.1 -39.2Q499.9 -33.9 499.9 -27.6Q499.9 -21.3 502.1 -16Q504.3 -10.8 508.2 -6.9Q512.2 -3.1 517.4 -0.9Q522.6 1.2 528.8 1.2Q534.5 1.2 539.7 -0.6Q545 -2.4 547.9 -5.7V-18.2Q546.6 -15.6 543.8 -13.3Q540.9 -11 537.1 -9.7Q533.3 -8.3 529 -8.3Q525 -8.3 521.6 -9.7Q518.3 -11.1 515.8 -13.8Q513.4 -16.4 511.9 -19.9Q510.5 -23.4 510.5 -27.6ZM583.6 1.2Q589.6 1.2 594.5 -0.4Q599.4 -2 603.4 -5.1Q607.3 -8.3 610.2 -13.1L601.5 -17.9Q598.6 -13 594.4 -10.6Q590.2 -8.2 584.6 -8.2Q579.1 -8.2 575.3 -10.6Q571.4 -12.9 569.4 -17.4Q567.5 -21.8 567.5 -28.2Q567.5 -32.8 568.6 -36.4Q569.8 -40.1 572 -42.6Q574.2 -45 577.4 -46.3Q580.6 -47.6 584.6 -47.6Q589.1 -47.6 592.5 -45.6Q595.9 -43.7 597.8 -40.2Q599.7 -36.7 599.7 -31.9Q599.7 -31 599.3 -29.8Q599 -28.5 598.6 -27.9L602.5 -33.4H563.4V-25.1H610.9Q610.9 -25.4 611 -26.3Q611 -27.2 611 -28.1Q611 -36.9 607.9 -43.2Q604.7 -49.6 598.8 -53Q592.9 -56.4 584.6 -56.4Q578.4 -56.4 573.3 -54.3Q568.2 -52.2 564.5 -48.4Q560.9 -44.7 558.9 -39.4Q556.9 -34.1 556.9 -27.6Q556.9 -19.1 560.2 -12.6Q563.6 -6.1 569.6 -2.4Q575.7 1.2 583.6 1.2Z"/></svg>';
+  function htmlProducent() {
+    return '<a class="zd-prod" href="' + esc(R.PRODUCENT.adres) + '" target="_blank" rel="noopener noreferrer" data-test="producent"' +
+      ' aria-label="' + esc(R.PRODUCENT.nazwa) + ' — producent aplikacji. Otwiera stronę producenta.">' + PRODUCENT_ZNAK + PRODUCENT_NAPIS + '</a>';
+  }
   function wersjaStopka() { return '<p class="zd-stopka" data-test="wersja"><span class="zd-wer">' + htmlWersja() + '</span></p>'; }
   // Stopka kącika (wersja 0.30.6, Sławek 1.01.2027): nad wierszem wersji licznik „38 dni, 17 godzin, 54 minuty, 28 sekund”
   // — czas od pierwszej publikacji strony (R.START); napisu „od startu” nie ma (słowo Sławka z 18:51), znaczenie licznika
   // czytnik ekranu dostaje z opisu elementu. Treść licznika wpisuje startRysuj() co sekundę; tutaj jest sam szkielet,
-  // więc napis stopki się nie zmienia i ustaw() nie rysuje jej od nowa.
+  // więc napis stopki się nie zmienia i ustaw() nie rysuje jej od nowa. Od 0.30.7 pod wierszem wersji stoi znak producenta
+  // (htmlProducent) — tylko w kąciku; inne kafle i okno ustawień mają sam wiersz wersji.
   function kacikStopka() {
     return '<div class="zd-stopka zd-stopka-k" data-test="stopka-kacik"><p class="zd-start" id="zd-start" role="timer" aria-label="Czas od startu" data-test="licznik">' +
       '<span class="zd-st-l" data-test="start-l"></span><span class="zd-st-p" data-test="start-p"></span></p>' +
-      '<p class="zd-wer" data-test="wersja">' + htmlWersja() + '</p></div>';
+      '<p class="zd-wer" data-test="wersja">' + htmlWersja() + '</p>' + htmlProducent() + '</div>';
   }
   // Licznik tyka tylko wtedy, gdy go widać: kącik narysowany i nie schowany (telefon: inny widok; okno w tle). Każde rysowanie
   // ekranu (poKaciku) i powrót okna na ekran wznawiają tykanie; następne odświeżenie wypada tuż po zmianie sekundy.
